@@ -143,7 +143,7 @@ export abstract class Note {
     }
 
     withReferences(references: NoteIdList): this {
-        if (references.equals(this.belongsTo)) return this;
+        if (references.equals(this.references)) return this;
 
         return this._withNoteEntry({
             ...this.getEntry(),

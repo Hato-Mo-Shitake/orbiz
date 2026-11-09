@@ -7,7 +7,9 @@ export function useGetNoteCollection() {
     return (ids: NoteIdList) => {
         const notes: AnyNote[] = [];
         for (const id of ids) {
-            const note = resolver.getNote(id);
+            // TODO: ノートとラッシュ時、d-recordのmodifiedAtにトラッシュしたノートのIDが残存してエラーになるので一旦findにする。
+            // const note = resolver.getNote(id);
+            const note = resolver.findNote(id);
 
             if (note) notes.push(note);
         }

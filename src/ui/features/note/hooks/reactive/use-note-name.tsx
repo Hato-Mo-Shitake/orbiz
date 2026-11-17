@@ -1,24 +1,34 @@
 import { useEffect, useState } from "react";
-import { NoteId, NoteName } from "../../../../../domain/note";
-import { useStore } from "../../../../context/use-context";
+import { AnyNote, NoteName } from "../../../../../domain/note";
+import { useOnNoteChanged } from "../command/use-note-subscriber";
 
 export function useNoteName(
-    noteId: NoteId,
-    initialName: NoteName
+    note: AnyNote
 ) {
-    const store = useStore().noteIndexStore;
-    const [name, setName] = useState<NoteName>(initialName);
+    const onNoteChanged = useOnNoteChanged();
+    const [name, setName] = useState<NoteName | undefined>(note.name);
 
     useEffect(() => {
-        const un = store.subscribeChanged((note, oldNote) => {
-            if (!oldNote || !noteId.equals(note.id)) return;
-            if (note.name.equals(name)) return;
-            setName(note.name);
+        const un = onNoteChanged((newNote, oldNote) => {
+            if (
+                newNote && newNote.equalsId(note)
+                || (oldNote && oldNote.equalsId(note))
+            ) {
+                const newName = newNote?.name;
+                const oldName = oldNote?.name;
+
+                const isUnchanged = (oldName === newName)
+                    || (oldName && newName && oldName.equals(newName));
+
+                if (!isUnchanged) {
+                    setName(newName);
+                }
+            }
         })
         return () => {
             un();
         }
-    }, [noteId, store]);
+    }, [onNoteChanged]);
 
     return name;
 }

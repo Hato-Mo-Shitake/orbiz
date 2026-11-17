@@ -1,7 +1,7 @@
 import { Listener, Unsubscribe } from "../../_shared/types";
-import { OpenedFileStoreReader } from "./opened-file-store.types";
+import { OpenedFileIndex } from "./opened-file-store.types";
 
-export class OpenedFileStore implements OpenedFileStoreReader {
+export class OpenedFileStore implements OpenedFileIndex {
     private _paths = new Set<string>();
     private _listeners = new Set<Listener>();
 

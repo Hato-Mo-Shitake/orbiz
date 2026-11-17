@@ -1,32 +1,47 @@
+import { useCallback } from "react"
 import { ModalProps } from "../../app/modal.types"
-import { OrbizResolver } from "../../app/orbiz-resolver.types"
 import { OrbizSpace } from "../../app/orbiz-space.types"
-import { StoreMap } from "../../app/stores/store.types"
-import { OrbizResolverContext, OrbizSpaceContext, StoreContext } from "../context/context"
-import { DRecordSearcher } from "../features/note-sub/d-record/components/organism/d-record-searcher"
+import { QueryMap } from "../../app/workflows"
+import { OrbizSpaceContext, QueryContext } from "../context/context"
+import { useOrbizSpace, useQuery } from "../context/use-context"
+import { DRecordSearcher } from "../features/d-record/components/organism/d-record-searcher"
 
 
 type Props = {
     orbizSpace: OrbizSpace,
-    orbizResolver: OrbizResolver,
-    storeMap: StoreMap,
+    queryMap: QueryMap,
+    // orbizResolver: OrbizResolver,
+    // storeMap: StoreMap,
 }
 
+export function useOpenDRecordSearcherModal() {
+    const queryMap = useQuery();
+    const orbizSpace = useOrbizSpace();
+    return useCallback(() => {
+        orbizSpace.modal.open(renderDRecordSearcherModal, {
+            orbizSpace,
+            queryMap,
+        });
+    }, [queryMap, orbizSpace]);
+}
 export function renderDRecordSearcherModal({
     orbizSpace,
-    orbizResolver,
-    storeMap,
+    queryMap,
+    // orbizResolver,
+    // storeMap,
     onClose
 }: ModalProps<Props>) {
     return (
-        <StoreContext.Provider value={storeMap}>
-            <OrbizSpaceContext.Provider value={orbizSpace}>
-                <OrbizResolverContext.Provider value={orbizResolver}>
-                    <DRecordSearcher onDRecordOpened={() => {
-                        onClose();
-                    }} />
-                </OrbizResolverContext.Provider>
-            </OrbizSpaceContext.Provider>
-        </StoreContext.Provider>
+        // <StoreContext.Provider value={storeMap}>
+        <OrbizSpaceContext.Provider value={orbizSpace}>
+            <QueryContext.Provider value={queryMap}>
+                <DRecordSearcher onDRecordOpened={() => {
+                    onClose();
+                }} />
+            </QueryContext.Provider>
+            {/* <OrbizResolverContext.Provider value={orbizResolver}> */}
+            {/* </OrbizResolverContext.Provider> */}
+        </OrbizSpaceContext.Provider>
+        // </StoreContext.Provider>
     )
 }

@@ -59,6 +59,7 @@ export const Text = ({
         color: colorMap[variant],
         fontWeight: weightMap[weight],
         lineHeight: 'var(--line-height-normal)',
+        whiteSpace: "pre-line",
         ...(truncate && {
             overflow: 'hidden',
             textOverflow: 'ellipsis',

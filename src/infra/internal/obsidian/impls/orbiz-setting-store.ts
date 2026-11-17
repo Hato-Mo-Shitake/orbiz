@@ -1,12 +1,12 @@
 import { Plugin } from "obsidian";
 import { orbizSettingDefault } from "../../../../_shared/const";
 import { IssueError } from "../../../../_shared/error";
-import { Listener, Unsubscribe } from "../../../../_shared/types";
-import { OrbizSetting, OrbizSettingStore } from "../../../../app/stores/orbiz-setting-store.types";
+import { Unsubscribe } from "../../../../_shared/types";
+import { HandleOrbizSettingChanged, OrbizSetting, OrbizSettingStore } from "../../../../app/stores/orbiz-setting-store.types";
 
 export class ObsidianOrbizSettingStore implements OrbizSettingStore {
     private _setting: OrbizSetting | undefined;
-    private readonly _listeners: Set<Listener> = new Set();
+    private readonly _listeners: Set<HandleOrbizSettingChanged> = new Set();
 
     $_ini = false;
     constructor(
@@ -28,6 +28,9 @@ export class ObsidianOrbizSettingStore implements OrbizSettingStore {
 
         return this._setting;
     }
+    getSpaceName(): string {
+        return this.get().spaceName;
+    }
 
     async initialize(): Promise<void> {
         await this._load();
@@ -43,22 +46,23 @@ export class ObsidianOrbizSettingStore implements OrbizSettingStore {
 
     async saveSpaceName(spaceName: string): Promise<void> {
         const setting = this.get();
-
-        await this._plugin.saveData({
+        const newSetting = {
             ...setting,
             spaceName,
-        });
+        };
+
+        await this._plugin.saveData(newSetting);
 
         await this._load();
-        this._notify();
+        this._notify(newSetting, setting);
     }
 
-    subscribe(listener: Listener): Unsubscribe {
+    onChange(listener: HandleOrbizSettingChanged): Unsubscribe {
         this._listeners.add(listener);
         return () => this._listeners.delete(listener);
     }
 
-    private _notify() {
-        this._listeners.forEach(l => l());
+    private _notify(newSetting: OrbizSetting, oldSetting: OrbizSetting) {
+        this._listeners.forEach(l => l(newSetting, oldSetting));
     }
 }

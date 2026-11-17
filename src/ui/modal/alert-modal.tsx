@@ -1,4 +1,6 @@
+import { useCallback } from "react";
 import { ModalProps } from "../../app/modal.types";
+import { useOrbizSpace } from "../context/use-context";
 import { Button } from "../shared/components/atoms/button";
 import { VStack } from "../shared/components/atoms/stack";
 
@@ -15,6 +17,14 @@ function AlertModal({
     </VStack>
 }
 
+export function useOpenAlertModal() {
+    const orbizSpace = useOrbizSpace();
+    return useCallback((message: string) => {
+        orbizSpace.modal.open(renderAlertModal, {
+            message,
+        })
+    }, [orbizSpace]);
+}
 export function renderAlertModal({
     message,
     onClose

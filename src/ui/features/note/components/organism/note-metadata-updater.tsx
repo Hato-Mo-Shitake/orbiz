@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { AnyNote, AnyNoteSemanticDateRecord, noteDatesKeysMap, NoteId, NotePriority, NoteWeight } from "../../../../../domain/note";
-import { useUpdateNoteMetadata } from "../../../../app-hooks/command/use-update-note-metadata";
 import { Button } from "../../../../shared/components/atoms/button";
 import { Divider } from "../../../../shared/components/atoms/divider";
 import { Pill } from "../../../../shared/components/atoms/pill";
 import { HStack, VStack } from "../../../../shared/components/atoms/stack";
 import { Text } from "../../../../shared/components/atoms/text";
 import { Field } from "../../../../shared/components/molecules/field";
-import { useGetLatestActiveNoteId } from "../../hooks/get/use-get-latest-active-note-id";
-import { useGetNote } from "../../hooks/get/use-get-note";
-import { useGetNoteIdByName, useGetNoteIdsByName } from "../../hooks/get/use-get-note-id-by-name";
+import { useUpdateNoteMetadata } from "../../hooks/command/use-update-note";
+import { useGetLatestActiveNoteId } from "../../hooks/query/use-get-latest-active-note-id";
+import { useFindNote } from "../../hooks/query/use-get-note";
+import { useFindNoteIdByName, useGetNoteIdsByName } from "../../hooks/query/use-get-note-id-by-name";
 import { useExtractNoteSemanticDateRecord, useExtractNoteSemanticOutlinkNamesRecord } from "../../hooks/use-extract-from-note";
 import { NoteNameSuggestInput } from "../molecules/note-name-suggest-input";
 import { NotePrioritySelect } from "../molecules/note-priority-select";
@@ -30,38 +30,38 @@ export function NoteMetadataUpdater({
     onUpdated
 }: Props) {
     const getLatestActiveNoteId = useGetLatestActiveNoteId();
-    const getNoteIdByName = useGetNoteIdByName();
-    const getNote = useGetNote();
+    const findIdByName = useFindNoteIdByName();
+    const findNote = useFindNote();
 
-    const [noteId, setNoteId] = useState(
+    const [originalNoteId, setOriginalNoteId] = useState(
         () => defaultNoteId ?? getLatestActiveNoteId(),
     );
 
-    const note = noteId ? getNote(noteId) : undefined;
+    const originalNote = originalNoteId ? findNote(originalNoteId) : undefined;
 
     const extractOutlinks = useExtractNoteSemanticOutlinkNamesRecord();
     const extractDates = useExtractNoteSemanticDateRecord();
 
-    const originalOutlinks = extractOutlinks(note);
-    const originalDates = extractDates(note);
+    const originalOutlinks = extractOutlinks(originalNote);
+    const originalDates = extractDates(originalNote);
 
     return (
         <VStack gap={8}>
             <Field label="update note" labelSize="lg">
                 <NoteNameSuggestInput
-                    onSelect={name => setNoteId(getNoteIdByName(name))}
+                    onSelect={name => setOriginalNoteId(findIdByName(name))}
                 />
                 <Text weight="bold" variant="accent">
-                    update to 【{note?.name.value ?? "null"}】
+                    update to 【{originalNote?.name.value ?? "null"}】
                 </Text>
             </Field>
 
             <Divider />
 
-            {note && (
+            {originalNote && (
                 <NoteMetadataForm
-                    key={`${note.id.toString()}:${note.entryVersion}`}
-                    note={note}
+                    key={`${originalNote.id.toString()}:${originalNote.entryVersion}`}
+                    originalNote={originalNote}
                     originalOutlinks={originalOutlinks}
                     originalDates={originalDates}
                     onUpdated={onUpdated}
@@ -80,36 +80,36 @@ function getLabelWithChanged(label: string, changed: boolean) {
 
 
 type NoteMetadataFormProps = {
-    note: AnyNote;
+    originalNote: AnyNote;
     originalOutlinks: AnyNoteSemanticOutlinkNamesRecord;
     originalDates: AnyNoteSemanticDateRecord;
     onUpdated?: (note: AnyNote) => void;
 };
 
 function NoteMetadataForm({
-    note,
+    originalNote,
     originalOutlinks,
     originalDates,
     onUpdated,
 }: NoteMetadataFormProps) {
     const getIdsByName = useGetNoteIdsByName();
 
-    const [tags, setTags] = useState(() => note.tags);
+    const [tags, setTags] = useState(() => originalNote.tags);
     const [outlinks, setOutlinks] = useState(() => originalOutlinks);
     const [dates, setDates] = useState(() => originalDates);
 
     const [weight, setWeight] = useState(() =>
-        "weight" in note ? note.weight : NoteWeight.from("standard"),
+        "weight" in originalNote ? originalNote.weight : NoteWeight.from("standard"),
     );
     const [priority, setPriority] = useState(() =>
-        "priority" in note ? note.priority : NotePriority.from("normal"),
+        "priority" in originalNote ? originalNote.priority : NotePriority.from("normal"),
     );
 
     const [isProcessing, setIsProcessing] = useState(false);
     const updateNote = useUpdateNoteMetadata(onUpdated, setIsProcessing);
 
     const update = async () => {
-        await updateNote(note.id, note.entryVersion, {
+        await updateNote(originalNote, {
             tags,
 
             belongsTo: getIdsByName(outlinks.belongsTo),
@@ -128,7 +128,7 @@ function NoteMetadataForm({
     return <>
         <Field label={getLabelWithChanged(
             "tags",
-            !tags.equals(note.tags)
+            !tags.equals(originalNote.tags)
         )}>
             <NoteTagMultiSelect
                 tags={tags}
@@ -136,10 +136,10 @@ function NoteMetadataForm({
                 allowAddNew={true}
             />
         </Field>
-        {("weight" in note) && <>
+        {("weight" in originalNote) && <>
             <Field label={getLabelWithChanged(
                 "weight",
-                !weight.equals(note.weight)
+                !weight.equals(originalNote.weight)
             )} labelSize="lg">
                 <NoteWightSelect
                     weight={weight}
@@ -148,10 +148,10 @@ function NoteMetadataForm({
             </Field>
         </>}
 
-        {("priority" in note) && <>
+        {("priority" in originalNote) && <>
             <Field label={getLabelWithChanged(
                 "priority",
-                !priority.equals(note.priority)
+                !priority.equals(originalNote.priority)
             )} labelSize="lg">
                 <NotePrioritySelect
                     priority={priority}
@@ -162,10 +162,10 @@ function NoteMetadataForm({
 
         <Divider />
 
-        {noteDatesKeysMap[note.kind].length > 2 &&
+        {noteDatesKeysMap[originalNote.kind].length > 2 &&
             <Field label="dates" labelSize="lg">
                 <NoteSemanticDatesInput
-                    kind={note.kind}
+                    kind={originalNote.kind}
                     dates={dates}
                     onChange={setDates}
                     originalDates={originalDates}
@@ -175,8 +175,8 @@ function NoteMetadataForm({
 
         <Field label="semantic outlinks" labelSize="lg">
             <NoteSemanticOutlinksSelect
-                kind={note.kind}
-                inputKind={note.kind}
+                kind={originalNote.kind}
+                inputKind={originalNote.kind}
                 outlinks={outlinks}
                 onChange={setOutlinks}
                 originalOutlinks={originalOutlinks}

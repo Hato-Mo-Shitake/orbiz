@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Path } from "../../../../../_shared/path.vo";
 import { NoteId } from "../../../../../domain/note";
-import { useTrashNote } from "../../../../app-hooks/command/use-trash-note";
 import { useOrbizSpace } from "../../../../context/use-context";
+import { useTrashNote } from "../../../note/hooks/command/use-trash-note";
 
 import { UiUtilsFacades } from "../../../../../_shared/ui-utils-facades";
 import { renderBooleanInputModal } from "../../../../modal/boolean-input-modal";
@@ -12,10 +12,9 @@ import { VStack } from "../../../../shared/components/atoms/stack";
 import { Text } from "../../../../shared/components/atoms/text";
 import { Field } from "../../../../shared/components/molecules/field";
 import { NoteNameSuggestInput } from "../../../note/components/molecules/note-name-suggest-input";
-import { useGetLatestActiveNoteId } from "../../../note/hooks/get/use-get-latest-active-note-id";
-import { useGetNote } from "../../../note/hooks/get/use-get-note";
-import { useGetNoteIdByName } from "../../../note/hooks/get/use-get-note-id-by-name";
-
+import { useGetLatestActiveNoteId } from "../../../note/hooks/query/use-get-latest-active-note-id";
+import { useFindNote } from "../../../note/hooks/query/use-get-note";
+import { useFindNoteIdByName } from "../../../note/hooks/query/use-get-note-id-by-name";
 
 type Props = {
     defaultNoteId?: NoteId,
@@ -24,7 +23,7 @@ type Props = {
 
 export function NoteTrasher({ defaultNoteId, onTrashed }: Props) {
     const getLatestActiveNoteId = useGetLatestActiveNoteId();
-    const getNoteIdByName = useGetNoteIdByName();
+    const findNoteIdByName = useFindNoteIdByName();
 
     const orbizSpace = useOrbizSpace();
 
@@ -32,12 +31,8 @@ export function NoteTrasher({ defaultNoteId, onTrashed }: Props) {
         defaultNoteId || getLatestActiveNoteId()
     );
 
-    // const originalNote = trashNoteId ? useNote(trashNoteId) : undefined;
-    // const originalNote = useNote(trashNoteId);
-    const getNote = useGetNote();
-    const originalNote = trashNoteId ? getNote(trashNoteId) : undefined;
-
-
+    const findNote = useFindNote();
+    const originalNote = trashNoteId ? findNote(trashNoteId) : undefined;
 
     const [isProcessing, setIsProcessing] = useState(false);
 
@@ -67,7 +62,7 @@ export function NoteTrasher({ defaultNoteId, onTrashed }: Props) {
             <Field label="update note" labelSize="lg">
                 <NoteNameSuggestInput
                     onSelect={(name) => {
-                        const id = getNoteIdByName(name);
+                        const id = findNoteIdByName(name);
                         setTrashNoteId(id);
                     }}
                 />

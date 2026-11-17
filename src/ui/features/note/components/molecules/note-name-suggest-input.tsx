@@ -2,7 +2,7 @@ import { useState } from "react";
 import { NoteKind, NoteName } from "../../../../../domain/note";
 import { HStack } from "../../../../shared/components/atoms/stack";
 import { SuggestInput } from "../../../../shared/components/molecules/suggest-input";
-import { useNoteNameListByKind } from "../../hooks/reactive/use-note-name-list-by-kind";
+import { useNoteNameList } from "../../hooks/reactive/use-note-name-list";
 import { NoteKindSelect } from "./note-kind-select";
 
 type Props = {
@@ -21,8 +21,7 @@ export const NoteNameSuggestInput = ({
     onMatch
 }: Props) => {
     const [kind, setKind] = useState(defaultKind);
-    const nameSuggests = useNoteNameListByKind(kind);
-    // if (!nameSuggests) return <NotFoundError target="useNoteNameListByKind" />
+    const nameSuggests = useNoteNameList(kind);
     const suggests = nameSuggests.toStringArray();
 
     return (<>

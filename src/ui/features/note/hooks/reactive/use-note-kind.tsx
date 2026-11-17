@@ -1,24 +1,28 @@
 import { useEffect, useState } from "react";
-import { NoteId, NoteKind } from "../../../../../domain/note";
-import { useStore } from "../../../../context/use-context";
+import { AnyNote, NoteKind } from "../../../../../domain/note";
+import { useOnNoteChanged } from "../command/use-note-subscriber";
 
 export function useNoteKind(
-    noteId: NoteId,
-    initialKind: NoteKind
-): NoteKind {
-    const store = useStore().noteIndexStore;
-    const [kind, setKind] = useState<NoteKind>(initialKind);
+    note: AnyNote,
+): NoteKind | undefined {
+    const onNoteChanged = useOnNoteChanged();
+    const [kind, setKind] = useState<NoteKind | undefined>(note.kind);
 
     useEffect(() => {
-        const un = store.subscribeChanged((note, oldNote) => {
-            if (!oldNote || !noteId.equals(note.id)) return;
-            if (note.kind === oldNote.kind) return;
-            setKind(note.kind);
+        const un = onNoteChanged((newNote, oldNote) => {
+            if (
+                newNote && newNote.equalsId(note)
+                || (oldNote && oldNote.equalsId(note))
+            ) {
+                if (newNote?.kind !== oldNote?.kind) {
+                    setKind(newNote?.kind);
+                }
+            }
         })
         return () => {
             un();
         }
-    }, [noteId, store]);
+    }, [onNoteChanged]);
 
     return kind;
 }

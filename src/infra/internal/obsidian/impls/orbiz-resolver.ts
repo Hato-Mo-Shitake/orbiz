@@ -6,9 +6,9 @@ import { Path } from "../../../../_shared/path.vo";
 import { PlainDate } from "../../../../_shared/plain-date.vo";
 import { toYearMonthString } from "../../../../_shared/utils";
 import { DRecordSrc, NoteSrc, OrbizResolver } from "../../../../app/orbiz-resolver.types";
-import { NoteIndexStore } from "../../../../app/stores/note-index-store";
-import { OrbizSettingStoreReader } from "../../../../app/stores/orbiz-setting-store.types";
-import { AnyNote, NoteId, NoteName, NotePath } from "../../../../domain/note";
+import { NoteIndex } from "../../../../app/stores/note-store.types";
+import { OrbizSettingIndex } from "../../../../app/stores/orbiz-setting-store.types";
+import { AnyNote, NoteId, NoteIdList, NoteName, NotePath } from "../../../../domain/note";
 import { DRecord, DRecordId, DRecordPath } from "../../../../domain/note-sub/d-record";
 import { ObsidianOrbizFileCache } from "../orbiz-file-cache";
 import { constructDRecordByFm } from "../utils/construct-d-record-by-fm";
@@ -19,8 +19,8 @@ export class ObsidianOrbizResolver implements OrbizResolver {
 
     constructor(
         private readonly _app: App,
-        private readonly _noteIndexStore: NoteIndexStore,
-        private readonly _orbizSettingStore: OrbizSettingStoreReader,
+        private readonly _noteIndex: NoteIndex,
+        private readonly _orbizSettingIndex: OrbizSettingIndex,
         private readonly _orbizFileCache: ObsidianOrbizFileCache,
     ) { }
 
@@ -45,7 +45,7 @@ export class ObsidianOrbizResolver implements OrbizResolver {
             return constructNoteByFm(NotePath.from(path), fm);
         })();
 
-        const entryVersion = this._noteIndexStore.getSource(note.id).entryVersion;
+        const entryVersion = this._noteIndex.getEntryVersion(note.id.value);
 
         // add note-outlink の処理後、ここで引っ掛かる。
         // やっぱり更新直後にここで引っかかるな。Obsidianのキャッシュが追いついてない。
@@ -83,6 +83,20 @@ export class ObsidianOrbizResolver implements OrbizResolver {
         } catch {
             return undefined;
         }
+    }
+    getNoteOutlinks(src: NoteId | NotePath | NoteName): NoteIdList | undefined {
+        const path = this._toNotePathString(src);
+        const resolvedLinks = this._app.metadataCache.resolvedLinks[path];
+        if (!resolvedLinks) return;
+        const outlinkPaths = Object.keys(resolvedLinks);
+        const ids = outlinkPaths.map(path => {
+            return this._noteIndex.getIdByPath(path);
+        });
+        return NoteIdList.fromStringArray(ids);
+    }
+    getNoteUnsemanticOutlinks(src: NoteId | NotePath | NoteName): NoteIdList | undefined {
+        const id = this._toNoteIdString(src);
+        return this._noteIndex.getUnsemanticOutlinks(id);
     }
 
     getDRecord(src: DRecordSrc): DRecord {
@@ -128,7 +142,7 @@ export class ObsidianOrbizResolver implements OrbizResolver {
         const yyyy = yyyyMM.slice(0, 4);
         const folderPath = Path.toJoinString([
             ORBIZ,
-            this._orbizSettingStore.get().spaceName,
+            this._orbizSettingIndex.getSpaceName(),
             DRecordPath.getDRecordFolderName(),
             yyyy,
             yyyyMM
@@ -149,15 +163,28 @@ export class ObsidianOrbizResolver implements OrbizResolver {
         return dList;
     }
 
+    private _toNoteIdString(src: NoteSrc): string {
+        let id: string;
+        if (src instanceof NotePath) {
+            id = this._noteIndex.getIdByPath(src.value);
+        } else if (src instanceof NoteName) {
+            id = this._noteIndex.getIdByName(src.value);
+        } else if (src instanceof NoteId) {
+            id = src.value;
+        } else {
+            throw new Error("Unexpected process in ObsidianOrbizResolver");
+        }
+        return id;
+    }
     private _toNotePathString(src: NoteSrc): string {
         let path: string;
         if (src instanceof NotePath) {
             path = src.value;
         } else if (src instanceof NoteName) {
-            const id = this._noteIndexStore.getIdByName(src);
-            path = this._noteIndexStore.getPath(id);
+            const id = this._noteIndex.getIdByName(src.value);
+            path = this._noteIndex.getPath(id);
         } else if (src instanceof NoteId) {
-            path = this._noteIndexStore.getPath(src);
+            path = this._noteIndex.getPath(src.value);
         } else {
             throw new Error("Unexpected process in ObsidianOrbizResolver");
         }
@@ -165,7 +192,7 @@ export class ObsidianOrbizResolver implements OrbizResolver {
         return path;
     }
     private _toDRecordPath(src: DRecordSrc): DRecordPath {
-        const spaceName = this._orbizSettingStore.get().spaceName;
+        const spaceName = this._orbizSettingIndex.getSpaceName();
         let path: DRecordPath;
         if (src instanceof DRecordId) {
             path = src.toPath(spaceName);

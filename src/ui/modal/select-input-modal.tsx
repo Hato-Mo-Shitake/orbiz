@@ -1,4 +1,6 @@
+import { useCallback } from "react";
 import { ResultModalProps } from "../../app/modal.types";
+import { useOrbizSpace } from "../context/use-context";
 import { Header } from "../shared/components/atoms/header";
 import { VStack } from "../shared/components/atoms/stack";
 import { SegmentedControl } from "../shared/components/molecules/segmented-control";
@@ -30,6 +32,18 @@ type BaseProps = {
 }
 type Result = string;
 
+export function useOpenSelectInputModal() {
+    const orbizSpace = useOrbizSpace();
+    return useCallback(async ({ title, options }: {
+        title?: string,
+        options: { label: string, value: string }[]
+    }) => {
+        return await orbizSpace.modal.openAndGetResult(renderSelectInputModal, {
+            title,
+            options
+        })
+    }, [orbizSpace])
+}
 export function renderSelectInputModal({
     title,
     options,
@@ -41,5 +55,4 @@ export function renderSelectInputModal({
         options={options}
         onSubmit={onSubmit}
     />
-
 }

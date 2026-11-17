@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AnyNote } from "../../../../../domain/note";
-import { useCreateNote } from "../../../../app-hooks/command/use-create-note";
+import { useCreateNote } from "../../hooks/command/use-create-note";
 import { CreateNoteForm } from "./create-note-form";
 import { DefaultNoteCreatorParams } from "./note-creator.types";
 
@@ -17,7 +17,7 @@ export const NoteCreator = ({
     const createNote = useCreateNote({ onCreated, setIsProcessing });
 
     return <CreateNoteForm
-        onCreate={createNote}
+        create={createNote}
         isProcessing={isProcessing}
         defaultParams={defaultParams}
     />

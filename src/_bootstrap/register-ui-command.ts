@@ -4,10 +4,11 @@ import { IoMap } from "../app/io/io.types";
 import { OrbizResolver } from "../app/orbiz-resolver.types";
 import { OrbizSpace } from "../app/orbiz-space.types";
 import { StoreMap } from "../app/stores/store.types";
+import { CommandMap, QueryMap } from "../app/workflows";
 import { renderDRecordSearcherModal } from "../ui/modal/d-record-searcher-modal";
-import { renderNoteCoreDataUpdaterModal } from "../ui/modal/note-core-data-updater-modal";
 import { renderNoteCreatorModal } from "../ui/modal/note-creator-modal";
 import { renderNoteMetadataUpdaterModal } from "../ui/modal/note-metadata-updater-modal";
+import { renderNoteNameUpdaterModal } from "../ui/modal/note-name-updater-modal";
 import { renderNoteTrasherModal } from "../ui/modal/note-trasher";
 
 export function registerUiCommand(
@@ -16,6 +17,8 @@ export function registerUiCommand(
     orbizResolver: OrbizResolver,
     storeMap: StoreMap,
     ioMap: IoMap,
+    commandMap: CommandMap,
+    queryMap: QueryMap,
 ) {
     plugin.addCommand({
         id: "open-home",
@@ -54,8 +57,9 @@ export function registerUiCommand(
         callback: () => {
             orbizSpace.modal.open(renderDRecordSearcherModal, {
                 orbizSpace,
-                orbizResolver,
-                storeMap,
+                queryMap,
+                // orbizResolver,
+                // storeMap,
             })
         }
     });
@@ -66,12 +70,29 @@ export function registerUiCommand(
         callback: () => {
             orbizSpace.modal.open(renderNoteCreatorModal, {
                 orbizSpace,
-                orbizResolver,
-                storeMap,
-                ioMap,
+                queryMap,
+                commandMap
+                // orbizResolver,
+                // storeMap,
+                // ioMap,
             })
         }
     });
+
+    // plugin.addCommand({
+    //     id: "update-note",
+    //     name: "Update note",
+    //     callback: () => {
+    //         orbizSpace.modal.open(, {
+    //             orbizSpace,
+    //             commandMap,
+    //             queryMap,
+    //             // orbizResolver,
+    //             // storeMap,
+    //             // ioMap,
+    //         })
+    //     }
+    // });
 
     plugin.addCommand({
         id: "open-note-metadata-updater",
@@ -79,22 +100,26 @@ export function registerUiCommand(
         callback: () => {
             orbizSpace.modal.open(renderNoteMetadataUpdaterModal, {
                 orbizSpace,
-                orbizResolver,
-                storeMap,
-                ioMap,
+                commandMap,
+                queryMap,
+                // orbizResolver,
+                // storeMap,
+                // ioMap,
             })
         }
     });
 
     plugin.addCommand({
-        id: "open-note-core-data-updater",
-        name: "Open note-core-data updater",
+        id: "open-note-name-updater",
+        name: "Open note-name updater",
         callback: () => {
-            orbizSpace.modal.open(renderNoteCoreDataUpdaterModal, {
+            orbizSpace.modal.open(renderNoteNameUpdaterModal, {
                 orbizSpace,
-                orbizResolver,
-                storeMap,
-                ioMap,
+                commandMap,
+                queryMap
+                // orbizResolver,
+                // storeMap,
+                // ioMap,
             })
         }
     });
@@ -105,9 +130,11 @@ export function registerUiCommand(
         callback: () => {
             orbizSpace.modal.open(renderNoteTrasherModal, {
                 orbizSpace,
-                orbizResolver,
-                storeMap,
-                ioMap,
+                commandMap,
+                queryMap
+                // orbizResolver,
+                // storeMap,
+                // ioMap,
             })
         }
     });

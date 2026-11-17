@@ -1,37 +1,40 @@
 import { useEffect, useState } from "react";
-import { AnyNote, AnyNoteDS } from "../../../../../domain/note";
-import { useStore } from "../../../../context/use-context";
+import { AnyNote, AnyNoteDS, NotePriority } from "../../../../../domain/note";
+import { useOnNoteChanged } from "../command/use-note-subscriber";
 
+function to(note: AnyNote | undefined) {
+    return note && AnyNoteDS.hasPriority(note)
+        ? note.priority : undefined;
+}
 export function useNotePriority(
     note: AnyNote
 ) {
-    const store = useStore().noteIndexStore;
-    const iniPriority = AnyNoteDS.hasPriority(note) ? note.priority : undefined;
-    const [priority, setpriority] = useState(iniPriority);
+    const onNoteChanged = useOnNoteChanged();
+    const [priority, setPriority] = useState<NotePriority | undefined>(
+        to(note)
+    );
 
     useEffect(() => {
-        const unsubscribe = store.subscribeChanged((newNote, oldNote) => {
-            if (!oldNote || !note.id.equals(newNote.id)) return;
+        const un = onNoteChanged((newNote, oldNote) => {
+            if (
+                newNote && newNote.equalsId(note)
+                || (oldNote && oldNote.equalsId(note))
+            ) {
+                const newPriority = to(newNote);
+                const oldPriority = to(oldNote);
 
-            const oldPriority = AnyNoteDS.hasPriority(oldNote)
-                ? oldNote.priority
-                : undefined;
-            const newPriority = AnyNoteDS.hasPriority(newNote)
-                ? newNote.priority
-                : undefined;
+                const isUnchanged = (oldPriority === newPriority)
+                    || (oldPriority && newPriority && oldPriority.equals(newPriority));
 
-            const isUnchanged =
-                oldPriority === undefined
-                    ? newPriority === undefined
-                    : newPriority !== undefined && oldPriority.equals(newPriority);
-
-            if (!isUnchanged) {
-                setpriority(newPriority);
+                if (!isUnchanged) {
+                    setPriority(newPriority);
+                }
             }
-        });
-
-        return unsubscribe;
-    }, [note, store]);
+        })
+        return () => {
+            un();
+        }
+    }, [onNoteChanged]);
 
     return priority;
 }

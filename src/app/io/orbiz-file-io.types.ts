@@ -1,13 +1,13 @@
 import { Path } from "../../_shared/path.vo";
-import { AsyncCommit } from "../../_shared/types";
+import { AsyncCommit, Frontmatter } from "../../_shared/types";
 import { OrbizFilePath } from "../orbiz.types";
 
 export type OrbizFileIo = OrbizFileWriter;
 
 export interface OrbizFileWriter {
     rename(oldPath: OrbizFilePath | Path, newPath: Path): Promise<AsyncCommit>;
-    addMetadata(
+    addFrontmatter(
         path: Path,
-        values: Record<string, string | number | boolean | string[] | null>
+        values: Frontmatter
     ): Promise<AsyncCommit>;
 }

@@ -1,37 +1,40 @@
 import { useEffect, useState } from "react";
-import { AnyNote, AnyNoteDS } from "../../../../../domain/note";
-import { useStore } from "../../../../context/use-context";
+import { AnyNote, AnyNoteDS, NoteWeight } from "../../../../../domain/note";
+import { useOnNoteChanged } from "../command/use-note-subscriber";
 
+function to(note: AnyNote | undefined) {
+    return note && AnyNoteDS.hasWeight(note)
+        ? note.weight : undefined;
+}
 export function useNoteWeight(
     note: AnyNote
 ) {
-    const store = useStore().noteIndexStore;
-    const iniWeight = AnyNoteDS.hasWeight(note) ? note.weight : undefined;
-    const [weight, setWeight] = useState(iniWeight);
+    const onNoteChanged = useOnNoteChanged();
+    const [weight, setWeight] = useState<NoteWeight | undefined>(
+        to(note)
+    );
 
     useEffect(() => {
-        const unsubscribe = store.subscribeChanged((newNote, oldNote) => {
-            if (!oldNote || !note.id.equals(newNote.id)) return;
+        const un = onNoteChanged((newNote, oldNote) => {
+            if (
+                newNote && newNote.equalsId(note)
+                || (oldNote && oldNote.equalsId(note))
+            ) {
+                const newWeight = to(newNote);
+                const oldWeight = to(oldNote);
 
-            const oldWeight = AnyNoteDS.hasWeight(oldNote)
-                ? oldNote.weight
-                : undefined;
-            const newWeight = AnyNoteDS.hasWeight(newNote)
-                ? newNote.weight
-                : undefined;
+                const isUnchanged = (oldWeight === newWeight)
+                    || (oldWeight && newWeight && oldWeight.equals(newWeight));
 
-            const isUnchanged =
-                oldWeight === undefined
-                    ? newWeight === undefined
-                    : newWeight?.equals(oldWeight);
-
-            if (!isUnchanged) {
-                setWeight(newWeight);
+                if (!isUnchanged) {
+                    setWeight(newWeight);
+                }
             }
-        });
-
-        return unsubscribe;
-    }, [note, store]);
+        })
+        return () => {
+            un();
+        }
+    }, [onNoteChanged]);
 
     return weight;
 }

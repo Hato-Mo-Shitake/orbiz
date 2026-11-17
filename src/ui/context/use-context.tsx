@@ -3,11 +3,49 @@ import { IssueError } from "../../_shared/error";
 import { IoMap } from "../../app/io/io.types";
 import { OrbizResolver } from "../../app/orbiz-resolver.types";
 import { OrbizSpace } from "../../app/orbiz-space.types";
-import { StoreMap } from "../../app/stores/store.types";
-import { IoContext, OrbizResolverContext, OrbizSpaceContext, StoreContext } from "./context";
+import { IndexMap } from "../../app/stores/store.types";
+import { CommandMap, QueryMap } from "../../app/workflows";
+import { CommandContext, IndexContext, IoContext, OrbizResolverContext, OrbizSpaceContext, QueryContext, StoreContext, UiStoreMap } from "./context";
 
-// TODO: これ、StoreReaderMapにしないと。
-export const useStore = (): StoreMap => {
+
+export const useCommand = (): CommandMap => {
+    const command = useContext(CommandContext);
+    if (command === undefined) {
+        throw new IssueError({
+            title: "Uninitialized CommandContext",
+            message: "Uninitialized CommandContext in useCommand()",
+            location: "useCommand()",
+            layer: "ui",
+        });
+    }
+    return command;
+}
+export const useQuery = (): QueryMap => {
+    const query = useContext(QueryContext);
+    if (query === undefined) {
+        throw new IssueError({
+            title: "Uninitialized QueryContext",
+            message: "Uninitialized QueryContext in useQuery()",
+            location: "useQuery()",
+            layer: "ui",
+        });
+    }
+    return query;
+}
+
+export const useIndex = (): IndexMap => {
+    const index = useContext(IndexContext);
+    if (index === undefined) {
+        throw new IssueError({
+            title: "Uninitialized IndexContext",
+            message: "Uninitialized IndexContext in useIndex()",
+            location: "useIndex()",
+            layer: "ui",
+        });
+    }
+    return index;
+}
+export const useStore = (): UiStoreMap => {
     const store = useContext(StoreContext);
     if (store === undefined) {
         throw new IssueError({

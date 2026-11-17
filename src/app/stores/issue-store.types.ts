@@ -22,7 +22,7 @@ export interface Issue {
     stackTrace?: string;
 }
 
-export interface IssueStoreReader {
+export interface IssueIndex {
     get(): readonly Issue[];
     subscribe(listener: Listener): Unsubscribe
 }

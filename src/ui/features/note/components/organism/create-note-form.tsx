@@ -1,15 +1,14 @@
 import { useState } from "react";
 import { UiUtilsFacades } from "../../../../../_shared/ui-utils-facades";
-import { CreateAnyNoteRequest } from "../../../../../app/workflows/command/create-note.types";
-import { AnyNoteSemanticDateRecord, isBoardNoteKind, isMyNoteKind, noteDatesKeysMap, NoteIdList, NoteKind, NoteName, NotePriority, NoteTagList, NoteWeight } from "../../../../../domain/note";
-import { useCreateCreateNoteRequest } from "../../../../app-hooks/command/use-create-create-note-request";
+import { AnyNoteSemanticDateRecord, isBoardNoteKind, isMyNoteKind, NewAnyNoteParams, noteDatesKeysMap, NoteIdList, NoteKind, NoteName, NotePriority, NoteTagList, NoteWeight } from "../../../../../domain/note";
 import { Button } from "../../../../shared/components/atoms/button";
 import { Divider } from "../../../../shared/components/atoms/divider";
 import { Select } from "../../../../shared/components/atoms/select";
 import { HStack, VStack } from "../../../../shared/components/atoms/stack";
 import { TextInput } from "../../../../shared/components/atoms/text-input";
 import { Field } from "../../../../shared/components/molecules/field";
-import { useGetNoteNames } from "../../hooks/get/use-get-note-name";
+import { useCreateCreateNoteRequest } from "../../hooks/command/use-create-create-note-request";
+import { useGetNoteNames } from "../../hooks/query/use-get-note-name";
 import { NoteKindSelect } from "../molecules/note-kind-select";
 import { NotePrioritySelect } from "../molecules/note-priority-select";
 import { NoteSemanticDatesInput } from "../molecules/note-semantic-dates-input";
@@ -20,13 +19,13 @@ import { AnyNoteSemanticOutlinkNamesRecord } from "../note.types";
 import { DefaultNoteCreatorParams } from "./note-creator.types";
 
 type Props = {
-    onCreate: (request: CreateAnyNoteRequest) => Promise<void>;
+    create: (noteParams: NewAnyNoteParams) => Promise<void>;
     isProcessing?: boolean,
     defaultParams?: DefaultNoteCreatorParams,
 }
 
 export const CreateNoteForm = ({
-    onCreate,
+    create,
     isProcessing,
     defaultParams,
 }: Props) => {
@@ -75,7 +74,7 @@ export const CreateNoteForm = ({
                 priority
             });
 
-            await onCreate(request);
+            await create(request);
         } catch (e) {
             if (e instanceof Error) {
                 UiUtilsFacades.alert(e.message);

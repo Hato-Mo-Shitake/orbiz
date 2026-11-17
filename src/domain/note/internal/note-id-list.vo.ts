@@ -184,9 +184,17 @@ export class NoteIdList extends ValueObject<UniqueStringList> implements Iterabl
         if (other.isEmpty()) {
             return this;
         }
+
+        const list = this._value.removeList(other._value);
+        if (this._value.length === list.length) return this;
+
         return NoteIdList.$_fromWithoutValidation(
-            this._value.addList(other._value)
+            list
         );
+
+        // return NoteIdList.$_fromWithoutValidation(
+        //     this._value.addList(other._value)
+        // );
     }
 
     private _removeList(other: NoteIdList): NoteIdList {
@@ -194,9 +202,17 @@ export class NoteIdList extends ValueObject<UniqueStringList> implements Iterabl
             return this;
         }
 
+        const list = this._value.removeList(other._value);
+        if (this._value.length === list.length) return this;
+
         return NoteIdList.$_fromWithoutValidation(
-            this._value.removeList(other._value)
+            list
         );
+
+        // WARNING: この書き方まずい。変化がなくても参照が変わる。他に同じことやってる箇所がないかチェック。
+        // return NoteIdList.$_fromWithoutValidation(
+        //     this._value.removeList(other._value)
+        // );
     }
 
     private static $_fromWithoutValidation(value: UniqueStringList): NoteIdList {

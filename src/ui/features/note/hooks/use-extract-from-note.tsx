@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { AnyNote, AnyNoteSemanticDateKey, AnyNoteSemanticOutlinksKey, NoteNameList } from "../../../../domain/note";
 import { AnyNoteSemanticOutlinkNamesRecord } from "../components/note.types";
-import { useGetNoteNames } from "./get/use-get-note-name";
+import { useGetNoteNames } from "./query/use-get-note-name";
 
 export function useExtractNoteSemanticOutlinkNamesRecord() {
     const getNoteNames = useGetNoteNames();

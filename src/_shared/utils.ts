@@ -1,7 +1,10 @@
 import { PATH_SEPARATOR } from "./const";
 import { IssueError } from "./error";
-import { TreeNode } from "./types";
+import { Frontmatter, TreeNode } from "./types";
 
+export function joinLines(lines: readonly string[]): string {
+    return lines.join("\n");
+}
 
 export function toYearMonthString(year: number, month: number): string | undefined {
     if (!Number.isInteger(year) || year < 0) return undefined;
@@ -47,6 +50,32 @@ export function arrayEquals<T>(a: readonly T[], b: readonly T[]): boolean {
 
 export function isStringArray(value: unknown): value is string[] {
     return Array.isArray(value) && value.every(v => typeof v === "string");
+}
+
+export function equalFrontmatters(a: Frontmatter, b: Frontmatter): boolean {
+    const keys = Object.keys(a);
+
+    if (keys.length !== Object.keys(b).length) {
+        return false;
+    }
+
+    return keys.every((key) => {
+        if (!Object.prototype.hasOwnProperty.call(b, key)) {
+            return false;
+        }
+
+        const valueA = a[key];
+        const valueB = b[key];
+
+        if (Array.isArray(valueA) && Array.isArray(valueB)) {
+            return (
+                valueA.length === valueB.length &&
+                valueA.every((value, index) => value === valueB[index])
+            );
+        }
+
+        return valueA === valueB;
+    });
 }
 
 const RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i;

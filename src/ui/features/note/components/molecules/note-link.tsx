@@ -9,7 +9,7 @@ type Props = {
 }
 
 export const NoteLink = ({ noteId }: Props) => {
-    const path = useNotePathString(noteId);
+    const path = useNotePathString(noteId instanceof NoteId ? noteId.value : noteId);
 
     return (<>{
         path ?

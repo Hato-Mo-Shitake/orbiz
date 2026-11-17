@@ -1,23 +1,34 @@
 import { useEffect, useState } from "react";
 import { AnyNote, NoteTagList } from "../../../../../domain/note";
-import { useStore } from "../../../../context/use-context";
+import { useOnNoteChanged } from "../command/use-note-subscriber";
 
 export function useNoteTags(
     note: AnyNote
 ) {
-    const store = useStore().noteIndexStore;
-    const [tags, setTags] = useState<NoteTagList>(note.tags);
+    const onNoteChanged = useOnNoteChanged();
+    const [tags, setTags] = useState<NoteTagList | undefined>(note.tags);
 
     useEffect(() => {
-        const un = store.subscribeChanged((newNote, oldNote) => {
-            if (!oldNote || !note.id.equals(newNote.id)) return;
-            if (newNote.tags.equals(tags)) return;
-            setTags(newNote.tags);
+        const un = onNoteChanged((newNote, oldNote) => {
+            if (
+                newNote && newNote.equalsId(note)
+                || (oldNote && oldNote.equalsId(note))
+            ) {
+                const newTags = newNote?.tags;
+                const oldTags = oldNote?.tags;
+
+                const isUnchanged = (oldTags === newTags)
+                    || (oldTags && newTags && oldTags.equals(newTags));
+
+                if (!isUnchanged) {
+                    setTags(newTags);
+                }
+            }
         })
         return () => {
             un();
         }
-    }, [note, store]);
+    }, [onNoteChanged]);
 
     return tags;
 }

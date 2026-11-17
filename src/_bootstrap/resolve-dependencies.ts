@@ -5,7 +5,6 @@ import { UtilsFacades } from "../_shared/utils-facades";
 import { IoMap } from "../app/io/io.types";
 import { IssueStore } from "../app/stores/issue-store";
 import { LogStore } from "../app/stores/log-store";
-import { NoteIndexStore } from "../app/stores/note-index-store";
 import { TodayStore } from "../app/stores/today-store";
 import { ObsidianDRecordIo } from "../infra/internal/obsidian/impls/d-record-io";
 
@@ -15,13 +14,13 @@ import { ObsidianOrbizSettingStore } from "../infra/internal/obsidian/impls/orbi
 
 import { OrbizResolver } from "../app/orbiz-resolver.types";
 import { OrbizSpace } from "../app/orbiz-space.types";
-import { EntryModifiedDRecordHistoryStore } from "../app/stores/entry-modified-d-record-history-store";
-import { LatestActiveOrbizFileStore } from "../app/stores/latest-active-orbiz-file";
+import { LatestActiveOrbizFileStore } from "../app/stores/latest-active-orbiz-file-store";
 import { ModifiedNoteHistoryStore } from "../app/stores/modified-note-history-store";
-import { NoteUnsemanticOutlinksStore } from "../app/stores/note-unsemantic-outlinks-store";
+import { NoteStore } from "../app/stores/note-store";
 import { OpenedFileStore } from "../app/stores/opened-file-store";
-import { RenamedFileHistoryStore, RenamedFileValidationStore } from "../app/stores/renamed-file-store";
+import { RenamedFileHistoryStore, RenamedFileValidationStore } from "../app/stores/renamed-file-history-store";
 import { StoreMap } from "../app/stores/store.types";
+import { CommandMap, QueryMap } from "../app/workflows";
 import { ObsidianModalService } from "../infra/internal/obsidian/impls/modal-service";
 import { ObsidianOrbizResolver } from "../infra/internal/obsidian/impls/orbiz-resolver";
 import { ObsidianOrbizSpace } from "../infra/internal/obsidian/impls/orbiz-space";
@@ -34,6 +33,8 @@ type OrbizResolvedDeps = {
     orbizResolver: OrbizResolver,
     storeMap: StoreMap,
     ioMap: IoMap,
+    commandMap: CommandMap,
+    queryMap: QueryMap
 }
 export async function resolveDependencies(
     plugin: Plugin
@@ -64,16 +65,23 @@ export async function resolveDependencies(
 
     const latestActiveOrbizFileStore = new LatestActiveOrbizFileStore();
 
-    const noteIndexStore = new NoteIndexStore(
+    // const noteIndexStore = new NoteIndexStore(
+    //     await initializeNoteIndex(
+    //         plugin.app,
+    //         orbizSettingStore.get().spaceName,
+    //         issueStore,
+    //     )
+    // );
+    const noteStore = new NoteStore(
         await initializeNoteIndex(
             plugin.app,
             orbizSettingStore.get().spaceName,
             issueStore,
         )
-    );
+    )
 
     const modifiedNoteHistoryStore = new ModifiedNoteHistoryStore();
-    const entryModifiedDRecordHistoryStore = new EntryModifiedDRecordHistoryStore();
+    // const entryModifiedDRecordHistoryStore = new EntryModifiedDRecordHistoryStore();
 
     const todayStore = new TodayStore(
         now.toPlainDate()
@@ -84,20 +92,21 @@ export async function resolveDependencies(
 
     const openedFileStore = new OpenedFileStore();
 
-    const noteUnsemanticOutlinksStore = new NoteUnsemanticOutlinksStore(
-        noteIndexStore
-    );
+    // const noteUnsemanticOutlinksStore = new NoteUnsemanticOutlinksStore(
+    //     noteIndexStore
+    // );
 
     const storeMap: StoreMap = {
         orbizSettingStore,
 
-        noteIndexStore,
-        noteUnsemanticOutlinksStore,
+        noteStore,
+        // noteIndexStore,
+        // noteUnsemanticOutlinksStore,
 
         todayStore,
 
         modifiedNoteHistoryStore,
-        entryModifiedDRecordHistoryStore,
+        // entryModifiedDRecordHistoryStore,
 
         renamedFileHistoryStore,
         renamedFileValidationStore,
@@ -115,29 +124,49 @@ export async function resolveDependencies(
      */
     const orbizResolver = new ObsidianOrbizResolver(
         plugin.app,
-        storeMap.noteIndexStore,
-        storeMap.orbizSettingStore,
+        noteStore,
+        orbizSettingStore,
         orbizFileCache
     );
 
     /**
      * io
      */
-    const orbizFileIo = new ObsidianOrbizFileIo(plugin.app, noteIndexStore, orbizFileCache);
-    const noteIo = new ObsidianNoteIo(plugin.app, orbizFileCache, orbizFileIo, noteIndexStore);
-    const dRecordIo = new ObsidianDRecordIo(plugin.app, orbizFileCache);
+    const orbizFileIo = new ObsidianOrbizFileIo(plugin.app);
+    const noteIo = new ObsidianNoteIo(plugin.app, orbizFileCache, orbizFileIo, noteStore);
+    const dRecordIo = new ObsidianDRecordIo(plugin.app, orbizFileIo, orbizFileCache);
     const ioMap = {
         noteIo,
         dRecordIo,
         orbizFileIo
     }
 
+    /**
+     * command map
+     */
+    const commandMap = new CommandMap(
+        storeMap,
+        ioMap,
+        orbizResolver,
+    );
+
+    /**
+     * query map
+     */
+    const queryMap = new QueryMap(
+        storeMap,
+        ioMap,
+        orbizResolver
+    );
+
     return {
         orbizFileCache,
         orbizSpace,
         orbizResolver,
         storeMap,
-        ioMap
+        ioMap,
+        commandMap,
+        queryMap
     }
 }
 

@@ -35,6 +35,8 @@ export async function loadOrbiz(
         const unload = registerEvent(
             deps.storeMap,
             deps.ioMap,
+            deps.commandMap,
+            deps.queryMap,
             plugin,
             deps.orbizResolver,
             deps.orbizSpace,

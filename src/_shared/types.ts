@@ -5,6 +5,8 @@ export type Unsubscribe = () => void;
 export type Commit = () => void;
 export type AsyncCommit = () => Promise<void>;
 
+export type Frontmatter = Record<string, string | number | boolean | string[] | null>;
+
 export type ReadonlyTreeNode<T> = Readonly<{
     node: T
     neighbors?: TreeNode<T>[]

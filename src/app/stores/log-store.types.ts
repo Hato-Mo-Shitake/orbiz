@@ -3,13 +3,13 @@ import { Listener, Unsubscribe } from "../../_shared/types";
 
 export interface Log {
     kind:
-    | "command-started" | "command-success" | "command-failed"
+    | "command-success" | "command-failed"
     | "query-failed" | "other",
     message: string,
     createdAt: DateTime,
 }
 
-export interface LogStoreReader {
+export interface LogIndex {
     get(): readonly Log[];
     subscribe(listener: Listener): Unsubscribe
 }

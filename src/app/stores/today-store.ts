@@ -1,8 +1,8 @@
 import { PlainDate } from "../../_shared/plain-date.vo";
 import { Unsubscribe } from "../../_shared/types";
-import { HandleTodayChanged, TodayStoreReader } from "./today-store.types";
+import { HandleTodayChanged, TodayIndex } from "./today-store.types";
 
-export class TodayStore implements TodayStoreReader {
+export class TodayStore implements TodayIndex {
     private _today: PlainDate
 
     private _listeners: Set<HandleTodayChanged> = new Set();

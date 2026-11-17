@@ -1,15 +1,16 @@
 import { App, FrontMatterCache } from "obsidian";
+import { ORBIZ } from "../../../../_shared/const";
 import { IssueError } from "../../../../_shared/error";
 import { Path } from "../../../../_shared/path.vo";
 import { AsyncCommit, Commit } from "../../../../_shared/types";
+import { UtilsFacades } from "../../../../_shared/utils-facades";
 import { NoteIo } from "../../../../app/io/note-io.types";
 import { OrbizFileIo } from "../../../../app/io/orbiz-file-io.types";
-import { NoteIndexStore } from "../../../../app/stores/note-index-store";
+import { NoteIndex } from "../../../../app/stores/note-store.types";
 import { AnyNote, AnyNoteDS, NotePath } from "../../../../domain/note";
 import { ObsidianOrbizFileCache } from "../orbiz-file-cache";
 import { createFile } from "../utils/command-utils";
 import { constructNoteByFm } from "../utils/construct-note-by-fm";
-import { getFile } from "../utils/get";
 import { stringifyFrontmatter } from "../utils/stringify";
 
 export class ObsidianNoteIo implements NoteIo {
@@ -17,7 +18,7 @@ export class ObsidianNoteIo implements NoteIo {
         private readonly _app: App,
         private readonly _orbizFileCache: ObsidianOrbizFileCache,
         private readonly _orbizFileIo: OrbizFileIo,
-        private readonly _noteIndex: NoteIndexStore,
+        private readonly _noteIndex: NoteIndex,
     ) {
     }
 
@@ -38,30 +39,23 @@ export class ObsidianNoteIo implements NoteIo {
             this._orbizFileCache.setNote(note.path, note);
         });
 
-        // HACK: この設計微妙かも？ やっぱり新規作成と更新のメソッドを分ける？（あるいは、path更新を含むものか否かで分ける。こっちの方がいいかも。）
-        // noteのpath更新があっても、元のpathを取得できるように。
-        const originalPath = this._noteIndex.findPath(note.id);
+        const originalPath = this._noteIndex.findPath(note.id.value);
         const oldNote = originalPath ? await this.get(
             NotePath.from(originalPath)
         ) : undefined;
         if (oldNote) {
-            const file = getFile(oldNote.path.value, this._app.vault);
             const newFm = this._getFrontmatterOfNote(note);
+            const addFm = await this._orbizFileIo.addFrontmatter(oldNote.path.toPath(), newFm);
             commitStack.push(async () => {
-                await this._app.fileManager.processFrontMatter(file, currentFm => {
-                    Object.assign(currentFm, newFm);
-                })
+                await addFm();
             });
 
             if (!note.path.equals(oldNote.path)) {
-                // NoteIoでのpath更新は禁止にするか別メソッドに分けても良い。
-                // 現状の設計だとCoreData変更時に無駄にFmの同値の上書きが走ってる。
+                const rename = this._orbizFileIo.rename(oldNote.path.toPath(), note.path.toPath());
                 commitStack.push(async () => {
-                    await this._app.fileManager.renameFile(file, note.path.value);
-                    // await this._app.vault.rename(file, note.path.value);
+                    await rename;
                 });
             }
-
         } else {
             const fm = this._getFrontmatterOfNote(note);
             const content = stringifyFrontmatter(fm);
@@ -99,19 +93,15 @@ export class ObsidianNoteIo implements NoteIo {
             this._orbizFileCache.setNote(note.path, note);
         });
 
-        const file = getFile(path.value, this._app.vault);
         const newFm = this._getFrontmatterOfNote(note);
+        const addFrontmatter = await this._orbizFileIo.addFrontmatter(note.path.toPath(), newFm);
         commitStack.push(async () => {
-            await this._app.fileManager.processFrontMatter(file, currentFm => {
-                Object.assign(currentFm, newFm);
-            })
+            await addFrontmatter();
         });
 
         const rename = await this._orbizFileIo.rename(path, note.path.toPath());
         commitStack.push(async () => {
             await rename();
-            // await this._app.fileManager.renameFile(file, note.path.value);
-            // await this._app.vault.rename(file, note.path.value);
         });
 
         const commit = async () => {
@@ -121,7 +111,27 @@ export class ObsidianNoteIo implements NoteIo {
         }
 
         return commit;
+    }
 
+    async trash(note: AnyNote): Promise<{
+        path: Path,
+        commit: AsyncCommit,
+    }> {
+        const newTrashPath = Path.fromStringArray([
+            ORBIZ,
+            note.path.spaceName,
+            "trashed-notes",
+            UtilsFacades.clock.nowDateTime().toString("yyyy"),
+            note.name.value + ".md"
+        ]);
+        const rename = await this._orbizFileIo.rename(note.path, newTrashPath);
+        return {
+            path: newTrashPath,
+            commit: async () => {
+                await rename();
+                this._orbizFileCache.deleteNote(note.id.value);
+            }
+        }
     }
 
     private _getFrontmatterOfNote(note: AnyNote): FrontMatterCache {

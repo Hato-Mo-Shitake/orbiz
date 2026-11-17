@@ -4,22 +4,17 @@ import { App, TFile, TFolder } from "obsidian";
 import { ORBIZ } from "../_shared/const";
 import { IssueError } from "../_shared/error";
 import { Path } from "../_shared/path.vo";
-import { extractBaseNameFromPath } from "../_shared/utils";
+import { extractBaseNameFromPath, joinLines } from "../_shared/utils";
 import { IssueStore } from "../app/stores/issue-store";
-import { IndexNoteListType, NoteIndex, NoteNameIndex, NoteRegistry } from "../app/stores/note-index-store.types";
+import { NoteIndexMap, NoteListType, NoteNameRegistry, NoteRegistry } from "../app/stores/note-store.types";
 import { AnyNote, AnyNoteDS, anyNoteSemanticOutlinksKeys, NoteId, NoteIdList, NoteKind, noteKindList, NoteNameList, NotePath, NoteTagList } from "../domain/note";
 import { constructNoteByFm } from "../infra/internal/obsidian/utils/construct-note-by-fm";
-
-export type InitializeNoteIndex = (
-    app: App,
-    spaceName: string
-) => NoteIndex;
 
 export async function initializeNoteIndex(
     app: App,
     spaceName: string,
     issueStore: IssueStore,
-): Promise<NoteIndex> {
+): Promise<NoteIndexMap> {
     const noteFolderPath = Path.toJoinString([
         ORBIZ,
         spaceName,
@@ -30,127 +25,164 @@ export async function initializeNoteIndex(
         noteFolder = await app.vault.createFolder(noteFolderPath);
     }
 
-    const { draftRegistry, cachedNotes } = prepare(app, noteFolder, issueStore);
+    const {
+        draftRegistry,
+        cachedNotes,
+        nameRegistry,
+        draftNoteNameListByKindMap,
+        invalidIds
+    } = prepare(app, noteFolder, issueStore);
+
 
     const registry = draftRegistry;
-    const nameIndex: NoteNameIndex = new Map();
-    const tagIndex = new Map<string, NoteIdList>();
+    const tagRegistry = new Map<string, NoteIdList>();
     const draftTagList = new Set<string>();
     const draftNoteListMap = {
         topNote: new Set<string>(),
         unresolved: new Set<string>(),
     }
-    const draftNoteNameListByKindMap = {
-        knowledge: new Set<string>(),
-        gallery: new Set<string>(),
-        creatorium: new Set<string>(),
-        faq: new Set<string>(),
-        task: new Set<string>(),
-        schedule: new Set<string>(),
-        notice: new Set<string>(),
-        memo: new Set<string>(),
-    }
-
-    const invalidIds: string[] = [];
 
     for (const note of cachedNotes) {
-        /**
-         * inlinks index
-         */
-        const outlinksMap = AnyNoteDS.extractNoteSemanticOutlinksMap(note);
-        for (const key of anyNoteSemanticOutlinksKeys) {
-            const outlinks = outlinksMap[key];
-            if (!outlinks || outlinks.isEmpty()) continue;
+        try {
+            if (invalidIds.includes(note.id.value)) {
+                continue;
+            }
 
-            for (const outlinkId of outlinks) {
-                const outlinkSource = registry.get(outlinkId.value);
-                if (!outlinkSource) {
-                    // NOTE: 効率を重視するなら、ArchivedNote導入時、ここにArchivedNote用のキャッシュ作成処理を書くのもあり。
-                    // ただしその場合、検知できるのはNoteが参照してるものだけ。
-                    // Noteに参照されず、ArchiveNoteのみがNoteを参照しているケースは別枠。
-                    // ただ真っ当に運用する場合、上位Noteがアーカイブ化している（「notes/」に存在しない）にもかかわらず、
-                    // 下位Noteがアーカイブ化されず、Noteのまま残っているというケースは想定しにくい。
-                    // 要するに、処理がここに入ってくるのはあまり望ましくない。
-                    // references絡みであれば、ありえないとも言い切れないが、、、。
-                    // 厳密な管理を行うなら、ここで warnのIssueを発行してもいい。
-                    // あるいは、ArchiveNoteを導入する時に、
-                    // 「上位Noteをアーカイブ化する際はその下位Note全てもArchive化される」という仕様をつけてもいいかもしれない。
-                    // そうなると、「MyNoteは必ずBoardNoteより上位の位置に置く（MyNoteのsemantic-outlinksにBoardNoteを置くことはできない ）」
-                    // みたいな制限も欲しくなる。
+            /**
+             * inlinks index
+             */
+            const outlinksMap = AnyNoteDS.extractNoteSemanticOutlinksMap(note);
+            for (const key of anyNoteSemanticOutlinksKeys) {
+                const outlinks = outlinksMap[key];
+                if (!outlinks || outlinks.isEmpty()) continue;
 
-                    // 現状、ArchiveNoteのようなものはないので、該当Noteがない場合はissue
-                    issueStore.add({
-                        title: "Not found note",
-                        message: `Note found note in registry, id: ${outlinkId.value}`,
-                        layer: "bootstrap",
-                        location: "initialize-note-index.ts",
-                    });
-                    continue;
+                for (const outlinkId of outlinks) {
+                    const outlinkSource = registry.get(outlinkId.value);
+                    if (!outlinkSource) {
+                        // NOTE: 効率を重視するなら、ArchivedNote導入時、ここにArchivedNote用のキャッシュ作成処理を書くのもあり。
+                        // ただしその場合、検知できるのはNoteが参照してるものだけ。
+                        // Noteに参照されず、ArchiveNoteのみがNoteを参照しているケースは別枠。
+                        // ただ真っ当に運用する場合、上位Noteがアーカイブ化している（「notes/」に存在しない）にもかかわらず、
+                        // 下位Noteがアーカイブ化されず、Noteのまま残っているというケースは想定しにくい。
+                        // 要するに、処理がここに入ってくるのはあまり望ましくない。
+                        // references絡みであれば、ありえないとも言い切れないが、、、。
+                        // 厳密な管理を行うなら、ここで warnのIssueを発行してもいい。
+                        // あるいは、ArchiveNoteを導入する時に、
+                        // 「上位Noteをアーカイブ化する際はその下位Note全てもArchive化される」という仕様をつけてもいいかもしれない。
+                        // そうなると、「MyNoteは必ずBoardNoteより上位の位置に置く（MyNoteのsemantic-outlinksにBoardNoteを置くことはできない ）」
+                        // みたいな制限も欲しくなる。
+
+                        // 現状、ArchiveNoteのようなものはないので、該当Noteがない場合はissue
+                        issueStore.add({
+                            title: "Not found note",
+                            message: `Note found note in registry, id: ${outlinkId.value}`,
+                            layer: "bootstrap",
+                            location: "initialize-note-index.ts",
+                        });
+                        continue;
+                    }
+                    const nextIds = outlinkSource.inlinks[key];
+                    outlinkSource.inlinks[key] = nextIds ? nextIds.add(note.id) : NoteIdList.fromNoteIdArray([note.id]);
                 }
-                const nextIds = outlinkSource.inlinkNoteIds[key];
-                outlinkSource.inlinkNoteIds[key] = nextIds.add(note.id);
             }
-        }
 
-        /**
-         * note name index
-         */
-        const idByDuplicatedName
-            = nameIndex.get(note.name.value);
-        if (idByDuplicatedName) {
-            throw new IssueError({
-                title: "InitializeNote Error",
-                location: "initialize-note-index.ts",
-                layer: "bootstrap",
-                message: `duplicated note name, 
-                path1: ${note.path.value},
-                path2: ${registry.get(idByDuplicatedName)?.path || "unknown"}
-                `
-            });
-            invalidIds.push(note.id.value);
-        }
-        nameIndex.set(note.name.value, note.id.value);
-        draftNoteNameListByKindMap[note.kind].add(note.name.value);
+            /**
+             * unsemantic links
+             */
+            const resolvedLinks = app.metadataCache.resolvedLinks[note.path.value];
+            if (resolvedLinks) {
+                const outlinkPaths = Object.keys(resolvedLinks);
+                const outlinkIds: string[] = [];
+                for (const outlinkPath of outlinkPaths) {
+                    const outlinkId = nameRegistry.get(extractBaseNameFromPath(outlinkPath));
+                    if (!outlinkId) {
+                        issueStore.add({
+                            title: "Not found note",
+                            message: `Note found note in name registry, path: ${outlinkPath}`,
+                            layer: "bootstrap",
+                            location: "initialize-note-index.ts",
+                        });
+                        continue;
+                    }
 
-        /**
-         * note tag index
-         */
-        for (const tag of note.tags) {
-            const ids = tagIndex.get(tag.value);
-            if (ids) {
-                const next = ids.add(note.id);
-                tagIndex.set(tag.value, next);
-            } else {
-                tagIndex.set(tag.value, NoteIdList.from([note.id]));
-                draftTagList.add(tag.value);
+                    const pathBySource = registry.get(outlinkId)?.path;
+                    if (outlinkPath !== pathBySource) {
+                        invalidIds.push(outlinkId);
+                        issueStore.add({
+                            title: "Not equals path by source",
+                            message: `path(${outlinkPath}) ≠ source's path(${pathBySource || "undefined"}), id: ${outlinkId}`,
+                            layer: "bootstrap",
+                            location: "initialize-note-index.ts",
+                        });
+                        continue;
+                    }
+
+                    outlinkIds.push(outlinkId);
+                }
+                const semanticOutlinks = AnyNoteDS.extractNoteSemanticOutlinks(note);
+                if (outlinkIds.length !== 0 && semanticOutlinks !== undefined) {
+                    const outlinks = NoteIdList.fromStringArray(outlinkIds);
+                    const unsemanticOutlinks = outlinks.remove(semanticOutlinks);
+                    if (unsemanticOutlinks.isNotEmpty()) {
+                        const source = registry.get(note.id.value);
+                        if (source === undefined) {
+                            invalidIds.push(note.id.value);
+                            throw new IssueError({
+                                title: "Not found note",
+                                message: `Note found note in registry, id: ${note.id.value}`,
+                                layer: "bootstrap",
+                                location: "initialize-note-index.ts",
+                            });
+                        }
+                        source.unsemanticOutlinks = unsemanticOutlinks;
+                    }
+                }
             }
-        }
 
-        if (note.isTop()) {
-            draftNoteListMap["topNote"].add(note.id.value);
-        }
+            /**
+             * note tag index
+             */
+            for (const tag of note.tags) {
+                const ids = tagRegistry.get(tag.value);
+                if (ids) {
+                    const next = ids.add(note.id);
+                    tagRegistry.set(tag.value, next);
+                } else {
+                    tagRegistry.set(tag.value, NoteIdList.from([note.id]));
+                    draftTagList.add(tag.value);
+                }
+            }
 
-        if ("resolvedAt" in note && note.isUnresolved()) {
-            draftNoteListMap["unresolved"].add(note.id.value);
+            /**
+             * note list
+             */
+            if (note.isTop()) {
+                draftNoteListMap["topNote"].add(note.id.value);
+            }
+            if (AnyNoteDS.hasResolvedAt(note) && note.isUnresolved()) {
+                draftNoteListMap["unresolved"].add(note.id.value);
+            }
+        } catch (e) {
+            issueStore.addAnyError(e);
         }
     }
 
     for (const id of invalidIds) {
         const source = registry.get(id);
 
-        for (const [tag, ids] of tagIndex) {
+        for (const [tag, ids] of tagRegistry) {
             const next = ids.remove(NoteId.from(id));
             if (next.isEmpty()) {
-                tagIndex.delete(tag);
+                tagRegistry.delete(tag);
                 draftTagList.delete(tag);
             } else {
-                tagIndex.set(tag, next);
+                tagRegistry.set(tag, next);
             }
         }
 
         if (source) {
             const baseName = extractBaseNameFromPath(source.path);
-            nameIndex.delete(baseName);
+            nameRegistry.delete(baseName);
             for (const kind of noteKindList) {
                 draftNoteNameListByKindMap[kind].delete(baseName);
             }
@@ -159,7 +191,7 @@ export async function initializeNoteIndex(
         }
     }
 
-    const getIdList = (key: IndexNoteListType) => {
+    const getIdList = (key: NoteListType) => {
         return NoteIdList.fromStringSet(draftNoteListMap[key]);
     }
     const getNameList = (kind: NoteKind) => {
@@ -168,10 +200,10 @@ export async function initializeNoteIndex(
 
     return {
         registry,
-        tagIndex,
+        tagRegistry,
         tagList: NoteTagList.fromStringSet(draftTagList),
-        nameIndex,
-        nameListByKindMap: {
+        nameRegistry,
+        noteNameListMap: {
             gallery: getNameList("gallery"),
             knowledge: getNameList("knowledge"),
             creatorium: getNameList("creatorium"),
@@ -195,10 +227,27 @@ function prepare(
     issueStore: IssueStore,
 ): {
     draftRegistry: NoteRegistry,
-    cachedNotes: AnyNote[]
+    cachedNotes: AnyNote[],
+    nameRegistry: NoteNameRegistry,
+    draftNoteNameListByKindMap: Record<NoteKind, Set<string>>,
+    invalidIds: string[],
 } {
     const draftRegistry: NoteRegistry = new Map();
     const cachedNotes: AnyNote[] = [];
+
+    const nameRegistry: NoteNameRegistry = new Map();
+    const draftNoteNameListByKindMap = {
+        knowledge: new Set<string>(),
+        gallery: new Set<string>(),
+        creatorium: new Set<string>(),
+        faq: new Set<string>(),
+        task: new Set<string>(),
+        schedule: new Set<string>(),
+        notice: new Set<string>(),
+        memo: new Set<string>(),
+    }
+    const invalidIds: string[] = [];
+
     const cacheNote = (file: TFile) => {
         try {
             if (file.extension !== "md") return;
@@ -220,17 +269,37 @@ function prepare(
             const note = constructNoteByFm(notePath, fm);
             cachedNotes.push(note);
 
-            const emptyNoteIds = NoteIdList.empty();
             draftRegistry.set(note.id.value, {
                 id: note.id.value,
                 path: note.path.value,
                 entryVersion: note.entryVersion,
-                inlinkNoteIds: {
-                    belongsTo: emptyNoteIds,
-                    references: emptyNoteIds,
-                    creators: emptyNoteIds,
-                }
-            })
+                inlinks: {
+                    belongsTo: undefined,
+                    references: undefined,
+                    creators: undefined,
+                },
+                unsemanticOutlinks: undefined,
+            });
+
+            /**
+             * note name index
+             */
+            const idByDuplicatedName = nameRegistry.get(note.name.value);
+            if (idByDuplicatedName) {
+                invalidIds.push(note.id.value);
+                throw new IssueError({
+                    title: "InitializeNote Error",
+                    location: "initialize-note-index.ts",
+                    layer: "bootstrap",
+                    message: joinLines([
+                        "duplicated note name.",
+                        `path1: ${note.path.value},`,
+                        `path2: ${draftRegistry.get(idByDuplicatedName)?.path || "unknown"}.`
+                    ])
+                });
+            }
+            nameRegistry.set(note.name.value, note.id.value);
+            draftNoteNameListByKindMap[note.kind].add(note.name.value);
         } catch (e) {
             if (e instanceof IssueError) {
                 e.title = "Error: Initialize note-index"
@@ -265,6 +334,9 @@ function prepare(
     return {
         draftRegistry,
         cachedNotes,
+        nameRegistry,
+        draftNoteNameListByKindMap,
+        invalidIds
     };
 }
 

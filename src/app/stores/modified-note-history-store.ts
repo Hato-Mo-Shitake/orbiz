@@ -1,8 +1,8 @@
 import { Listener, Unsubscribe } from "../../_shared/types";
 import { NoteId, NoteIdList } from "../../domain/note";
-import { ModifiedNoteHistoryStoreReader } from "./modified-note-history-store.types";
+import { ModifiedNoteHistoryIndex } from "./modified-note-history-store.types";
 
-export class ModifiedNoteHistoryStore implements ModifiedNoteHistoryStoreReader {
+export class ModifiedNoteHistoryStore implements ModifiedNoteHistoryIndex {
     private readonly _listeners: Set<Listener> = new Set();
     private _history: NoteIdList = NoteIdList.empty();
 

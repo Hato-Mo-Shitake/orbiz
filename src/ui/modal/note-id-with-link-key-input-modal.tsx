@@ -1,13 +1,13 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { UiUtilsFacades } from "../../_shared/ui-utils-facades";
 import { ResultModalProps } from "../../app/modal.types";
-import { OrbizResolver } from "../../app/orbiz-resolver.types";
-import { StoreMap } from "../../app/stores/store.types";
+import { QueryMap } from "../../app/workflows";
 import { AnyNoteSemanticOutlinksKey, isAnyNoteSemanticOutlinksKey, NoteId, noteSemanticOutlinkKeysMap } from "../../domain/note";
-import { OrbizResolverContext, StoreContext } from "../context/context";
+import { QueryContext } from "../context/context";
+import { useOrbizSpace, useQuery } from "../context/use-context";
 import { NoteNameSuggestInput } from "../features/note/components/molecules/note-name-suggest-input";
-import { useGetNote } from "../features/note/hooks/get/use-get-note";
-import { useGetNoteIdByName } from "../features/note/hooks/get/use-get-note-id-by-name";
+import { useFindNote } from "../features/note/hooks/query/use-get-note";
+import { useFindNoteIdByName } from "../features/note/hooks/query/use-get-note-id-by-name";
 import { Button } from "../shared/components/atoms/button";
 import { Header } from "../shared/components/atoms/header";
 import { VStack } from "../shared/components/atoms/stack";
@@ -25,11 +25,11 @@ type Props = {
 
 function NoteIdWithLinkKeyInputModal({ onSubmit, title, defaultNoteId }: Props) {
 
-    const getNoteIdByName = useGetNoteIdByName();
-    const getNote = useGetNote();
+    const findNoteIdByName = useFindNoteIdByName();
+    const findNote = useFindNote();
 
     const [noteId, setNoteId] = useState(defaultNoteId);
-    const note = noteId ? getNote(noteId) : undefined;
+    const note = noteId ? findNote(noteId) : undefined;
 
     const [linkKey, setLinkKey] = useState("references")
 
@@ -51,7 +51,7 @@ function NoteIdWithLinkKeyInputModal({ onSubmit, title, defaultNoteId }: Props) 
             <Header level={2}>{title}</Header>
             <Field label="name" labelSize="lg">
                 <NoteNameSuggestInput
-                    onSelect={name => setNoteId(getNoteIdByName(name))}
+                    onSelect={name => setNoteId(findNoteIdByName(name))}
                 />
                 <Text weight="bold" variant="accent">
                     target: 【{note?.name.value ?? "null"}】
@@ -74,33 +74,51 @@ function NoteIdWithLinkKeyInputModal({ onSubmit, title, defaultNoteId }: Props) 
 type BaseProps = {
     title?: string,
     defaultNoteId?: NoteId,
-    storeMap: StoreMap,
-    orbizResolver: OrbizResolver,
+    queryMap: QueryMap,
+    // storeMap: StoreMap,
+    // orbizResolver: OrbizResolver,
 }
 
 type Result = { id: NoteId, linkKey: AnyNoteSemanticOutlinksKey };
 
 
+export function useOpenNoteIdWithLinkKeyInputModal() {
+    const queryMap = useQuery();
+    const orbizSpace = useOrbizSpace();
+    return useCallback(async ({
+        title, defaultNoteId
+    }: Omit<BaseProps, "queryMap">) => {
+        return await orbizSpace.modal.openAndGetResult(renderNoteIdWithLinkKeyInputModal, {
+            orbizSpace,
+            queryMap,
+            title,
+            defaultNoteId
+        });
+    }, [queryMap, orbizSpace]);
+}
 export function renderNoteIdWithLinkKeyInputModal({
     title,
     defaultNoteId,
     onSubmit,
-    storeMap,
-    orbizResolver,
+    queryMap,
+    // storeMap,
+    // orbizResolver,
 }: ResultModalProps<BaseProps, Result>) {
-    return <StoreContext.Provider value={storeMap}>
-        <OrbizResolverContext.Provider value={orbizResolver}>
-            <NoteIdWithLinkKeyInputModal
-                onSubmit={(id, linkKey) => {
-                    onSubmit({
-                        id,
-                        linkKey
-                    });
-                }}
-                title={title}
-                defaultNoteId={defaultNoteId}
-            />
-        </OrbizResolverContext.Provider>
+    return <QueryContext.Provider value={queryMap}>
+        <NoteIdWithLinkKeyInputModal
+            onSubmit={(id, linkKey) => {
+                onSubmit({
+                    id,
+                    linkKey
+                });
+            }}
+            title={title}
+            defaultNoteId={defaultNoteId}
+        />
+    </QueryContext.Provider>
+    // <StoreContext.Provider value={storeMap}>
+    //     <OrbizResolverContext.Provider value={orbizResolver}>
 
-    </StoreContext.Provider>
+    //     </OrbizResolverContext.Provider>
+    // </StoreContext.Provider>
 }

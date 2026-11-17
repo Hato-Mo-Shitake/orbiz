@@ -2,17 +2,18 @@ import { App, FrontMatterCache } from "obsidian";
 import { IssueError } from "../../../../_shared/error";
 import { AsyncCommit, Commit } from "../../../../_shared/types";
 import { DRecordIo } from "../../../../app/io/d-record-io.types";
+import { OrbizFileIo } from "../../../../app/io/orbiz-file-io.types";
 import { DRecord, dRecordNoteIdsKeys, DRecordPath } from "../../../../domain/note-sub/d-record";
 import { ObsidianOrbizFileCache } from "../orbiz-file-cache";
 import { createFile } from "../utils/command-utils";
 import { constructDRecordByFm } from "../utils/construct-d-record-by-fm";
 import { createDRecordNoteIdsKey } from "../utils/create-d-record-noteIds-key";
-import { getFile } from "../utils/get";
 import { stringifyFrontmatter } from "../utils/stringify";
 
 export class ObsidianDRecordIo implements DRecordIo {
     constructor(
         private readonly _app: App,
+        private readonly _orbizFileIo: OrbizFileIo,
         private readonly _orbizFileCache: ObsidianOrbizFileCache,
     ) {
     }
@@ -24,8 +25,7 @@ export class ObsidianDRecordIo implements DRecordIo {
         const fm = this._app.metadataCache.getFileCache(file)?.frontmatter;
         if (!fm) return undefined;
 
-        // DRecordPathがあるのにconstructできないのは構造が壊れているので
-        // ここで失敗した時はIssueを発行。
+        // NOTE: DRecordPathがあるのにconstructできないのは構造が壊れているので、ここで失敗した時はIssueを投げる。
         return constructDRecordByFm(path, fm);
     }
 
@@ -38,15 +38,6 @@ export class ObsidianDRecordIo implements DRecordIo {
 
         const oldDRecord = await this.get(dRecord.path);
         if (oldDRecord) {
-            const file = getFile(oldDRecord.path.value, this._app.vault);
-
-            const newFm = this._getFrontmatterOfDRecord(dRecord);
-            commitStack.push(async () => {
-                await this._app.fileManager.processFrontMatter(file, currentFm => {
-                    Object.assign(currentFm, newFm);
-                })
-            })
-
             if (!dRecord.path.equals(oldDRecord.path)) {
                 throw new IssueError({
                     title: "DRecordPath must not changed",
@@ -55,6 +46,12 @@ export class ObsidianDRecordIo implements DRecordIo {
                     layer: "infra"
                 });
             }
+            const newFm = this._getFrontmatterOfDRecord(dRecord);
+            const addFm = await this._orbizFileIo.addFrontmatter(oldDRecord.path.toPath(), newFm);
+
+            commitStack.push(async () => {
+                await addFm();
+            })
         } else {
             const fm = this._getFrontmatterOfDRecord(dRecord);
             const content = stringifyFrontmatter(fm);

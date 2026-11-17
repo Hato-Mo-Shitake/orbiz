@@ -1,41 +1,33 @@
-import { useEffect, useState } from "react";
-import { AnyNote, AnyNoteDS } from "../../../../../domain/note";
-import { useStore } from "../../../../context/use-context";
+// import { useEffect, useState } from "react";
+// import { AnyNote, AnyNoteDS } from "../../../../../domain/note";
+// import { useOnNoteChanged } from "../../../../app-hooks/command/use-note-subscriber";
 
-export function useNoteDueAt(
-    note: AnyNote
-) {
-    const store = useStore().noteIndexStore;
-    const iniDate = AnyNoteDS.hasDueAt(note) ? note.dueAt : undefined;
-    const [DueAt, setDueAt] = useState(iniDate);
+// export function useNoteDueAt(
+//     note: AnyNote
+// ) {
+//     const onNoteChanged = useOnNoteChanged();
+//     const iniDate = AnyNoteDS.hasDueAt(note) ? note.dueAt : undefined;
+//     const [DueAt, setDueAt] = useState(iniDate);
 
-    useEffect(() => {
-        const unsubscribe = store.subscribeChanged((newNote, oldNote) => {
-            if (!oldNote || !note.id.equals(newNote.id)) return;
+//     useEffect(() => {
+//         const unsubscribe = onNoteChanged((newNote, oldNote) => {
+//             const oldDueAt = oldNote && AnyNoteDS.hasDueAt(oldNote)
+//                 ? oldNote.dueAt
+//                 : undefined;
+//             const newDueAt = newNote && AnyNoteDS.hasDueAt(newNote)
+//                 ? newNote.dueAt
+//                 : undefined;
 
-            const oldDueAt = AnyNoteDS.hasDueAt(oldNote)
-                ? oldNote.dueAt
-                : undefined;
-            const newDueAt = AnyNoteDS.hasDueAt(newNote)
-                ? newNote.dueAt
-                : undefined;
+//             const isUnchanged = (oldDueAt === newDueAt)
+//                 || (oldDueAt && newDueAt && oldDueAt.equals(newDueAt));
 
-            const isUnchanged =
-                oldDueAt === undefined
-                    ? newDueAt === undefined
-                    : (
-                        oldDueAt === null
-                            ? newDueAt === null
-                            : newDueAt?.equals(oldDueAt)
-                    );
+//             if (!isUnchanged) {
+//                 setDueAt(newDueAt);
+//             }
+//         });
 
-            if (!isUnchanged) {
-                setDueAt(newDueAt);
-            }
-        });
+//         return unsubscribe;
+//     }, [note, onNoteChanged]);
 
-        return unsubscribe;
-    }, [note, store]);
-
-    return DueAt;
-}
+//     return DueAt;
+// }

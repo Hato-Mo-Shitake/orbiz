@@ -1,16 +1,23 @@
 import { useCallback, useSyncExternalStore } from "react";
 import { Listener } from "../../../../../_shared/types";
-import { NoteId } from "../../../../../domain/note";
-import { useStore } from "../../../../context/use-context";
+import { NotePathIndex } from "../../../../../app/stores/note-store.types";
+import { useIndex } from "../../../../context/use-context";
 
-export function useNotePathString(id: NoteId | string): string | undefined {
-    const noteIndexStore = useStore().noteIndexStore;
+export function useNotePathString(id: string): string | undefined {
+    const notePathIndex: NotePathIndex = useIndex().noteIndex;
 
-    const subscribe = useCallback(
-        (cb: Listener) => noteIndexStore.subscribe(cb),
-        [noteIndexStore],
+    const subscribe = useCallback((cb: Listener) => {
+        const un = notePathIndex.onPathChanged(cb);
+
+        return () => {
+            un();
+        };
+    }, [notePathIndex, id]);
+
+    const getSnapshot = useCallback(
+        () => notePathIndex.findPath(id),
+        [notePathIndex, id]
     );
-    const getSnapshot = () => noteIndexStore.findPath(id);
 
     return useSyncExternalStore(subscribe, getSnapshot);
 }

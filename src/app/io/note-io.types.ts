@@ -10,6 +10,10 @@ export interface NoteWriter {
         commit: AsyncCommit,
     }>;
     adapt(path: Path, note: AnyNote): Promise<AsyncCommit>;
+    trash(note: AnyNote): Promise<{
+        path: Path,
+        commit: AsyncCommit,
+    }>;
 }
 export interface NoteReader {
     get(path: NotePath): Promise<AnyNote | undefined>;

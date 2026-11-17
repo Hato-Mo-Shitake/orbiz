@@ -1,7 +1,7 @@
 import { Listener, Unsubscribe } from "../../_shared/types";
 import { NoteIdList } from "../../domain/note";
 
-export interface ModifiedNoteHistoryStoreReader {
+export interface ModifiedNoteHistoryIndex {
     get(): NoteIdList;
     subscribe(listener: Listener): Unsubscribe;
 }

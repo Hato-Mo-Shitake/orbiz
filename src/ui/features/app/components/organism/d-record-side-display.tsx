@@ -3,9 +3,9 @@ import { DRecordSrc } from "../../../../../app/orbiz-resolver.types"
 import { VStack } from "../../../../shared/components/atoms/stack"
 import { Text } from "../../../../shared/components/atoms/text"
 import { Field } from "../../../../shared/components/molecules/field"
-import { DRecordLink } from "../../../note-sub/d-record/components/molecules/d-record-link"
-import { DRecordNotesField } from "../../../note-sub/d-record/components/molecules/d-record-notes-field"
-import { useGetDRecord } from "../../../note-sub/d-record/hooks/get/use-get-d-record"
+import { DRecordLink } from "../../../d-record/components/molecules/d-record-link"
+import { DRecordNotesField } from "../../../d-record/components/molecules/d-record-notes-field"
+import { useFindDRecord } from "../../../d-record/hooks/query/use-get-d-record"
 
 type Props = {
     src: DRecordSrc
@@ -14,8 +14,8 @@ type Props = {
 export const DRecordSideDisplay = ({
     src
 }: Props) => {
-    const get = useGetDRecord();
-    const dRecord = get(src)
+    const find = useFindDRecord();
+    const dRecord = find(src)
 
     // eslint-disable-next-line @typescript-eslint/no-base-to-string -- この値を文字列化する意図があるため
     if (!dRecord) return <Text variant="error">Not found d-record: {src.toString()}</Text>

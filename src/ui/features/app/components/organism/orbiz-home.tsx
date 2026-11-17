@@ -3,16 +3,17 @@ import { Header } from "../../../../shared/components/atoms/header";
 import { VStack } from "../../../../shared/components/atoms/stack";
 import { Field } from "../../../../shared/components/molecules/field";
 import { List } from "../../../../shared/components/molecules/list";
-import { DRecordLink } from "../../../note-sub/d-record/components/molecules/d-record-link";
+import { DRecordLink } from "../../../d-record/components/molecules/d-record-link";
 import { NoteLink } from "../../../note/components/molecules/note-link";
-import { useTopNoteIdList } from "../../../note/hooks/reactive/use-top-note-id-list";
-import { useUnresolvedNoteIdList } from "../../../note/hooks/reactive/use-unresolved-note-id-list";
-import { useToday } from "../../hooks/use-today";
+import { useNoteList } from "../../../note/hooks/reactive/use-note-list";
+import { useToday } from "../../hooks/reactive/use-today";
 
 export function OrbizHome() {
-    const topNoteIdList = useTopNoteIdList();
-    const unresolvedNoteIdList = useUnresolvedNoteIdList();
+    const topNoteList = useNoteList("topNote");
+    const unresolvedNoteList = useNoteList("unresolved");
+
     const today = useToday();
+
     const thisWeek = PlainDateList.fromBetween({
         from: today.addWeeks(-1),
         to: today,
@@ -31,17 +32,17 @@ export function OrbizHome() {
         </Field>
 
         <Field label="Unresolved" labelSize="lg">
-            <List
-                list={unresolvedNoteIdList.value}
-                renderNode={id => <NoteLink noteId={id} />}
-            />
+            {unresolvedNoteList && <List
+                list={unresolvedNoteList.value}
+                renderNode={note => <NoteLink noteId={note.id} />}
+            />}
         </Field>
 
         <Field label="Top Notes" labelSize="lg">
-            <List
-                list={topNoteIdList.value}
-                renderNode={id => <NoteLink noteId={id} />}
-            />
+            {topNoteList && <List
+                list={topNoteList.value}
+                renderNode={note => <NoteLink noteId={note.id} />}
+            />}
         </Field>
     </VStack>
 }

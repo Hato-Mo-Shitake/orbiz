@@ -1,7 +1,7 @@
 /* eslint-disable no-restricted-imports -- indexでは無視 */
 
 // import { filterNotes } from "./internal/any-note/any-note-filter.service";
-import { constructNote, createNewAnyNoteEntry, extractNoteDate, extractNoteDateMap, extractNoteDates, extractNoteSemanticOutlinks, extractNoteSemanticOutlinksMap, removeSemanticOutlinks, toAllAnyEntryDto, updateAnyNoteEntry } from "./internal/any-note/any-note.service";
+import { constructNote, createAnyNote, extractNoteDate, extractNoteDateMap, extractNoteDates, extractNoteSemanticOutlinks, extractNoteSemanticOutlinksMap, removeSemanticOutlinks, toAllAnyEntryDto, updateAnyNote } from "./internal/any-note/any-note.service";
 import { hasCreators, hasDueAt, hasPriority, hasResolvedAt, hasStartedAt, hasWeight } from "./internal/any-note/has-note-field.service";
 
 
@@ -56,8 +56,8 @@ export { NoteTreeCollection } from "./internal/any-note/note-tree-collection";
 // service
 
 export class AnyNoteDS {
-    static createNewAnyNoteEntry = createNewAnyNoteEntry;
-    static updateAnyNoteEntry = updateAnyNoteEntry;
+    static createAnyNote = createAnyNote;
+    static updateAnyNote = updateAnyNote;
     static constructNote = constructNote
 
     static extractNoteSemanticOutlinks = extractNoteSemanticOutlinks;

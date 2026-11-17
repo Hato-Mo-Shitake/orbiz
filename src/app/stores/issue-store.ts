@@ -3,9 +3,9 @@ import { DateTime } from "../../_shared/date-time.vo";
 import { IssueError } from "../../_shared/error";
 import { Listener, Unsubscribe } from "../../_shared/types";
 import { UtilsFacades } from "../../_shared/utils-facades";
-import { Issue, IssueOccurredLayer, IssueSeverity, IssueStorageKind, IssueStoreReader } from "./issue-store.types";
+import { Issue, IssueIndex, IssueOccurredLayer, IssueSeverity, IssueStorageKind } from "./issue-store.types";
 
-export class IssueStore implements IssueStoreReader {
+export class IssueStore implements IssueIndex {
     private _issues: Issue[] = [];
     private _listeners: Set<Listener> = new Set();
     private _capacity: number;

@@ -1,13 +1,13 @@
 import { ResultModalProps } from "../../app/modal.types";
-import { OrbizResolver } from "../../app/orbiz-resolver.types";
 import { OrbizSpace } from "../../app/orbiz-space.types";
-import { StoreMap } from "../../app/stores/store.types";
 import { NoteFilter } from "../../domain/note";
-import { OrbizResolverContext, OrbizSpaceContext, StoreContext } from "../context/context";
+import { OrbizSpaceContext, QueryContext } from "../context/context";
 
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import { QueryMap } from "../../app/workflows";
 import { NoteTagList } from "../../domain/note";
+import { useOrbizSpace, useQuery } from "../context/use-context";
 import { NoteKindMultiSelect } from "../features/note/components/molecules/note-kind-multi-select";
 import { NoteTagMultiSelect } from "../features/note/components/molecules/note-tag-multi-select";
 import { Button } from "../shared/components/atoms/button";
@@ -76,31 +76,46 @@ function NoteFilterInputModal(
 
 type BaseProps = {
     orbizSpace: OrbizSpace,
-    orbizResolver: OrbizResolver,
-    storeMap: StoreMap,
-    filter?: NoteFilter,
+    // orbizResolver: OrbizResolver,
+    // storeMap: StoreMap,
+    queryMap: QueryMap,
+    defaultFilter?: NoteFilter,
 }
 type Result = NoteFilter;
 
+export function useOpenNoteFilterInputModal() {
+    const queryMap = useQuery();
+    const orbizSpace = useOrbizSpace();
+    return useCallback(async (defaultFilter?: NoteFilter) => {
+        return await orbizSpace.modal.openAndGetResult(renderNoteFilterInputModal, {
+            orbizSpace,
+            queryMap,
+            defaultFilter
+        });
+    }, [queryMap, orbizSpace]);
+}
 export function renderNoteFilterInputModal({
     orbizSpace,
-    orbizResolver,
-    storeMap,
-    filter,
+    // orbizResolver,
+    // storeMap,
+    queryMap,
+    defaultFilter,
     onSubmit,
     onClose
 }: ResultModalProps<BaseProps, Result>) {
     return (
-        <StoreContext.Provider value={storeMap}>
-            <OrbizSpaceContext.Provider value={orbizSpace}>
-                <OrbizResolverContext.Provider value={orbizResolver}>
-                    <NoteFilterInputModal
-                        defaultFilter={filter}
-                        onSubmit={onSubmit}
-                    />
-                </OrbizResolverContext.Provider>
-            </OrbizSpaceContext.Provider>
-        </StoreContext.Provider>
+        // <StoreContext.Provider value={storeMap}>
+        <OrbizSpaceContext.Provider value={orbizSpace}>
+            {/* <OrbizResolverContext.Provider value={orbizResolver}> */}
+            <QueryContext.Provider value={queryMap}>
+                <NoteFilterInputModal
+                    defaultFilter={defaultFilter}
+                    onSubmit={onSubmit}
+                />
+            </QueryContext.Provider>
+            {/* </OrbizResolverContext.Provider> */}
+        </OrbizSpaceContext.Provider>
+        // </StoreContext.Provider>
     )
 
 }

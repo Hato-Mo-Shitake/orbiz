@@ -14,7 +14,7 @@ export function NoteTagsField({ note }: Props) {
 
     return <Field label="tags">
         <HStack gap={0.5} wrap>
-            {tags.toStringArray().map((tag) => (
+            {tags && tags.toStringArray().map((tag) => (
                 <Pill
                     key={tag}
                     label={tag}

@@ -1,4 +1,6 @@
+import { useCallback } from "react";
 import { ResultModalProps } from "../../app/modal.types";
+import { useOrbizSpace } from "../context/use-context";
 import { Button } from "../shared/components/atoms/button";
 import { Header } from "../shared/components/atoms/header";
 import { HStack, VStack } from "../shared/components/atoms/stack";
@@ -7,7 +9,6 @@ import { HStack, VStack } from "../shared/components/atoms/stack";
 type BaseProps = {
     title?: string,
 }
-
 
 function BooleanInputModal({
     title,
@@ -29,6 +30,14 @@ function BooleanInputModal({
     )
 }
 
+export function useOpenBooleanInputModal() {
+    const orbizSpace = useOrbizSpace();
+    return useCallback((title: string) => {
+        return orbizSpace.modal.openAndGetResult(renderBooleanInputModal, {
+            title,
+        })
+    }, [orbizSpace])
+}
 export function renderBooleanInputModal({
     title,
     onSubmit,

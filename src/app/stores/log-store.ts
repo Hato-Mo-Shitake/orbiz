@@ -1,7 +1,7 @@
 import { Listener, Unsubscribe } from "../../_shared/types";
-import { Log, LogStoreReader } from "./log-store.types";
+import { Log, LogIndex } from "./log-store.types";
 
-export class LogStore implements LogStoreReader {
+export class LogStore implements LogIndex {
     private _logs: Log[] = [];
     private _listeners: Set<Listener> = new Set();
     private _capacity: number;

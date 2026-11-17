@@ -1,17 +1,15 @@
 import { UiUtilsFacades } from "../../../../../_shared/ui-utils-facades";
-import { NoteId, NoteKind } from "../../../../../domain/note";
+import { AnyNote } from "../../../../../domain/note";
 import { Text } from "../../../../shared/components/atoms/text";
 import { InlineField } from "../../../../shared/components/molecules/inline-field";
 import { useNoteKind } from "../../hooks/reactive/use-note-kind";
 
-
 type Props = {
-    noteId: NoteId,
-    initialKind: NoteKind
+    note: AnyNote
 }
 
-export function NoteKindField({ noteId, initialKind }: Props) {
-    const kind = useNoteKind(noteId, initialKind);
+export function NoteKindField({ note }: Props) {
+    const kind = useNoteKind(note);
 
     return <InlineField label="kind:">
         <Text variant="link" onClick={() => {

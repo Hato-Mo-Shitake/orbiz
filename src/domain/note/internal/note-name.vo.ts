@@ -8,7 +8,17 @@ function _validate(value: string): void {
             title: "Domain Error: Note",
             layer: "domain",
             location: "_validate()",
-            message: "note name must not end with '.md'"
+            message: `note name must not end with '.md': ${value}`
+        });
+    }
+
+    const isValid = /^[^@]+@?[^@]+$/.test(value);
+    if (!isValid) {
+        throw new IssueError({
+            title: "Domain Error: Note",
+            layer: "domain",
+            location: "_validate()",
+            message: `invalid @ in note name: ${value}`
         });
     }
 }
@@ -50,14 +60,30 @@ export class NoteName extends ValueObject<PathSegment> {
     static tryFrom(value: PathSegment | string): NoteName | undefined {
         try {
             return NoteName.from(value);
-        } catch (e) {
+        } catch {
             return undefined;
         }
+    }
+
+    hasContext(): boolean {
+        return this.contextName !== null;
     }
 
     get value() {
         return this.toString();
     }
+
+    get coreName() {
+        const value = this._value.value;
+        const index = value.indexOf("@");
+        return index === -1 ? value : value.slice(0, index);
+    }
+    get contextName() {
+        const value = this._value.value;
+        const index = value.indexOf("@");
+        return index === -1 ? null : value.slice(index + 1);
+    }
+
 
     toString(): string {
         return this._value.toString()

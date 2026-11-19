@@ -1,6 +1,5 @@
 import { useCallback } from "react";
-import { AnyNoteSemanticDateRecord, NewCreatoriumParams, NewFaqParams, NewGalleryNoteParams, NewKnowledgeNoteParams, NewMemoNoteParams, NewNoticeNoteParams, NewScheduleNoteParams, NewTaskNoteParams, NoteKind, NoteName, NotePriority, NoteTagList, NoteWeight } from "../../../../../domain/note";
-import { AnyNoteSemanticOutlinkNamesRecord } from "../../components/note.types";
+import { AllAnyNoteMetadata, NewCreatoriumParams, NewFaqParams, NewGalleryNoteParams, NewKnowledgeNoteParams, NewMemoNoteParams, NewNoticeNoteParams, NewScheduleNoteParams, NewTaskNoteParams, NoteIdList, NoteKind, NoteName, NotePriority, NoteTagList, NoteWeight } from "../../../../../domain/note";
 import { useGetNoteIdsByName } from "../query/use-get-note-id-by-name";
 
 export function useCreateCreateNoteRequest(
@@ -8,26 +7,30 @@ export function useCreateCreateNoteRequest(
 ) {
     const getNoteIdsByName = useGetNoteIdsByName();
 
-    return useCallback((params: {
-        name: NoteName,
-        kind: NoteKind,
-        tags: NoteTagList,
-        semanticOutlinkNames: AnyNoteSemanticOutlinkNamesRecord,
-        semanticDates: AnyNoteSemanticDateRecord,
-        weight: NoteWeight,
-        priority: NotePriority
+    return useCallback(({ name, kind, metadata }: {
+        name: NoteName, kind: NoteKind, metadata: AllAnyNoteMetadata
     }) => {
 
-        const { name, kind, tags, semanticOutlinkNames, semanticDates, weight, priority } = params;
+        // const { name, kind, tags, semanticOutlinkNames, semanticDates, weight, priority } = params;
 
-        const noteName = name;
+        // const noteName = name;
 
+        const emptyIdList = NoteIdList.empty();
         const baseRequest = {
-            name: noteName,
-            tags,
-            belongsTo: getNoteIdsByName(semanticOutlinkNames.belongsTo),
-            references: getNoteIdsByName(semanticOutlinkNames.references),
+            name,
+            tags: metadata.tags ?? NoteTagList.empty(),
+            belongsTo: metadata.belongsTo ?? emptyIdList,
+            references: metadata.references ?? emptyIdList,
         }
+
+        const weight = metadata.weight ?? NoteWeight.from("standard");
+        const priority = metadata.priority ?? NotePriority.from("normal");
+
+        const startedAt = metadata.startedAt ?? null;
+        const dueAt = metadata.dueAt ?? null;
+        const resolvedAt = metadata.resolvedAt ?? null;
+
+
 
         switch (kind) {
             case "gallery": {
@@ -35,7 +38,7 @@ export function useCreateCreateNoteRequest(
                     ...baseRequest,
                     kind: "gallery",
                     weight,
-                    creators: getNoteIdsByName(semanticOutlinkNames.creators)
+                    creators: metadata?.creators ?? emptyIdList
                 }
                 return request;
 
@@ -60,18 +63,16 @@ export function useCreateCreateNoteRequest(
                 const request: NewFaqParams = {
                     ...baseRequest,
                     kind: "faq",
-                    resolvedAt: semanticDates.resolvedAt || null,
+                    resolvedAt,
                     weight,
                 }
                 return request;
             }
 
             case "task": {
-                const startedAt = semanticDates.startedAt;
                 if (!startedAt) {
                     throw new Error("startedAt is empty.")
                 }
-                const dueAt = semanticDates.dueAt;
                 if (!dueAt) {
                     throw new Error("dueAt is empty.")
                 }
@@ -82,12 +83,11 @@ export function useCreateCreateNoteRequest(
                     priority,
                     startedAt,
                     dueAt,
-                    resolvedAt: semanticDates.resolvedAt || null,
+                    resolvedAt,
                 }
                 return request;
             }
             case "schedule": {
-                const startedAt = semanticDates.startedAt;
                 if (!startedAt) {
                     throw new Error("startedAt is empty.")
                 }
@@ -96,8 +96,8 @@ export function useCreateCreateNoteRequest(
                     kind: "schedule",
                     priority,
                     startedAt,
-                    dueAt: semanticDates.dueAt || null,
-                    resolvedAt: semanticDates.resolvedAt || null,
+                    dueAt,
+                    resolvedAt,
                 }
                 return request;
             }
@@ -105,7 +105,7 @@ export function useCreateCreateNoteRequest(
                 const request: NewNoticeNoteParams = {
                     ...baseRequest,
                     kind: "notice",
-                    resolvedAt: semanticDates.resolvedAt || null,
+                    resolvedAt,
                     priority,
                 }
                 return request;
@@ -114,7 +114,7 @@ export function useCreateCreateNoteRequest(
                 const request: NewMemoNoteParams = {
                     ...baseRequest,
                     kind: "memo",
-                    resolvedAt: semanticDates.resolvedAt || null,
+                    resolvedAt,
                     priority,
                 }
                 return request;

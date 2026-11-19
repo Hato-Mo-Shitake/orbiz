@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { AnyNote, AnyNoteSemanticDateKey, AnyNoteSemanticOutlinksKey, NoteNameList } from "../../../../domain/note";
+import { AnyNote, AnyNoteDS, AnyNoteSemanticDateKey, AnyNoteSemanticOutlinksKey, NoteNameList } from "../../../../domain/note";
 import { AnyNoteSemanticOutlinkNamesRecord } from "../components/note.types";
 import { useGetNoteNames } from "./query/use-get-note-name";
 
@@ -30,21 +30,21 @@ export function useExtractNoteSemanticOutlinkNamesRecord() {
 
 export function useExtractNoteSemanticDateRecord() {
     const extractSemanticDate = (note: AnyNote | undefined, key: AnyNoteSemanticDateKey) => {
-        if (note === undefined) return null;
+        if (note === undefined) return undefined;
 
         switch (key) {
             case "resolvedAt":
-                if ("resolvedAt" in note) return note.resolvedAt;
+                if (AnyNoteDS.hasResolvedAt(note)) return note.resolvedAt;
                 break;
             case "dueAt":
-                if ("dueAt" in note) return note.dueAt;
+                if (AnyNoteDS.hasDueAt(note)) return note.dueAt;
                 break;
             case "startedAt":
-                if ("startedAt" in note) return note.startedAt;
+                if (AnyNoteDS.hasStartedAt(note)) return note.startedAt;
                 break;
         }
 
-        return null;
+        return undefined;
     }
 
     return useCallback((note: AnyNote | undefined) => {

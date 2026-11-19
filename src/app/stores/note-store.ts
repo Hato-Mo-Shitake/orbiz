@@ -517,11 +517,11 @@ export class NoteStore implements
         }
 
         const newOutlinksMap = newNote
-            ? AnyNoteDS.extractNoteSemanticOutlinksMap(newNote)
+            ? AnyNoteDS.extractNoteSemanticOutlinksRecord(newNote)
             : null;
 
         const oldOutlinksMap = oldNote
-            ? AnyNoteDS.extractNoteSemanticOutlinksMap(oldNote)
+            ? AnyNoteDS.extractNoteSemanticOutlinksRecord(oldNote)
             : null;
 
         const commitStack: Commit[] = [];

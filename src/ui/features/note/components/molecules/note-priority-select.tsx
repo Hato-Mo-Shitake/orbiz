@@ -2,7 +2,7 @@ import { NotePriority, notePriorityList } from "../../../../../domain/note"
 import { SegmentedControl } from "../../../../shared/components/molecules/segmented-control"
 
 type Props = {
-    priority: NotePriority,
+    priority?: NotePriority,
     onChange: (priority: NotePriority) => void
 }
 
@@ -12,7 +12,7 @@ export const NotePrioritySelect = ({
     return (
         <SegmentedControl
             options={notePriorityList.map(w => ({ label: w, value: w }))}
-            value={priority.toString()}
+            value={priority?.toString() || ""}
             onChange={v => onChange(NotePriority.fromString(v))}
         />
     )

@@ -11,14 +11,14 @@ type SelectGroup = {
 }
 
 type SelectProps = {
-    options: (SelectOption | SelectGroup)[];
+    options: (SelectOption | SelectGroup | string)[];
     value: string;
     onChange: (value: string) => void;
     disabled?: boolean;
     className?: string
 };
 
-const isGroup = (opt: SelectOption | SelectGroup): opt is SelectGroup => {
+const isGroup = (opt: SelectOption | SelectGroup | string): opt is SelectGroup => {
     return (opt as SelectGroup).options !== undefined;
 }
 
@@ -62,6 +62,13 @@ export const Select = ({
                                     </option>
                                 ))}
                             </optgroup>
+                        );
+                    }
+                    if (typeof opt === "string") {
+                        return (
+                            <option key={opt} value={opt}>
+                                {opt}
+                            </option>
                         );
                     }
                     return (

@@ -3,7 +3,7 @@ import { Stack } from "../atoms/stack";
 type Option = {
     label: string,
     value: string,
-};
+} | string;
 type SegmentedControlProps = {
     options: Option[],
     value: string,
@@ -29,11 +29,13 @@ export const SegmentedControl = ({
     // fullWidth={direction === 'horizon' ? true : false}
     >
         {options.map((opt) => {
-            const isSelected = opt.value === value;
+            const optVal = typeof opt === "string" ? opt : opt.value;
+            const optLabel = typeof opt === "string" ? opt : opt.label;
+            const isSelected = optVal === value;
             return (
                 <button
-                    key={opt.value}
-                    onClick={() => onChange(opt.value)}
+                    key={optVal}
+                    onClick={() => onChange(optVal)}
                     style={{
                         flex: 1,
                         padding: 'var(--size-4-1) var(--size-4-3)',
@@ -45,7 +47,7 @@ export const SegmentedControl = ({
                         transition: 'all 0.1s ease'
                     }}
                 >
-                    {opt.label}
+                    {optLabel}
                 </button>
                 // <Fragment key={opt.value}>
                 //     <Button

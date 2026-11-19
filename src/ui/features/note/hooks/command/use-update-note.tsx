@@ -10,12 +10,12 @@ export function useUpdateNote(
 ) {
     const command = useCommand();
 
-    return useCallback(async (
+    return useCallback(async ({ originalNote, newKind, newName, newMetadata }: {
         originalNote: AnyNote,
         newKind?: NoteKind,
         newName?: NoteName,
         newMetadata?: AllAnyNoteMetadata,
-    ) => {
+    }) => {
         try {
             setIsProcessing?.(true);
             const now = UtilsFacades.clock.nowDateTime();

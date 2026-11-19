@@ -2,7 +2,7 @@ import { AnyNoteSemanticOutlinksKey, NoteNameList } from "../../../../domain/not
 
 
 // export type AnyNoteSemanticOutlinkIdsRecord = Record<AnyNoteSemanticOutlinksKey, NoteIdList>;
-export type AnyNoteSemanticOutlinkNamesRecord = Record<AnyNoteSemanticOutlinksKey, NoteNameList>;
+export type AnyNoteSemanticOutlinkNamesRecord = Record<AnyNoteSemanticOutlinksKey, NoteNameList | undefined>;
 
 // export type AnyNoteSemanticDateRecord = Record<AnyNoteSemanticDateKey, DateTime | null>;
 // export type AnyNoteDateRecord = Record<AnyNoteDateKey, DateTime | null>;

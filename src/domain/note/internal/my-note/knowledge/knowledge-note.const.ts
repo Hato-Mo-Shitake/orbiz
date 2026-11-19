@@ -1,11 +1,12 @@
-import { myNoteDateKeys, myNoteSemanticOutlinksKeys } from "../my-note.const";
+import { noteCoreDateKeys } from "../../note.const";
+import { myNoteSemanticOutlinksKeys } from "../my-note.const";
 import { KnowledgeNoteDateKey, KnowledgeNoteSemanticOutlinksKey } from "./knowledge-note.types";
 
-export const knowledgeNoteUniqueDateKeys = [
+export const knowledgeNoteSemanticDateKeys = [
 ] as const;
 export const knowledgeNoteDateKeys = [
-    ...myNoteDateKeys,
-    ...knowledgeNoteUniqueDateKeys,
+    ...noteCoreDateKeys,
+    ...knowledgeNoteSemanticDateKeys,
 ] as const;
 export function isKnowledgeNoteDateKey(key: unknown): key is KnowledgeNoteDateKey {
     return knowledgeNoteDateKeys.includes(key as KnowledgeNoteDateKey);

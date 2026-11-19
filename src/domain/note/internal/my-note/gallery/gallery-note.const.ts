@@ -1,11 +1,12 @@
-import { myNoteDateKeys, myNoteSemanticOutlinksKeys } from "../my-note.const";
+import { noteCoreDateKeys } from "../../note.const";
+import { myNoteSemanticOutlinksKeys } from "../my-note.const";
 import { GalleryNoteDateKey, GalleryNoteSemanticOutLinksKey } from "./gallery-note.types";
 
-export const galleryNoteUniqueDateKeys = [
+export const galleryNoteSemanticDateKeys = [
 ] as const;
 export const galleryNoteDateKeys = [
-    ...myNoteDateKeys,
-    ...galleryNoteUniqueDateKeys,
+    ...noteCoreDateKeys,
+    ...galleryNoteSemanticDateKeys,
 ] as const;
 export function isGalleryNoteDateKey(key: unknown): key is GalleryNoteDateKey {
     return galleryNoteDateKeys.includes(key as GalleryNoteDateKey);

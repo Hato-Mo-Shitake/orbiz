@@ -1,6 +1,15 @@
 import { PATH_SEPARATOR } from "./const";
+import { DateTime } from "./date-time.vo";
 import { IssueError } from "./error";
 import { Frontmatter, TreeNode } from "./types";
+
+export function equalsDateTime(d1: DateTime | null | undefined, d2: DateTime | null | undefined): boolean {
+    if (d1 === null && d2 === null) return true;
+    if (d1 === undefined && d2 === undefined) return true;
+    if (d1 && d2 && d1.equals(d2)) return true;
+
+    return false;
+}
 
 export function joinLines(lines: readonly string[]): string {
     return lines.join("\n");

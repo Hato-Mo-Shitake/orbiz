@@ -1,11 +1,13 @@
-import { boardNoteDateKeys, boardNoteSemanticOutlinksKeys } from "../board-note.const";
+import { noteCoreDateKeys } from "../../note.const";
+import { boardNoteDateKeys, boardNoteSemanticDateKeys, boardNoteSemanticOutlinksKeys } from "../board-note.const";
 import { MemoNoteDateKey, MemoNoteSemanticOutlinksKey } from "./memo-note.types";
 
-export const memoNoteUniqueDateKeys = [
+export const memoNoteSemanticDateKeys = [
+    ...boardNoteSemanticDateKeys,
 ] as const;
 export const memoNoteDateKeys = [
-    ...boardNoteDateKeys,
-    ...memoNoteUniqueDateKeys
+    ...noteCoreDateKeys,
+    ...memoNoteSemanticDateKeys
 ] as const;
 export function isMemoNoteDateKey(key: unknown): key is MemoNoteDateKey {
     return boardNoteDateKeys.includes(key as MemoNoteDateKey);

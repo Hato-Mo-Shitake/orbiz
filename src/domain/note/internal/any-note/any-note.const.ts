@@ -1,14 +1,14 @@
-import { memoNoteDateKeys, memoNoteSemanticOutlinksKeys } from "../board-note/memo/memo-note.const";
-import { noticeNoteDateKeys, noticeNoteSemanticOutlinksKeys } from "../board-note/notice/notice-note.const";
-import { scheduleNoteDateKeys, scheduleNoteSemanticOutlinksKeys } from "../board-note/schedule/schedule-note.const";
-import { taskNoteDateKeys, taskNoteSemanticOutlinksKeys } from "../board-note/task/task-note.const";
-import { creatoriumNoteDateKeys, creatoriumNoteSemanticOutlinksKeys } from "../my-note/creatorium/creatorium-note.const";
-import { faqNoteDateKeys, faqNoteSemanticOutlinksKeys } from "../my-note/faq/faq-note.const";
-import { galleryNoteDateKeys, galleryNoteSemanticOutlinksKeys } from "../my-note/gallery/gallery-note.const";
-import { knowledgeNoteDateKeys, knowledgeNoteSemanticOutlinksKeys } from "../my-note/knowledge/knowledge-note.const";
-import { noteDateKeys, noteSemanticOutlinksKeys } from "../note.const";
+import { memoNoteDateKeys, memoNoteSemanticDateKeys, memoNoteSemanticOutlinksKeys } from "../board-note/memo/memo-note.const";
+import { noticeNoteDateKeys, noticeNoteSemanticDateKeys, noticeNoteSemanticOutlinksKeys } from "../board-note/notice/notice-note.const";
+import { scheduleNoteDateKeys, scheduleNoteSemanticDateKeys, scheduleNoteSemanticOutlinksKeys } from "../board-note/schedule/schedule-note.const";
+import { taskNoteDateKeys, taskNoteSemanticDateKeys, taskNoteSemanticOutlinksKeys } from "../board-note/task/task-note.const";
+import { creatoriumNoteDateKeys, creatoriumNoteSemanticDateKeys, creatoriumNoteSemanticOutlinksKeys } from "../my-note/creatorium/creatorium-note.const";
+import { faqNoteDateKeys, faqNoteSemanticDateKeys, faqNoteSemanticOutlinksKeys } from "../my-note/faq/faq-note.const";
+import { galleryNoteDateKeys, galleryNoteSemanticDateKeys, galleryNoteSemanticOutlinksKeys } from "../my-note/gallery/gallery-note.const";
+import { knowledgeNoteDateKeys, knowledgeNoteSemanticDateKeys, knowledgeNoteSemanticOutlinksKeys } from "../my-note/knowledge/knowledge-note.const";
+import { noteCoreDateKeys, noteSemanticOutlinksKeys } from "../note.const";
 import { NoteKind } from "../note.types";
-import { AnyNoteDateKey, AnyNoteSemanticOutlinksKey } from "./any-note.types";
+import { AnyNoteDateKey, AnyNoteSemanticDateKey, AnyNoteSemanticOutlinksKey } from "./any-note.types";
 
 export const anyNoteSemanticOutlinksKeys = [
     ...noteSemanticOutlinksKeys,
@@ -44,6 +44,18 @@ export const noteSemanticOutlinkKeysMap: Record<NoteKind, AnyNoteSemanticOutlink
     "memo": [...memoNoteSemanticOutlinksKeys],
 }
 
+
+export const noteSemanticDateKeysMap: Record<NoteKind, AnyNoteSemanticDateKey[]> = {
+    "knowledge": [...knowledgeNoteSemanticDateKeys],
+    "gallery": [...galleryNoteSemanticDateKeys],
+    "creatorium": [...creatoriumNoteSemanticDateKeys],
+    "faq": [...faqNoteSemanticDateKeys],
+
+    "task": [...taskNoteSemanticDateKeys],
+    "schedule": [...scheduleNoteSemanticDateKeys],
+    "notice": [...noticeNoteSemanticDateKeys],
+    "memo": [...memoNoteSemanticDateKeys],
+}
 export const noteDatesKeysMap: Record<NoteKind, AnyNoteDateKey[]> = {
     "knowledge": [...knowledgeNoteDateKeys],
     "gallery": [...galleryNoteDateKeys],
@@ -58,7 +70,7 @@ export const noteDatesKeysMap: Record<NoteKind, AnyNoteDateKey[]> = {
 
 
 export const anyNoteDateKeys = [
-    ...noteDateKeys,
+    ...noteCoreDateKeys,
     "startedAt",
     "dueAt",
     "resolvedAt",

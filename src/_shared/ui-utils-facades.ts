@@ -25,11 +25,26 @@ export class UiUtilsFacades {
         this.__app = app;
     }
 
-    static alert(message: string) {
+    static alertError(e: unknown) {
+        let msg = "";
+        if (typeof e === "string") {
+            msg = e;
+        } else {
+            if (e instanceof Error) {
+                msg = e.message;
+            } else {
+                msg = "Unknown error";
+            }
+        }
+
         const modal = new Modal(this._app);
         modal.setTitle("Error");
-        modal.contentEl.setText(`${message}`);
+        modal.contentEl.setText(`${msg}`);
         modal.open();
+    }
+
+    static alert(msg: string) {
+        this.alertError(msg);
     }
 
     static notice(message: string | DocumentFragment, duration?: number) {

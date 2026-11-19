@@ -54,6 +54,7 @@ export type AnyNoteSemanticDateKey = typeof anyNoteSemanticDateKeys[number];
 export type AnyNoteEntry = AnyMyNoteEntry | AnyBoardNoteEntry;
 
 export type AnyNoteSemanticOutlinksRecord = Record<AnyNoteSemanticOutlinksKey, NoteIdList | undefined>;
+
 export type AnyNoteSemanticDateRecord = Record<AnyNoteSemanticDateKey, DateTime | null | undefined>;
 export type AnyNoteDateRecord = Record<AnyNoteDateKey, DateTime | null | undefined>
 

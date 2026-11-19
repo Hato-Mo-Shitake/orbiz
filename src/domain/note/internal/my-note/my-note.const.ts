@@ -1,4 +1,4 @@
-import { noteDateKeys, noteSemanticOutlinksKeys } from "../note.const";
+import { noteCoreDateKeys, noteSemanticOutlinksKeys } from "../note.const";
 import { MyNoteSemanticOutlinksKey, NoteWeightValue } from "./my-note.types";
 
 export const myNoteUniqueSemanticOutlinksKeys = [
@@ -11,11 +11,11 @@ export function isMyNoteSemanticOutlinksKey(key: unknown): key is MyNoteSemantic
     return myNoteSemanticOutlinksKeys.includes(key as MyNoteSemanticOutlinksKey);
 }
 
-export const myNoteUniqueDateKeys = [
+export const myNoteSemanticDateKeys = [
 ];
 export const myNoteDateKeys = [
-    ...noteDateKeys,
-    ...myNoteUniqueDateKeys
+    ...noteCoreDateKeys,
+    ...myNoteSemanticDateKeys
 ] as const;
 
 export const noteWeightList = [

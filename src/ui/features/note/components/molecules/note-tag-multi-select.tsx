@@ -3,7 +3,7 @@ import { MultiSelect } from "../../../../shared/components/molecules/multi-selec
 import { useAllNoteTagList } from "../../hooks/reactive/use-all-note-tag-list";
 
 type Props = {
-    tags: NoteTagList;
+    tags: NoteTagList | undefined;
     onChange: (tags: NoteTagList) => void;
     allowAddNew?: boolean
 };
@@ -19,7 +19,7 @@ export const NoteTagMultiSelect = ({
     return (
         <MultiSelect
             options={tagOptions}
-            values={tags.toStringArray()}
+            values={tags?.toStringArray() ?? []}
             onChange={v => onChange(NoteTagList.from(v))}
             allowAddNew={allowAddNew}
         />

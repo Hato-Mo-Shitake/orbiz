@@ -4,7 +4,7 @@ import { AnyNote } from "../../../../../domain/note";
 import { Header } from "../../../../shared/components/atoms/header";
 import { Text } from "../../../../shared/components/atoms/text";
 import { useAdaptFileToNote } from "../../hooks/command/use-adapt-file-to-note";
-import { CreateNoteForm } from "./create-note-form";
+import { CreateNoteForm } from "../molecules/create-note-form";
 import { DefaultNoteCreatorParams } from "./note-creator.types";
 
 type Props = {
@@ -27,7 +27,7 @@ export function NoteAdaptor({
         </Text>
         <Header level={2}>Create Note</Header>
         <CreateNoteForm
-            create={async (request) => {
+            onCreate={async (request) => {
                 await adapt({
                     basedFilePath,
                     noteParams: request,

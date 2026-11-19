@@ -14,20 +14,16 @@ export function useCreateInlinkNote() {
     return useCallback(async (rootNote: AnyNote) => {
         const linkKey = await openSelectInput({
             title: "Select outlink key",
-            options: noteSemanticOutlinkKeysMap[rootNote.kind].map(k => ({ label: k, value: k })),
+            options: noteSemanticOutlinkKeysMap[rootNote.kind],
         });
         if (linkKey === undefined) {
             return;
         }
 
-        const semanticOutlinks = {
-            [linkKey as AnyNoteSemanticOutlinksKey]: NoteIdList.fromNoteIdArray([rootNote.id])
-        }
-
         openNoteCreator({
             defaultParams: {
                 kind: rootNote.kind,
-                semanticOutlinks
+                [linkKey as AnyNoteSemanticOutlinksKey]: NoteIdList.fromNoteIdArray([rootNote.id])
             },
             onCreated: async (outlinkNote) => {
                 await orbizSpace.openFile(outlinkNote.path);

@@ -1,12 +1,13 @@
-import { boardNoteDateKeys, boardNoteSemanticOutlinksKeys } from "../board-note.const";
+import { noteCoreDateKeys } from "../../note.const";
+import { boardNoteDateKeys, boardNoteSemanticDateKeys, boardNoteSemanticOutlinksKeys } from "../board-note.const";
 import { NoticeNoteDateKey, NoticeNoteSemanticOutlinksKey } from "./notice-note.types";
 
-export const noticeNoteUniqueDateKeys = [
-
+export const noticeNoteSemanticDateKeys = [
+    ...boardNoteSemanticDateKeys
 ] as const;
 export const noticeNoteDateKeys = [
-    ...boardNoteDateKeys,
-    ...noticeNoteUniqueDateKeys
+    ...noteCoreDateKeys,
+    ...noticeNoteSemanticDateKeys
 ] as const;
 export function isNoticeNoteDateKey(key: unknown): key is NoticeNoteDateKey {
     return boardNoteDateKeys.includes(key as NoticeNoteDateKey);

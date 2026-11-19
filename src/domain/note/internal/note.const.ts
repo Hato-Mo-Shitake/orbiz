@@ -2,7 +2,7 @@ import { BoardNoteKind, MyNoteKind, NoteKind, NoteSemanticOutlinksKey } from "./
 
 export const NOTE_DOMAIN_NAME = "Note" as const;
 
-export const noteDateKeys = [
+export const noteCoreDateKeys = [
     "createdAt",
     "entryModifiedAt"
 ] as const;

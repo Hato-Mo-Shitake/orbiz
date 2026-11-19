@@ -3,7 +3,7 @@ import { HStack } from "../atoms/stack";
 
 type MultiSelectStackProps = {
     values: readonly string[];
-    onChange: (values: string[]) => void;
+    onChange: (values: string[], removedValue: string) => void;
     isAccent?: (value: string) => boolean;
 };
 
@@ -19,7 +19,7 @@ export function MultiSelectStack({
                 <Pill
                     key={value}
                     label={value}
-                    onRemove={() => onChange(values.filter((v) => v !== value))}
+                    onRemove={() => onChange(values.filter((v) => v !== value), value)}
                     variant={isAccent?.(value) ? "accent" : "default"}
                 />
             ))}

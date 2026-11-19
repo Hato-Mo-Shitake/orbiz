@@ -7,7 +7,7 @@ import { SegmentedControl } from "../shared/components/molecules/segmented-contr
 
 type Props = {
     title?: string,
-    options: { label: string, value: string }[]
+    options: { label: string, value: string }[] | string[]
     onSubmit: (value: string) => void
 }
 
@@ -28,7 +28,7 @@ export function SelectInputModal({
 
 type BaseProps = {
     title?: string,
-    options: { label: string, value: string }[]
+    options: { label: string, value: string }[] | string[]
 }
 type Result = string;
 
@@ -36,7 +36,7 @@ export function useOpenSelectInputModal() {
     const orbizSpace = useOrbizSpace();
     return useCallback(async ({ title, options }: {
         title?: string,
-        options: { label: string, value: string }[]
+        options: { label: string, value: string }[] | string[]
     }) => {
         return await orbizSpace.modal.openAndGetResult(renderSelectInputModal, {
             title,

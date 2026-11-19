@@ -1,7 +1,8 @@
 /* eslint-disable no-restricted-imports -- indexでは無視 */
 
 // import { filterNotes } from "./internal/any-note/any-note-filter.service";
-import { constructNote, createAnyNote, extractNoteDate, extractNoteDateMap, extractNoteDates, extractNoteSemanticOutlinks, extractNoteSemanticOutlinksMap, removeSemanticOutlinks, toAllAnyEntryDto, updateAnyNote } from "./internal/any-note/any-note.service";
+import { constructNote, createAnyNote, removeSemanticOutlinks, toAllAnyEntryDto, updateAnyNote } from "./internal/any-note/any-note.service";
+import { extractNoteDate, extractNoteDateRecord, extractNoteDates, extractNoteSemanticOutlinks, extractNoteSemanticOutlinksRecord, extractPriority, extractWeight, } from "./internal/any-note/extract-note-field.service";
 import { hasCreators, hasDueAt, hasPriority, hasResolvedAt, hasStartedAt, hasWeight } from "./internal/any-note/has-note-field.service";
 
 
@@ -49,7 +50,7 @@ export type { TaskNoteEntry } from "./internal/board-note/task/task-note.types";
  * any-note
  */
 // export type { FilterAnyNoteCondition, FilterBoardNoteCondition, FilterGalleryNoteCondition, FilterKnowledgeNoteCondition, FilterMyNoteCondition, FilterNoteCondition, FilterTaskNoteCondition } from "./internal/any-note/any-note-filter.types";
-export { anyNoteDateKeys, anyNoteSemanticDateKeys, anyNoteSemanticOutlinksKeys, isAnyNoteSemanticOutlinksKey, noteDatesKeysMap, noteSemanticOutlinkKeysMap } from "./internal/any-note/any-note.const";
+export { anyNoteDateKeys, anyNoteSemanticDateKeys, anyNoteSemanticOutlinksKeys, isAnyNoteSemanticOutlinksKey, noteDatesKeysMap, noteSemanticDateKeysMap, noteSemanticOutlinkKeysMap } from "./internal/any-note/any-note.const";
 export type { AllAnyNoteMetadata, AnyNote, AnyNoteDateKey, AnyNoteEntry, AnyNoteSemanticDateKey, AnyNoteSemanticDateRecord, AnyNoteSemanticOutlinksKey, AnyNoteSemanticOutlinksRecord, NewAnyNoteParams, NewCreatoriumParams, NewFaqParams, NewGalleryNoteParams, NewKnowledgeNoteParams, NewMemoNoteParams, NewNoticeNoteParams, NewScheduleNoteParams, NewTaskNoteParams, NoteFilter } from "./internal/any-note/any-note.types";
 export { NoteCollection } from "./internal/any-note/note-collection";
 export { NoteTreeCollection } from "./internal/any-note/note-tree-collection";
@@ -60,11 +61,13 @@ export class AnyNoteDS {
     static updateAnyNote = updateAnyNote;
     static constructNote = constructNote
 
+    static extractWeight = extractWeight;
+    static extractPriority = extractPriority;
     static extractNoteSemanticOutlinks = extractNoteSemanticOutlinks;
-    static extractNoteSemanticOutlinksMap = extractNoteSemanticOutlinksMap;
+    static extractNoteSemanticOutlinksRecord = extractNoteSemanticOutlinksRecord;
     static extractNoteDate = extractNoteDate;
     static extractNoteDates = extractNoteDates;
-    static extractNoteDateMap = extractNoteDateMap;
+    static extractNoteDateRecord = extractNoteDateRecord;
 
     static hasWeight = hasWeight;
     static hasPriority = hasPriority;

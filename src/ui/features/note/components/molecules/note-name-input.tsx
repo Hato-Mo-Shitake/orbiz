@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { UiUtilsFacades } from "../../../../../_shared/ui-utils-facades";
-import { AnyNote, NoteName } from "../../../../../domain/note";
+import { AnyNote } from "../../../../../domain/note";
 import { Select } from "../../../../shared/components/atoms/select";
 import { HStack } from "../../../../shared/components/atoms/stack";
 import { TextInput } from "../../../../shared/components/atoms/text-input";
@@ -11,52 +11,51 @@ export function NoteNameInput({
     originalNote, contextNameOptions, name, onChange
 }: {
     originalNote?: AnyNote,
-    name?: NoteName,
+    name: string,
     contextNameOptions?: readonly string[],
-    onChange: (name?: NoteName) => unknown,
+    onChange: (name: string) => unknown,
 }) {
+    const atIndex = name.indexOf("@");
+    const iniCoreName = atIndex == -1 ? name : name.slice(0, atIndex);
+    const iniContextName = atIndex == -1 ? "" : name?.slice(atIndex + 1);
+    const [coreName, setCoreName] = useState(iniCoreName);
+    const [contextName, setContextName] = useState(iniContextName);
 
-    const [coreName, setCoreName] = useState(name?.coreName ?? "");
-    const [contextName, setContextName] = useState(name?.contextName ?? "");
-
-    const originalName = originalNote?.name;
-    const isNotChanged = (originalName === undefined && name === undefined)
-        || (originalName && name && originalName.equals(name));
+    const originalName = originalNote?.name.value ?? "";
+    const isChanged = originalName
+        ? (originalName !== name)
+        : false;
 
     const handleCoreName = (newCoreName: string) => {
         try {
-            setCoreName(contextName);
+            setCoreName(newCoreName);
             if (contextName === "") {
-                const noteName = NoteName.from(newCoreName);
-                onChange(noteName)
+                onChange(newCoreName)
             } else {
-                const noteName = NoteName.from(`${newCoreName}@${contextName}`);
-                onChange(noteName)
+                onChange(`${newCoreName}@${contextName}`)
             }
         } catch (e) {
             UiUtilsFacades.alertError(e);
             setCoreName("");
-            onChange(undefined);
+            onChange("");
         }
     }
     const handleContextName = (newContextName: string) => {
         try {
             setContextName(newContextName);
             if (newContextName === "") {
-                const noteName = NoteName.from(coreName);
-                onChange(noteName)
+                onChange(coreName)
             } else {
-                const noteName = NoteName.from(`${coreName}@${newContextName}`);
-                onChange(noteName)
+                onChange(`${coreName}@${newContextName}`)
             }
         } catch (e) {
             UiUtilsFacades.alertError(e);
             setContextName("");
-            onChange(undefined);
+            onChange("");
         }
     }
 
-    return <Field label={labelWithChanged("name", !isNotChanged)}>
+    return <Field label={labelWithChanged("name", isChanged)}>
         <HStack>
             <TextInput
                 value={coreName}
@@ -64,7 +63,7 @@ export function NoteNameInput({
             />
             {" @ "}
             <Select
-                options={["", ...(contextNameOptions || [])]}
+                options={["", ...(contextNameOptions ?? [])]}
                 value={contextName}
                 onChange={handleContextName}
             />

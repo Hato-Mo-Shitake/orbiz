@@ -24,9 +24,8 @@ export function useUpdateNote(
                 newKind,
                 newName
             }));
-
+            UiUtilsFacades.notice(`Success: Note is updated! : ${newNote.name.value}`)
             onUpdated?.(newNote);
-
         } catch (e) {
             const msg = (e instanceof Error) ? e.message : "unknown error";
             UiUtilsFacades.alert(`Error: ${msg}`);

@@ -26,8 +26,7 @@ export function useAddNoteOutlink(
 
             onAdded?.(newNote);
 
-
-            UiUtilsFacades.notice("Success: semantic outlink added!!");
+            UiUtilsFacades.notice(`Success: semantic outlink added! : ${newNote.name.value}`);
         } catch (e) {
             const msg = (e instanceof Error) ? e.message : "unknown error";
             UiUtilsFacades.alert(`Error: ${msg}`);

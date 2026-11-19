@@ -1,20 +1,21 @@
 import { useCallback } from "react"
 import { ModalProps } from "../../app/modal.types"
+import { OrbizResolver } from "../../app/orbiz-resolver.types"
 import { OrbizSpace } from "../../app/orbiz-space.types"
+import { IndexMap } from "../../app/stores/store.types"
 import { CommandMap, QueryMap } from "../../app/workflows"
 import { AnyNote, NoteId } from "../../domain/note"
-import { CommandContext, OrbizSpaceContext, QueryContext } from "../context/context"
-import { useCommand, useOrbizSpace, useQuery } from "../context/use-context"
+import { OrbizContext } from "../context/context"
+import { useCommand, useIndex, useOrbizResolver, useOrbizSpace, useQuery } from "../context/use-context"
 import { NoteNameUpdater } from "../features/note/components/organism/note-name-updater"
 
 
 type Props = {
     orbizSpace: OrbizSpace,
-    // orbizResolver: OrbizResolver,
-    // indexMap: IndexMap,
-    // ioMap: IoMap,
+    indexMap: IndexMap,
     commandMap: CommandMap,
     queryMap: QueryMap,
+    orbizResolver: OrbizResolver,
     defaultNoteId?: NoteId,
     onUpdated?: (note: AnyNote) => void,
 }
@@ -23,49 +24,55 @@ export function useOpenNoteNameUpdaterModal() {
     const queryMap = useQuery();
     const commandMap = useCommand();
     const orbizSpace = useOrbizSpace();
+    const indexMap = useIndex();
+    const orbizResolver = useOrbizResolver();
     return useCallback(({ defaultNoteId, onUpdated }: { defaultNoteId?: NoteId, onUpdated?: (note: AnyNote) => void }) => {
         orbizSpace.modal.open(renderNoteNameUpdaterModal, {
             orbizSpace,
+            orbizResolver,
+            indexMap,
             queryMap,
             commandMap,
             defaultNoteId,
             onUpdated
         });
-    }, [queryMap, orbizSpace, commandMap]);
+    }, [queryMap, orbizSpace, commandMap, indexMap, orbizResolver]);
 }
 export function renderNoteNameUpdaterModal({
     orbizSpace,
-    // orbizResolver,
-    // IndexMap,
-    // ioMap,
+    indexMap,
     commandMap,
     queryMap,
+    orbizResolver,
     defaultNoteId,
     onUpdated,
     onClose
 }: ModalProps<Props>) {
     return (
-        // <StoreContext.Provider value={IndexMap}>
-        <OrbizSpaceContext.Provider value={orbizSpace}>
-            {/* <OrbizResolverContext.Provider value={orbizResolver}> */}
-            {/* <IoContext.Provider value={ioMap}> */}
-            <CommandContext.Provider value={commandMap} >
-                <QueryContext.Provider value={queryMap}>
-                    <NoteNameUpdater
-                        defaultNoteId={defaultNoteId}
-                        onUpdated={async (note) => {
-                            onUpdated?.(note);
-                            await orbizSpace.openFile(note.path)
-                            onClose();
-                        }}
-                    />
-                </QueryContext.Provider>
-            </CommandContext.Provider>
+        // <OrbizSpaceContext.Provider value={orbizSpace}>
+        //     <IndexContext.Provider value={indexMap}>
+        //         <CommandContext.Provider value={commandMap} >
+        //             <QueryContext.Provider value={queryMap}>
+        <OrbizContext
+            orbizSpace={orbizSpace}
+            indexMap={indexMap}
+            commandMap={commandMap}
+            queryMap={queryMap}
+            orbizResolver={orbizResolver}
+        >
+            <NoteNameUpdater
+                defaultNoteId={defaultNoteId}
+                onUpdated={async (note) => {
+                    onUpdated?.(note);
+                    await orbizSpace.openFile(note.path)
+                    onClose();
+                }}
+            />
+        </OrbizContext>
 
-
-            {/* </IoContext.Provider> */}
-            {/* </OrbizResolverContext.Provider> */}
-        </OrbizSpaceContext.Provider>
-        // </StoreContext.Provider>
+        //             </QueryContext.Provider>
+        //         </CommandContext.Provider>
+        //     </IndexContext.Provider>
+        // </OrbizSpaceContext.Provider>
     )
 }

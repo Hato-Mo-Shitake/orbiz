@@ -1,7 +1,6 @@
 /* eslint-disable no-restricted-imports -- bootstrap内は許可 */
 
 import { MarkdownView, Modal, Plugin } from "obsidian";
-import { ORBIZ } from "../_shared/const";
 import { UiUtilsFacades } from "../_shared/ui-utils-facades";
 import { UtilsFacades } from "../_shared/utils-facades";
 import { ClockImpl } from "../infra/internal/impls/clock";
@@ -11,6 +10,7 @@ import { registerEvent } from "./register-event";
 import { registerUi } from "./register-ui";
 import { registerUiCommand } from "./register-ui-command";
 import { resolveDependencies } from "./resolve-dependencies";
+import { onMarkdownViewActive } from "./use-cases";
 
 export async function loadOrbiz(
     plugin: Plugin
@@ -27,14 +27,16 @@ export async function loadOrbiz(
         registerUi(
             plugin,
             deps.storeMap,
-            deps.ioMap,
+            deps.indexMap,
+            deps.commandMap,
+            deps.queryMap,
             deps.orbizResolver,
             deps.orbizSpace
         );
 
         const unload = registerEvent(
             deps.storeMap,
-            deps.ioMap,
+            deps.indexMap,
             deps.commandMap,
             deps.queryMap,
             plugin,
@@ -46,9 +48,12 @@ export async function loadOrbiz(
         registerUiCommand(
             plugin,
             deps.orbizSpace,
-            deps.orbizResolver,
             deps.storeMap,
-            deps.ioMap
+            // deps.ioMap,
+            deps.commandMap,
+            deps.queryMap,
+            deps.indexMap,
+            deps.orbizResolver,
         );
 
         const leaves = plugin.app.workspace.getLeavesOfType("markdown");
@@ -60,10 +65,25 @@ export async function loadOrbiz(
         }
 
         const activeView = plugin.app.workspace.getActiveViewOfType(MarkdownView);
-        const path = activeView?.file?.path;
-        if (path?.startsWith(ORBIZ)) {
-            deps.storeMap.latestActiveOrbizFileStore.setActivePath(path);
+        if (activeView) {
+            onMarkdownViewActive(
+                activeView,
+                deps.orbizResolver,
+                deps.storeMap.activeOrbizFileHistoryStore,
+            )
         }
+
+        // const pathString = activeView?.file?.path;
+
+        // if (pathString) {
+        //     const path = Path.from(pathString);
+        //     const id = deps.orbizResolver.findId(path);
+
+        //     if (pathString.startsWith(ORBIZ) && id) {
+        //         deps.storeMap.activeOrbizFileHistoryStore.set(id)
+        //         // deps.storeMap.latestActiveOrbizFileStore.setActivePath(path);
+        //     }
+        // }
 
         return async () => {
             await unload();

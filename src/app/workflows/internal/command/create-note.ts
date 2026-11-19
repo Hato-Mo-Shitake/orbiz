@@ -2,7 +2,7 @@ import { IssueError } from "../../../../_shared/error";
 import { Path } from "../../../../_shared/path.vo";
 import { AsyncCommit, Commit, Unsubscribe } from "../../../../_shared/types";
 import { UtilsFacades } from "../../../../_shared/utils-facades";
-import { AnyNote, AnyNoteDS, NewAnyNoteParams, NoteIdList } from "../../../../domain/note";
+import { AnyNote, AnyNoteDS, NewAnyNoteParams } from "../../../../domain/note";
 import { DRecordIo } from "../../../io/d-record-io.types";
 import { NoteIo } from "../../../io/note-io.types";
 import { OrbizResolver } from "../../../orbiz-resolver.types";
@@ -90,11 +90,8 @@ export class CreateNote {
             })({ newNote: note });
             commitStack.push(assigned);
 
-            const outlinks = orbizResolver.getNoteOutlinks(note.id);
-            const semanticOutlinks = AnyNoteDS.extractNoteSemanticOutlinks(note);
             commitStack.push(noteStore.createCommitToCreateNote(
                 note,
-                outlinks?.remove(semanticOutlinks ?? NoteIdList.empty()),
             ));
 
             commitStack.push(() => {

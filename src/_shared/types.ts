@@ -22,7 +22,15 @@ export type PlainYMD = {
     d: number
 }
 
-export type DateFormat = "yyyy-MM-dd" | "yyyyMMdd" | "yyyy/MM/dd" | "yyyy-MM-dd_EEE" | "yyyy-MM" | "yyyy" | "MM";
+export type DateFormat =
+    | "yyyy-MM-dd"
+    | "yyyyMMdd"
+    | "yyyy/MM/dd"
+    | "yyyy-MM-dd_EEE"
+    | "yyyy/MM/dd(JaE)"
+    | "yyyy-MM"
+    | "yyyy"
+    | "MM";
 export type DateTimeFormat = "yyyy-MM-dd'T'HH:mm:ss";
 
 export type TimeZone = "UTC" | "LOCAL";

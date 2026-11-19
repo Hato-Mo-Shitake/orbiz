@@ -1,17 +1,16 @@
 /* eslint-disable no-restricted-imports -- bootstrap内では許可 */
 
-import { FileView, MarkdownView, Plugin, TAbstractFile, TFile, Workspace } from "obsidian";
+import { MarkdownView, Plugin, TAbstractFile, TFile, Workspace } from "obsidian";
 import { ORBIZ } from "../_shared/const";
 import { Path } from "../_shared/path.vo";
 import { joinLines } from "../_shared/utils";
 import { UtilsFacades } from "../_shared/utils-facades";
-import { IoMap } from "../app/io/io.types";
 import { OrbizResolver } from "../app/orbiz-resolver.types";
 import { OrbizSpace } from "../app/orbiz-space.types";
 import { IssueStore } from "../app/stores/issue-store";
 import { OpenedFileStore } from "../app/stores/opened-file-store";
 import { RenamedFileValidationStore } from "../app/stores/renamed-file-history-store";
-import { StoreMap } from "../app/stores/store.types";
+import { IndexMap, StoreMap } from "../app/stores/store.types";
 import { CommandMap, QueryMap } from "../app/workflows";
 import { AnyNoteDS, NoteId, NoteIdList, NoteName, NotePath } from "../domain/note";
 import { DRecordPath } from "../domain/note-sub/d-record";
@@ -22,11 +21,12 @@ import { HandleUnload } from "../main";
 import { renderAlertModal } from "../ui/modal/alert-modal";
 import { renderNoteAdaptorModal } from "../ui/modal/note-adaptor-modal";
 import { renderNoteIdWithLinkKeyInputModal } from "../ui/modal/note-id-with-link-key-input-modal";
+import { onMarkdownViewActive } from "./use-cases";
 
 const modifiedNoteIdsForAssignDRecord = new Set<string>();
 export function registerEvent(
     storeMap: StoreMap,
-    ioMap: IoMap,
+    indexMap: IndexMap,
     commandMap: CommandMap,
     queryMap: QueryMap,
     plugin: Plugin,
@@ -49,14 +49,6 @@ export function registerEvent(
             const note = tryConstructNoteByFm(notePath, fm);
             if (!note) return;
             const outlinks = orbizResolver.getNoteOutlinks(NotePath.from(file.path));
-
-            // const resolvedLinks = mc.resolvedLinks[file.path];
-            // if (!resolvedLinks) return;
-            // const outlinkPaths = Object.keys(resolvedLinks);
-            // const outlinkIds = NoteIdList.fromStringArray(outlinkPaths.map(path => {
-            //     return storeMap.noteStore.getIdByPath(path);
-            // }));
-
 
             const unsemanticOutlinks = outlinks?.remove(
                 AnyNoteDS.extractNoteSemanticOutlinks(note) ?? NoteIdList.empty()
@@ -113,7 +105,7 @@ export function registerEvent(
                     queryMap,
                     orbizResolver,
                     orbizSpace,
-                    ioMap,
+                    indexMap,
                     storeMap
                 });
             })
@@ -130,15 +122,6 @@ export function registerEvent(
                     storeMap.renamedFileValidationStore,
                     orbizSpace
                 );
-                // await adjustRenamedFile(
-                //     file,
-                //     oldPath,
-                //     ioMap.noteIo,
-                //     storeMap.noteIndexStore,
-                //     storeMap.renamedFileValidationStore,
-                //     storeMap.issueStore,
-                //     orbizSpace
-                // );
             } catch (e) {
                 issueStore.addAnyError(e);
             }
@@ -171,14 +154,44 @@ export function registerEvent(
             try {
                 syncOpenedPaths(storeMap.openedFileStore, ws);
 
-                if (leaf?.view instanceof FileView) {
-                    const path = leaf.view.file?.path;
-                    if (path?.startsWith(ORBIZ)) {
-                        leaf.view.containerEl.addClass("orbiz-view");
-                        storeMap.latestActiveOrbizFileStore.setActivePath(path);
-                    } else {
-                        leaf.view.containerEl.removeClass("orbiz-view");
-                    }
+                const view = leaf?.view;
+                if (view instanceof MarkdownView) {
+                    onMarkdownViewActive(view, orbizResolver, storeMap.activeOrbizFileHistoryStore)
+                    // const path = leaf.view.file?.path;
+                    // const containerEl = leaf.view.containerEl;
+                    // if (path?.startsWith(ORBIZ)) {
+                    //     const id = orbizResolver.findId(Path.from(path));
+                    //     if (id) {
+                    //         storeMap.activeOrbizFileHistoryStore.set(id);
+                    //     }
+                    //     // storeMap.latestActiveOrbizFileStore.setActivePath(path);
+
+                    //     const fileName = extractBaseNameFromPath(path);
+                    //     const dRecord = DRecordId.tryFrom(fileName);
+                    //     const displayName = dRecord ? dRecord.toString("yyyy/MM/dd(JaE)") : fileName;
+
+                    //     containerEl.addClass("orbiz-view");
+                    //     const inlineTitleEl = containerEl.querySelector(".inline-title");
+                    //     const orbizInlineTitleEl = containerEl.querySelector(".orbiz-inline-title");
+                    //     if (inlineTitleEl && !orbizInlineTitleEl) {
+                    //         const newEl = containerEl.createEl("input", {
+                    //             cls: "orbiz-inline-title",
+                    //             value: displayName,
+                    //         });
+                    //         newEl.setAttr("readonly", true);
+
+                    //         inlineTitleEl.after(newEl);
+                    //     } else if (orbizInlineTitleEl instanceof HTMLInputElement) {
+                    //         orbizInlineTitleEl.value = displayName;
+                    //         orbizInlineTitleEl.removeClass("d-none");
+                    //     }
+                    // } else {
+                    //     containerEl.removeClass("orbiz-view");
+                    //     const orbizInlineTitleEl = containerEl.querySelector(".orbiz-inline-title");
+                    //     if (orbizInlineTitleEl) {
+                    //         orbizInlineTitleEl.addClass("d-none");
+                    //     }
+                    // }
                 }
             } catch (e) {
                 issueStore.addAnyError(e);
@@ -255,28 +268,31 @@ function syncOpenedPaths(
     openedFileStore.setPaths(openedPaths);
 }
 async function handleNewFileCreatedInbox({
-    file, orbizInboxFolderPath, storeMap, ioMap, commandMap, queryMap, orbizSpace, orbizResolver
+    file, orbizInboxFolderPath, storeMap, indexMap, commandMap, queryMap, orbizSpace, orbizResolver
 }: {
     file: TAbstractFile,
     orbizInboxFolderPath: string,
     storeMap: StoreMap,
-    ioMap: IoMap,
+    indexMap: IndexMap,
     commandMap: CommandMap,
     queryMap: QueryMap,
     orbizSpace: OrbizSpace,
     orbizResolver: OrbizResolver,
 }) {
     if (file instanceof TFile && file.path.startsWith(orbizInboxFolderPath) && file.extension === "md") {
-        const latestActiveNotePath = storeMap.latestActiveOrbizFileStore.getPath("note");
-        const latestActiveNoteId = latestActiveNotePath?.value
-            ? storeMap.noteStore.findIdByPath(latestActiveNotePath.value)
-            : undefined;
+        // const latestActiveNotePath = storeMap.latestActiveOrbizFileStore.getPath("note");
+        // const latestActiveNoteId = latestActiveNotePath?.value
+        //     ? storeMap.noteStore.findIdByPath(latestActiveNotePath.value)
+        //     : undefined;
+        const latestActiveNoteId = storeMap.activeOrbizFileHistoryStore.getLatest("note");
+
 
         const rootNoteIdWithLinkKey = await orbizSpace.modal.openAndGetResult(renderNoteIdWithLinkKeyInputModal, {
             title: `Select note, which outlink to file:
             ${file.path}`,
-            defaultNoteId: latestActiveNoteId ? NoteId.tryFrom(latestActiveNoteId) : undefined,
+            defaultNoteId: latestActiveNoteId,
             queryMap,
+            indexMap,
             orbizResolver
         });
 
@@ -286,9 +302,12 @@ async function handleNewFileCreatedInbox({
             },
             basedFilePath: Path.from(file.path),
             orbizSpace,
+            orbizResolver,
             commandMap,
             queryMap,
-            latestActiveOrbizFileStore: storeMap.latestActiveOrbizFileStore
+            indexMap,
+            activeOrbizFileHistoryStore: storeMap.activeOrbizFileHistoryStore,
+            // latestActiveOrbizFileStore: storeMap.latestActiveOrbizFileStore
         });
 
         if (rootNoteIdWithLinkKey && newNote) {

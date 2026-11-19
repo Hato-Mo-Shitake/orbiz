@@ -1,7 +1,7 @@
 import { Header } from "../../../../shared/components/atoms/header";
 import { VStack } from "../../../../shared/components/atoms/stack";
 import { List } from "../../../../shared/components/molecules/list";
-import { useIssues } from "../../hooks/use-issues";
+import { useIssues } from "../../hooks/reactive/use-issues";
 import { IssueDisplay } from "../molecules/issue-display";
 
 export function IssuesDisplay() {

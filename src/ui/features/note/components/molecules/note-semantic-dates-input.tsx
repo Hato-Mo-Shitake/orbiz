@@ -47,6 +47,12 @@ export const NoteSemanticDatesInput = ({
     const isStartedAtChanged = !equalsDateTime(originalDates.startedAt, dates?.startedAt);
     const isDueAtChanged = !equalsDateTime(originalDates.dueAt, dates?.dueAt);
     const isResolvedAtChanged = !equalsDateTime(originalDates.resolvedAt, dates?.resolvedAt);
+
+    if (datesKeys.length === 0
+        || (datesKeys.length == 1 && datesKeys[0] === "resolvedAt")
+    ) {
+        return null;
+    }
     return (<>
         <Field label="semantic dates" labelSize="lg">
             {datesKeys.includes("startedAt") &&

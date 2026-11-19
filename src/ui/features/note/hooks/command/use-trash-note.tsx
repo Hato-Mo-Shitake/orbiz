@@ -17,6 +17,7 @@ export function useTrashNote(
         try {
             setIsProcessing?.(true);
             const path = await command.trashNote.exec(id);
+            UiUtilsFacades.notice(`Success: Note is trashed! : ${path.lastSegment!.value}`)
             onTrashed?.(path);
             setIsProcessing?.(false);
         } catch (e) {

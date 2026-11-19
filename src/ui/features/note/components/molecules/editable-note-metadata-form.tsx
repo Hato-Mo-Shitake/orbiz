@@ -1,4 +1,4 @@
-import { AllAnyNoteMetadata, AnyNote, AnyNoteDS, AnyNoteSemanticDateRecord, AnyNoteSemanticOutlinksRecord, NoteKind } from "../../../../../domain/note";
+import { AllAnyNoteMetadata, AnyNote, AnyNoteDS, AnyNoteSemanticDateRecord, AnyNoteSemanticOutlinksKey, AnyNoteSemanticOutlinksRecord, NoteKind } from "../../../../../domain/note";
 import { VStack } from "../../../../shared/components/atoms/stack";
 import { NotePriorityInput } from "./note-priority-input";
 import { NoteSemanticDatesInput } from "./note-semantic-dates-input";
@@ -7,11 +7,12 @@ import { NoteTagsInput } from "./note-tags-input";
 import { NoteWeightInput } from "./note-weight-input";
 
 export function EditableNoteMetadataForm({
-    noteKind, metadata, onChange, originalNote
+    noteKind, metadata, onChange, onContextNameOptionsChange, originalNote
 }: {
     noteKind: NoteKind,
     metadata: AllAnyNoteMetadata,
     onChange: (metadata: AllAnyNoteMetadata) => unknown,
+    onContextNameOptionsChange?: (names: readonly string[]) => unknown,
     originalNote?: AnyNote
 }) {
     const updateMetadata = <K extends keyof AllAnyNoteMetadata>(key: K, value: AllAnyNoteMetadata[K]) => {
@@ -26,11 +27,16 @@ export function EditableNoteMetadataForm({
             ...dates,
         })
     }
-    const updateOutlinks = (outlinks: AnyNoteSemanticOutlinksRecord) => {
+    const updateOutlinks = (
+        outlinks: AnyNoteSemanticOutlinksRecord,
+        changedLinkKey: AnyNoteSemanticOutlinksKey,
+        names: readonly string[]
+    ) => {
         onChange({
             ...metadata,
             ...outlinks
-        })
+        });
+        if (changedLinkKey === "belongsTo") onContextNameOptionsChange?.(names);
     }
 
     return <VStack gap={8}>

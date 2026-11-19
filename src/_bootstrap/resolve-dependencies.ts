@@ -14,12 +14,13 @@ import { ObsidianOrbizSettingStore } from "../infra/internal/obsidian/impls/orbi
 
 import { OrbizResolver } from "../app/orbiz-resolver.types";
 import { OrbizSpace } from "../app/orbiz-space.types";
-import { LatestActiveOrbizFileStore } from "../app/stores/latest-active-orbiz-file-store";
+// import { LatestActiveOrbizFileStore } from "../app/stores/latest-active-orbiz-file-store";
+import { ActiveOrbizFileHistoryStore } from "../app/stores/active-orbiz-file-history-store";
 import { ModifiedNoteHistoryStore } from "../app/stores/modified-note-history-store";
 import { NoteStore } from "../app/stores/note-store";
 import { OpenedFileStore } from "../app/stores/opened-file-store";
 import { RenamedFileHistoryStore, RenamedFileValidationStore } from "../app/stores/renamed-file-history-store";
-import { StoreMap } from "../app/stores/store.types";
+import { IndexMap, StoreMap } from "../app/stores/store.types";
 import { CommandMap, QueryMap } from "../app/workflows";
 import { ObsidianModalService } from "../infra/internal/obsidian/impls/modal-service";
 import { ObsidianOrbizResolver } from "../infra/internal/obsidian/impls/orbiz-resolver";
@@ -32,9 +33,10 @@ type OrbizResolvedDeps = {
     orbizSpace: OrbizSpace,
     orbizResolver: OrbizResolver,
     storeMap: StoreMap,
+    indexMap: IndexMap,
     ioMap: IoMap,
     commandMap: CommandMap,
-    queryMap: QueryMap
+    queryMap: QueryMap,
 }
 export async function resolveDependencies(
     plugin: Plugin
@@ -63,7 +65,7 @@ export async function resolveDependencies(
     const issueStore = new IssueStore();
     const logStore = new LogStore();
 
-    const latestActiveOrbizFileStore = new LatestActiveOrbizFileStore();
+    // const latestActiveOrbizFileStore = new LatestActiveOrbizFileStore();
 
     // const noteIndexStore = new NoteIndexStore(
     //     await initializeNoteIndex(
@@ -95,8 +97,10 @@ export async function resolveDependencies(
     // const noteUnsemanticOutlinksStore = new NoteUnsemanticOutlinksStore(
     //     noteIndexStore
     // );
+    const activeOrbizFileHistoryStore = new ActiveOrbizFileHistoryStore();
 
     const storeMap: StoreMap = {
+        activeOrbizFileHistoryStore,
         orbizSettingStore,
 
         noteStore,
@@ -111,7 +115,7 @@ export async function resolveDependencies(
         renamedFileHistoryStore,
         renamedFileValidationStore,
 
-        latestActiveOrbizFileStore,
+        // latestActiveOrbizFileStore,
 
         openedFileStore,
 
@@ -166,7 +170,19 @@ export async function resolveDependencies(
         storeMap,
         ioMap,
         commandMap,
-        queryMap
+        queryMap,
+        indexMap: {
+            activeOrbizFileHistoryIndex: activeOrbizFileHistoryStore,
+            orbizSettingIndex: orbizSettingStore,
+            noteIndex: noteStore,
+            todayIndex: todayStore,
+            modifiedNoteHistoryIndex: modifiedNoteHistoryStore,
+            renamedFileHistoryIndex: renamedFileHistoryStore,
+            // latestActiveOrbizFileIndex: latestActiveOrbizFileStore,
+            openedFileIndex: openedFileStore,
+            issueIndex: issueStore,
+            logIndex: logStore,
+        }
     }
 }
 

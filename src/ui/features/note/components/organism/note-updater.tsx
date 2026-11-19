@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { UiUtilsFacades } from "../../../../../_shared/ui-utils-facades";
 import { AllAnyNoteMetadata, AnyNote, NoteId, NoteKind, NoteName } from "../../../../../domain/note";
 import { Button } from "../../../../shared/components/atoms/button";
 import { Divider } from "../../../../shared/components/atoms/divider";
@@ -8,6 +9,7 @@ import { Field } from "../../../../shared/components/molecules/field";
 import { useUpdateNote } from "../../hooks/command/use-update-note";
 import { useGetLatestActiveNoteId } from "../../hooks/query/use-get-latest-active-note-id";
 import { useFindNote } from "../../hooks/query/use-get-note";
+import { useGetNoteNames } from "../../hooks/query/use-get-note-name";
 import { EditableNoteMetadataForm } from "../molecules/editable-note-metadata-form";
 import { NoteKindInput } from "../molecules/note-kind-input";
 import { NoteNameInput } from "../molecules/note-name-input";
@@ -18,15 +20,16 @@ type Props = {
     onUpdated?: (note: AnyNote) => unknown;
 }
 
-export function NoteMetadataUpdater({
+export function NoteUpdater({
     defaultNoteId,
     onUpdated
 }: Props) {
     const getLatestActiveNoteId = useGetLatestActiveNoteId();
     const findNote = useFindNote();
 
+    const originalNoteId = defaultNoteId ?? getLatestActiveNoteId();
     const [originalNote, setOriginalNote] = useState<AnyNote | undefined>(() => {
-        return (defaultNoteId ?? getLatestActiveNoteId()) ? findNote(defaultNoteId) : undefined
+        return originalNoteId ? findNote(originalNoteId) : undefined
     });
 
     return (
@@ -65,34 +68,48 @@ function UpdateForm({
 }: UpdateFormProps) {
     const [isProcessing, setIsProcessing] = useState(false);
     const updateNote = useUpdateNote(onUpdated, setIsProcessing);
+    const getNames = useGetNoteNames();
 
-    const [newName, setNewName] = useState<NoteName | undefined>(originalNote.name);
+    const [newName, setNewName] = useState<string>(originalNote.name.value);
     const [newKind, setNewKind] = useState<NoteKind>(originalNote.kind);
     const [newMetadata, setNewMetadata] = useState<AllAnyNoteMetadata>({});
 
+    const [contextNameOptions, setContextNameOptions] = useState<readonly string[]>(
+        getNames(originalNote.belongsTo).value
+    );
+
     const update = async () => {
-        await updateNote({
-            originalNote,
-            newKind,
-            newName,
-            newMetadata
-        });
+        try {
+            const newNoteName = NoteName.from(newName);
+            await updateNote({
+                originalNote,
+                newKind,
+                newName: newNoteName,
+                newMetadata
+            });
+        } catch (e) {
+            UiUtilsFacades.alertError(e);
+        }
     };
 
     return <>
         <NoteNameInput
             name={newName}
             onChange={setNewName}
+            originalNote={originalNote}
+            contextNameOptions={contextNameOptions}
         />
         <NoteKindInput
             kind={newKind}
             onChange={setNewKind}
+            originalNote={originalNote}
         />
         <EditableNoteMetadataForm
             noteKind={newKind}
             originalNote={originalNote}
             metadata={newMetadata}
             onChange={setNewMetadata}
+            onContextNameOptionsChange={setContextNameOptions}
         />
 
         <Divider />

@@ -3,16 +3,18 @@ import { ReactNode } from "react";
 import { OrbizResolver } from "../../../../app/orbiz-resolver.types";
 import { OrbizSpace, ViewType } from "../../../../app/orbiz-space.types";
 import { StoreMap } from "../../../../app/stores/store.types";
-import { OrbizResolverContext, OrbizSpaceContext, StoreContext } from "../../../../ui/context/context";
+import { QueryMap } from "../../../../app/workflows";
+import { OrbizContext } from "../../../../ui/context/context";
 import { IssuesDisplay } from "../../../../ui/features/app/components/organism/issues-display";
 import { BaseItemView } from "./base-item-view";
 
 export class IssueView extends BaseItemView {
     constructor(
         leaf: WorkspaceLeaf,
+        private readonly _queryMap: QueryMap,
+        private readonly _orbizSpace: OrbizSpace,
         private readonly _storeMap: StoreMap,
         private readonly _orbizResolver: OrbizResolver,
-        private readonly _orbizSpace: OrbizSpace,
     ) {
         super(leaf, _storeMap.issueStore, _storeMap.logStore);
     }
@@ -21,15 +23,26 @@ export class IssueView extends BaseItemView {
         return "VIEW_TYPE_Issue";
     }
 
+    getIcon() {
+        return "bug";
+    }
+
     getTargetNode(): ReactNode {
         return (
-            <StoreContext.Provider value={this._storeMap}>
-                <OrbizSpaceContext.Provider value={this._orbizSpace}>
-                    <OrbizResolverContext.Provider value={this._orbizResolver}>
-                        <IssuesDisplay />
-                    </OrbizResolverContext.Provider>
-                </OrbizSpaceContext.Provider>
-            </StoreContext.Provider>
+            // <QueryContext.Provider value={this._queryMap}>
+            //     <OrbizSpaceContext.Provider value={this._orbizSpace}>
+            //         <StoreContext.Provider value={this._storeMap} >
+            <OrbizContext
+                storeMap={this._storeMap}
+                orbizSpace={this._orbizSpace}
+                orbizResolver={this._orbizResolver}
+                queryMap={this._queryMap}
+            >
+                <IssuesDisplay />
+            </OrbizContext>
+            //         </StoreContext.Provider>
+            //     </OrbizSpaceContext.Provider>
+            // </QueryContext.Provider>
         )
     }
 }

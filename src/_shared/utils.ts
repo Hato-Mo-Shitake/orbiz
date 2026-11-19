@@ -88,7 +88,9 @@ export function equalFrontmatters(a: Frontmatter, b: Frontmatter): boolean {
 }
 
 const RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i;
-export function validateAndNormalizePathSegment(segment: string): string | undefined {
+export function validateAndNormalizePathSegment(value: string): string | undefined {
+    const segment = trimFull(value).normalize("NFC");
+
     const len = segment.length;
 
     if (len === 0) return undefined;
@@ -104,7 +106,7 @@ export function validateAndNormalizePathSegment(segment: string): string | undef
         return undefined;
     }
 
-    if (segment.trim() !== segment) return undefined;
+    // if (segment.trim() !== segment) return undefined;
 
     for (let i = 0; i < len; i++) {
         const c = segment[i];
@@ -127,8 +129,6 @@ export function validateAndNormalizePathSegment(segment: string): string | undef
             return undefined;
         }
     }
-
-    segment = segment.normalize("NFC");
 
     return segment;
 }

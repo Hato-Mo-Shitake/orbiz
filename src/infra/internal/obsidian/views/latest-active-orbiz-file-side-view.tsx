@@ -1,39 +1,48 @@
-import { WorkspaceLeaf } from "obsidian";
+import { IconName, WorkspaceLeaf } from "obsidian";
 import { ReactNode } from "react";
-import { IoMap } from "../../../../app/io/io.types";
 import { OrbizResolver } from "../../../../app/orbiz-resolver.types";
 import { OrbizSpace, ViewType } from "../../../../app/orbiz-space.types";
-import { StoreMap } from "../../../../app/stores/store.types";
-import { IoContext, OrbizResolverContext, OrbizSpaceContext, StoreContext } from "../../../../ui/context/context";
+import { IssueStore } from "../../../../app/stores/issue-store";
+import { LogStore } from "../../../../app/stores/log-store";
+import { IndexMap } from "../../../../app/stores/store.types";
+import { CommandMap, QueryMap } from "../../../../app/workflows";
+import { OrbizContext } from "../../../../ui/context/context";
 import { LatestActiveOrbizFileSideDisplay } from "../../../../ui/features/app/components/organism/latest-active-orbiz-file-side-display";
 import { BaseItemView } from "./base-item-view";
 
 export class LatestActiveOrbizFileSideView extends BaseItemView {
     constructor(
         leaf: WorkspaceLeaf,
-        private readonly _storeMap: StoreMap,
-        private readonly _ioMap: IoMap,
-        private readonly _orbizResolver: OrbizResolver,
+        private readonly _indexMap: IndexMap,
+        private readonly _commandMap: CommandMap,
+        private readonly _queryMap: QueryMap,
         private readonly _orbizSpace: OrbizSpace,
+        private readonly _orbizResolver: OrbizResolver,
+        issueStore: IssueStore,
+        logStore: LogStore,
     ) {
-        super(leaf, _storeMap.issueStore, _storeMap.logStore);
+        super(leaf, issueStore, logStore);
     }
 
     getViewType(): ViewType {
         return "VIEW_TYPE_Latest_Active_OrbizFile_Side";
     }
 
+    getIcon(): IconName {
+        return "layout-dashboard"
+    }
+
     getTargetNode(): ReactNode {
         return (
-            <StoreContext.Provider value={this._storeMap}>
-                <OrbizSpaceContext.Provider value={this._orbizSpace}>
-                    <OrbizResolverContext.Provider value={this._orbizResolver}>
-                        <IoContext.Provider value={this._ioMap}>
-                            <LatestActiveOrbizFileSideDisplay />
-                        </IoContext.Provider>
-                    </OrbizResolverContext.Provider>
-                </OrbizSpaceContext.Provider>
-            </StoreContext.Provider>
+            <OrbizContext
+                orbizSpace={this._orbizSpace}
+                commandMap={this._commandMap}
+                queryMap={this._queryMap}
+                indexMap={this._indexMap}
+                orbizResolver={this._orbizResolver}
+            >
+                <LatestActiveOrbizFileSideDisplay />
+            </OrbizContext>
         )
     }
 }

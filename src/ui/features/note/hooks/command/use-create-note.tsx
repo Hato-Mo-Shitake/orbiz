@@ -7,24 +7,16 @@ export function useCreateNote(params: {
     onCreated?: (note: AnyNote) => void,
     setIsProcessing?: (isProcessing: boolean) => void,
 }) {
-
-    // const store = useStore();
-    // const io = useIo();
     const command = useCommand();
     const { onCreated, setIsProcessing } = params;
 
     return useCallback(async (noteParams: NewAnyNoteParams) => {
         try {
             setIsProcessing?.(true);
-            // const note = await CommandMap.createNote(
-            //     request,
-            //     { ...store, ...io }
-            // );
             const note = await command.createNote.exec(noteParams)
             setIsProcessing?.(false);
-            UiUtilsFacades.notice("Success: Note is created!!")
+            UiUtilsFacades.notice(`Success: Note is created! : ${note.name.value}`)
             onCreated?.(note);
-
         } catch (e) {
             const msg = (e instanceof Error) ? e.message : "unknown error";
             UiUtilsFacades.alert(`Error: ${msg}`);

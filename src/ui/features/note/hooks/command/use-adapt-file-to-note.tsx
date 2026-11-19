@@ -25,7 +25,7 @@ export function useAdaptFileToNote(params: {
                 basedFilePath
             });
             setIsProcessing?.(false);
-            UiUtilsFacades.notice("Success: File is adapted to note!!");
+            UiUtilsFacades.notice(`Success: File is adapted to note! : ${note.name.value}`);
             onAdapted?.(note)
         } catch (e) {
             const msg = (e instanceof Error) ? e.message : "unknown error";

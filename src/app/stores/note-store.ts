@@ -234,7 +234,7 @@ export class NoteStore implements
     /**
      * Store更新
      */
-    createCommitToCreateNote(note: AnyNote, unsemanticOutlinks: NoteIdList | undefined): Commit {
+    createCommitToCreateNote(note: AnyNote): Commit {
         const commitStack: Commit[] = [];
 
         if (note.entryVersion !== 1) {
@@ -267,10 +267,10 @@ export class NoteStore implements
                     references: emptyNoteIds,
                     creators: emptyNoteIds,
                 },
-                unsemanticOutlinks
+                unsemanticOutlinks: undefined
             });
             this._listeners["path-changed"].forEach(l => l(note.id, { newPath: note.path }));
-            this._listeners["unsemantic-outlinks-changed"].forEach(l => l(note.id, { newLinks: unsemanticOutlinks }));
+            // this._listeners["unsemantic-outlinks-changed"].forEach(l => l(note.id, { newLinks: unsemanticOutlinks }));
         });
 
         commitStack.push(
@@ -458,10 +458,6 @@ export class NoteStore implements
 
         const newName = newNote?.name;
         const oldName = oldNote?.name;
-
-        if (newName !== undefined) {
-            this._validateNoteName(noteId.value, newName.value);
-        }
 
         if (oldName !== undefined) {
             this._validateNoteName(noteId.value, oldName.value);

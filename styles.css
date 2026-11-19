@@ -6,6 +6,30 @@ orbiz
     display: none !important;
 }
 
+.orbiz-view .inline-title {
+    display: none !important;
+}
+
+.orbiz-view .orbiz-inline-title {
+    border: none;
+    outline: none;
+    background: transparent;
+    text-align: center;
+    font-size: calc(var(--font-ui-large) * 1.3) !important;
+    width: 100%;
+    padding: 0;
+    box-shadow: none;
+    color: var(--text-normal);
+    appearance: none;
+    font-weight: bold;
+    margin-bottom: var(--size-4-4);
+}
+
+.orbiz-inline-title.d-none {
+    display: none !important;
+}
+
+
 
 /* Button */
 .btn-atom.secondary:hover:not(:disabled) {

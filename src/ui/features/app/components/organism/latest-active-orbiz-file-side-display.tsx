@@ -1,25 +1,25 @@
-import { NotePath } from "../../../../../domain/note";
-import { DRecordPath } from "../../../../../domain/note-sub/d-record";
+import { NoteId } from "../../../../../domain/note";
+import { DRecordId } from "../../../../../domain/note-sub/d-record";
 import { Text } from "../../../../shared/components/atoms/text";
-import { useLatestActiveOrbizFilePath } from "../../hooks/use-latest-active-orbiz-file-path";
+import { useLatestActiveOrbizFileId } from "../../hooks/reactive/use-latest-active-orbiz-file-id";
 import { DRecordSideDisplay } from "./d-record-side-display";
 import { NoteSideDisplay } from "./note-side-display";
 
 export const LatestActiveOrbizFileSideDisplay = () => {
-    const orbizFilePath = useLatestActiveOrbizFilePath();
+    const orbizFileId = useLatestActiveOrbizFileId();
 
     const Display = () => {
-        if (orbizFilePath === undefined) return <Text variant="error">
+        if (orbizFileId === undefined) return <Text variant="error">
             Not found active orbiz-file
         </Text>
 
-        if (orbizFilePath instanceof NotePath) {
+        if (orbizFileId instanceof NoteId) {
             return <NoteSideDisplay
-                src={orbizFilePath}
+                src={orbizFileId}
             />
-        } else if (orbizFilePath instanceof DRecordPath) {
+        } else if (orbizFileId instanceof DRecordId) {
             return <DRecordSideDisplay
-                src={orbizFilePath}
+                src={orbizFileId}
             />
         } else {
             throw new Error("Unexpected process in LatestActiveOrbizFileSideDisplay")

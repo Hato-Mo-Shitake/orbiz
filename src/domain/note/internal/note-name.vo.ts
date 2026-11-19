@@ -12,7 +12,12 @@ function _validate(value: string): void {
         });
     }
 
-    const isValid = /^[^@]+@?[^@]+$/.test(value);
+    const atIndex = value.indexOf("@");
+    const isValid =
+        value.length > 0 &&
+        !value.startsWith("@") &&
+        !value.endsWith("@") &&
+        (atIndex === -1 || value.indexOf("@", atIndex + 1) === -1);
     if (!isValid) {
         throw new IssueError({
             title: "Domain Error: Note",

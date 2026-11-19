@@ -23,8 +23,9 @@ export function NoteMetadataUpdater({
     const getLatestActiveNoteId = useGetLatestActiveNoteId();
     const findNote = useFindNote();
 
+    const originalNoteId = defaultNoteId ?? getLatestActiveNoteId();
     const [originalNote, setOriginalNote] = useState<AnyNote | undefined>(() => {
-        return (defaultNoteId ?? getLatestActiveNoteId()) ? findNote(defaultNoteId) : undefined
+        return originalNoteId ? findNote(originalNoteId) : undefined
     });
 
     return (

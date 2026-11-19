@@ -62,6 +62,8 @@ export class ClockImpl implements Clock {
                 return `${year}/${month}/${day}`;
             case "yyyy-MM-dd_EEE":
                 return `${year}-${month}-${day}_${this.toEEE(date)}`;
+            case "yyyy/MM/dd(JaE)":
+                return `${year}/${month}/${day}(${this.toJaE(date)})`;
             case "yyyy-MM":
                 return `${year}-${month}`;
             case "yyyy":
@@ -79,6 +81,13 @@ export class ClockImpl implements Clock {
             : date.getDay();
 
         return ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][day] as WeekDay;
+    }
+    toJaE(date: Date): WeekDay {
+        const day = this._timeZone === "UTC"
+            ? date.getUTCDay()
+            : date.getDay();
+
+        return ["日", "月", "火", "水", "木", "金", "日"][day] as WeekDay;
     }
 
     toYMD(date: Date): PlainYMD {

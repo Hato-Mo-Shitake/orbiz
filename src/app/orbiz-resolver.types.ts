@@ -9,6 +9,7 @@ export type NoteSrc = NoteId | NotePath | NoteName;
 export type DRecordSrc = DRecordId | DRecordPath | PlainDate | DateTime | PlainYMD | Date;
 export interface OrbizResolver {
     existsFile(path: string | Path): boolean;
+    findId(path: Path): NoteId | DRecordId | undefined;
 
     findNote(src: NoteSrc): AnyNote | undefined;
     findNoteModifiedAt(src: NoteId | NotePath | NoteName): DateTime | undefined;

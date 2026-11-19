@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { UiUtilsFacades } from "../../../../../_shared/ui-utils-facades";
-import { AllAnyNoteMetadata, NewAnyNoteParams, NoteKind, NoteName } from "../../../../../domain/note";
+import { AllAnyNoteMetadata, NewAnyNoteParams, NoteKind, NoteName, NotePriority, NoteWeight } from "../../../../../domain/note";
 import { Button } from "../../../../shared/components/atoms/button";
 import { Divider } from "../../../../shared/components/atoms/divider";
 import { VStack } from "../../../../shared/components/atoms/stack";
 import { useCreateCreateNoteRequest } from "../../hooks/command/use-create-create-note-request";
+import { useGetNoteNames } from "../../hooks/query/use-get-note-name";
 import { DefaultNoteCreatorParams } from "../organism/note-creator.types";
 import { EditableNoteMetadataForm } from "./editable-note-metadata-form";
 import { NoteKindInput } from "./note-kind-input";
@@ -21,24 +22,27 @@ export const CreateNoteForm = ({
     isProcessing,
     defaultParams,
 }: Props) => {
-    const [name, setName] = useState<NoteName | undefined>(() => defaultParams?.name || undefined)
+    const getNames = useGetNoteNames();
+    const [name, setName] = useState<string>(() => defaultParams?.name?.value ?? "")
     const [kind, setKind] = useState<NoteKind>(() => defaultParams?.kind || "knowledge");
 
     const [metadata, setMetadata] = useState<AllAnyNoteMetadata>({
+        weight: NoteWeight.from("standard"),
+        priority: NotePriority.from("normal"),
         ...defaultParams,
     });
+
+    const [contextNameOptions, setContextNameOptions] = useState<readonly string[]>(
+        defaultParams?.belongsTo ? getNames(defaultParams.belongsTo).value : []
+    );
 
     const createCreateNoteRequest = useCreateCreateNoteRequest();
 
     const handleCreate = async () => {
         try {
-            if (name === undefined) {
-                UiUtilsFacades.alert("Note name is empty.");
-                return;
-            }
-
+            const noteName = NoteName.from(name);
             const request = createCreateNoteRequest({
-                name,
+                name: noteName,
                 kind,
                 metadata
             });
@@ -58,7 +62,7 @@ export const CreateNoteForm = ({
             <NoteNameInput
                 name={name}
                 onChange={setName}
-                contextNameOptions={metadata?.belongsTo?.value || []}
+                contextNameOptions={contextNameOptions}
             />
 
             <NoteKindInput
@@ -70,6 +74,7 @@ export const CreateNoteForm = ({
                 noteKind={kind}
                 metadata={metadata}
                 onChange={setMetadata}
+                onContextNameOptionsChange={setContextNameOptions}
             />
 
             <Divider />

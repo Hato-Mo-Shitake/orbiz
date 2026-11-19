@@ -26,11 +26,12 @@ export function NoteNameUpdater({
     const getLatestActiveNoteId = useGetLatestActiveNoteId();
     const findNote = useFindNote();
 
+    const originalNoteId = defaultNoteId ?? getLatestActiveNoteId();
     const [originalNote, setOriginalNote] = useState<AnyNote | undefined>(() => {
-        return (defaultNoteId ?? getLatestActiveNoteId()) ? findNote(defaultNoteId) : undefined
+        return originalNoteId ? findNote(originalNoteId) : undefined
     });
 
-    const [newName, setNewName] = useState<NoteName | undefined>(originalNote?.name);
+    const [newName, setNewName] = useState<string>(originalNote?.name.value ?? "");
     const [isProcessing, setIsProcessing] = useState(false);
 
     const updateNoteName = useUpdateNoteName(
@@ -39,19 +40,20 @@ export function NoteNameUpdater({
     );
 
     const handleUpdate = async () => {
-        if (!originalNote) {
-            UiUtilsFacades.alert("note to update is empty.");
-            return;
-        }
-        if (newName === undefined) {
-            UiUtilsFacades.alert("new name is empty.");
-            return;
-        }
+        try {
+            if (!originalNote) {
+                UiUtilsFacades.alert("note to update is empty.");
+                return;
+            }
+            const newNoteName = NoteName.from(newName);
 
-        await updateNoteName(
-            originalNote.id,
-            newName,
-        );
+            await updateNoteName(
+                originalNote.id,
+                newNoteName,
+            );
+        } catch (e) {
+            UiUtilsFacades.alertError(e)
+        }
     }
 
     return (<VStack gap={6}>

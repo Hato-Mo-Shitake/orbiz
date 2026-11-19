@@ -3,7 +3,7 @@ import { PlainDate } from "../../../../../_shared/plain-date.vo";
 import { DateFormat, DateTimeFormat } from "../../../../../_shared/types";
 import { DRecordId, DRecordPath } from "../../../../../domain/note-sub/d-record";
 import { FileLink } from "../../../app/components/molecules/file-link";
-import { useOrbizSetting } from "../../../app/hooks/use-orbiz-setting";
+import { useOrbizSetting } from "../../../app/hooks/reactive/use-orbiz-setting";
 
 type Props = {
     src: DateTime | PlainDate | DRecordId | DRecordPath,
@@ -11,7 +11,7 @@ type Props = {
     onOpened?: (path: string) => void;
 }
 
-export const DRecordLink = ({ src, format = "yyyy-MM-dd_EEE", onOpened }: Props) => {
+export const DRecordLink = ({ src, format = "yyyy/MM/dd(JaE)", onOpened }: Props) => {
     const spaceName = useOrbizSetting().spaceName;
 
     let path: DRecordPath;

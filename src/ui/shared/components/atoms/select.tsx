@@ -11,7 +11,7 @@ type SelectGroup = {
 }
 
 type SelectProps = {
-    options: (SelectOption | SelectGroup | string)[];
+    options: (SelectOption | SelectGroup)[] | readonly string[];
     value: string;
     onChange: (value: string) => void;
     disabled?: boolean;

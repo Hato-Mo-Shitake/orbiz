@@ -1,6 +1,6 @@
 import { DateTime } from "../../../../_shared/date-time.vo";
 import { PlainDate } from "../../../../_shared/plain-date.vo";
-import { PlainYMD } from "../../../../_shared/types";
+import { DateFormat, PlainYMD } from "../../../../_shared/types";
 import { ValueObject } from "../../../../_shared/value-object.vo";
 import { DRecordPath } from "./d-record-path.vo";
 
@@ -23,6 +23,13 @@ export class DRecordId extends ValueObject<PlainDate> {
 
         return new DRecordId(pd);
 
+    }
+    static tryFrom(date: PlainDate | DateTime | Date | PlainYMD | string): DRecordId | undefined {
+        try {
+            return this.from(date);
+        } catch {
+            return undefined;
+        }
     }
     // static fromDate(date: Date): DRecordId {
     //     return new DRecordId(PlainDate.from(date));
@@ -71,8 +78,8 @@ export class DRecordId extends ValueObject<PlainDate> {
     get value() {
         return this.toString();
     }
-    toString(): string {
-        return this._value.toString("yyyy-MM-dd");
+    toString(format: DateFormat = "yyyy-MM-dd"): string {
+        return this._value.toString(format);
     }
     toPath(spaceName: string): DRecordPath {
         return DRecordPath.from(this.toPathString(spaceName));

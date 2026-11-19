@@ -33,7 +33,6 @@ export async function initializeNoteIndex(
         invalidIds
     } = prepare(app, noteFolder, issueStore);
 
-
     const registry = draftRegistry;
     const tagRegistry = new Map<string, NoteIdList>();
     const draftTagList = new Set<string>();
@@ -51,9 +50,9 @@ export async function initializeNoteIndex(
             /**
              * inlinks index
              */
-            const outlinksMap = AnyNoteDS.extractNoteSemanticOutlinksMap(note);
+            const outlinksRecord = AnyNoteDS.extractNoteSemanticOutlinksRecord(note);
             for (const key of anyNoteSemanticOutlinksKeys) {
-                const outlinks = outlinksMap[key];
+                const outlinks = outlinksRecord[key];
                 if (!outlinks || outlinks.isEmpty()) continue;
 
                 for (const outlinkId of outlinks) {

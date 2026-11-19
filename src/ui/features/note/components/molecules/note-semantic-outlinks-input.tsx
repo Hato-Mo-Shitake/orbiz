@@ -2,7 +2,7 @@ import { useState } from "react";
 import { UiUtilsFacades } from "../../../../../_shared/ui-utils-facades";
 import { AnyNote, AnyNoteDS, AnyNoteSemanticOutlinksKey, AnyNoteSemanticOutlinksRecord, NoteIdList, NoteKind, NoteName, noteSemanticOutlinkKeysMap } from "../../../../../domain/note";
 import { Button } from "../../../../shared/components/atoms/button";
-import { HStack, VStack } from "../../../../shared/components/atoms/stack";
+import { HStack } from "../../../../shared/components/atoms/stack";
 import { Field } from "../../../../shared/components/molecules/field";
 import { labelWithChanged } from "../../../../shared/components/molecules/label-with-changed";
 import { MultiSelectStack } from "../../../../shared/components/molecules/multi-select-stack";
@@ -17,7 +17,7 @@ type Props = {
     inputNoteKind?: NoteKind,
     originalNote?: AnyNote,
     outlinks?: AnyNoteSemanticOutlinksRecord,
-    onChange: (outlinks: AnyNoteSemanticOutlinksRecord) => void,
+    onChange: (outlinks: AnyNoteSemanticOutlinksRecord, changedLinkKey: AnyNoteSemanticOutlinksKey, names: readonly string[]) => void,
 }
 
 export const NoteSemanticOutlinksInput = ({
@@ -59,30 +59,46 @@ export const NoteSemanticOutlinksInput = ({
     const outlinksKeys = noteSemanticOutlinkKeysMap[noteKind]
 
     const [outlinkInput, setOutlinkInput] = useState("");
-    const [outlinkName, setOutlinkName] = useState<NoteName | undefined>();
 
-    const addOutlink = () => {
-        if (!outlinkName) return;
-        const noteId = findIdByName(outlinkName);
-        if (!noteId) {
-            UiUtilsFacades.alert(`Not found note: ${outlinkName.value}`);
-            return;
-        }
+    const addOutlink = (name: NoteName | string) => {
+        try {
+            const outlinkName = typeof name === "string" ? NoteName.from(name) : name;
 
-        if (outlinks === undefined) {
-            onChange({
-                "belongsTo": undefined,
-                "references": undefined,
-                "creators": undefined,
+            const noteId = findIdByName(outlinkName);
+            if (!noteId) {
+                UiUtilsFacades.alert(`Not found note: ${outlinkName.value}`);
+                return;
+            }
+
+            const newNames = [...selectNoteNames[linkKey], outlinkName.value];
+
+            if (outlinks === undefined) {
+                const defaultOutlinks = {
+                    "belongsTo": undefined,
+                    "references": undefined,
+                    "creators": undefined,
+                }
+                onChange({
+                    ...defaultOutlinks,
+                    [linkKey]: NoteIdList.fromNoteIdArray([noteId]),
+                }, linkKey, newNames);
+            } else {
+                onChange({
+                    ...outlinks,
+                    [linkKey]: outlinks[linkKey]?.add(noteId) ?? NoteIdList.fromNoteIdArray([noteId]),
+                }, linkKey, newNames);
+            }
+
+            setSelectNoteNames((old) => {
+                return {
+                    ...old,
+                    [linkKey]: newNames,
+                }
             });
-        } else {
-            onChange({
-                ...outlinks,
-                [linkKey]: outlinks[linkKey]?.add(noteId),
-            });
+            setOutlinkInput("");
+        } catch (e) {
+            UiUtilsFacades.alertError(e)
         }
-
-        setOutlinkInput("");
     };
 
     const removeOutlink = (linkKey: AnyNoteSemanticOutlinksKey, names: string[], removedName: string) => {
@@ -92,15 +108,16 @@ export const NoteSemanticOutlinksInput = ({
                 UiUtilsFacades.alert(`Fatal error: not found note id: ${removedName}`);
                 return;
             }
+
             if (outlinks?.[linkKey] === undefined) {
-                UiUtilsFacades.alert(`Fatal error: outlinks is undefined, key: ${linkKey}`);
+                UiUtilsFacades.alert(`Fatal error: outlinks is undefined, key: ${linkKey}, removedName: ${removedName}`);
                 return;
             }
 
             onChange({
                 ...outlinks,
                 [linkKey]: outlinks[linkKey].remove(removedId),
-            });
+            }, linkKey, names);
             setSelectNoteNames(currentNames => {
                 return {
                     ...currentNames,
@@ -118,22 +135,21 @@ export const NoteSemanticOutlinksInput = ({
     };
 
     return (<>
-        <VStack>
-            <NoteSemanticLinkKeySelect
-                noteKind={noteKind}
-                linkKey={linkKey}
-                onChange={setLinkKey}
-            />
+        <Field label="semantic outlinks" labelSize="lg">
             <HStack>
                 <NoteNameSuggestInput
                     defaultKind={inputNoteKind}
                     value={outlinkInput}
                     onChange={setOutlinkInput}
-                    onSelect={setOutlinkName}
-                    onMatch={setOutlinkName}
+                    onSelect={addOutlink}
                 />
-                <Button onClick={addOutlink}>Add</Button>
+                <Button onClick={() => addOutlink(outlinkInput)}>Add</Button>
             </HStack>
+            <NoteSemanticLinkKeySelect
+                noteKind={noteKind}
+                linkKey={linkKey}
+                onChange={setLinkKey}
+            />
 
             {outlinksKeys.map((key) => {
                 const originalIds = originalOutlinks[key] ?? NoteIdList.empty();
@@ -146,6 +162,6 @@ export const NoteSemanticOutlinksInput = ({
                     />
                 </Field>
             })}
-        </VStack>
+        </Field>
     </>)
 }

@@ -1,10 +1,12 @@
 import { useCallback, useState } from "react";
 import { UiUtilsFacades } from "../../_shared/ui-utils-facades";
 import { ResultModalProps } from "../../app/modal.types";
+import { OrbizResolver } from "../../app/orbiz-resolver.types";
+import { IndexMap } from "../../app/stores/store.types";
 import { QueryMap } from "../../app/workflows";
 import { AnyNoteSemanticOutlinksKey, isAnyNoteSemanticOutlinksKey, NoteId, noteSemanticOutlinkKeysMap } from "../../domain/note";
-import { QueryContext } from "../context/context";
-import { useOrbizSpace, useQuery } from "../context/use-context";
+import { OrbizContext } from "../context/context";
+import { useIndex, useOrbizResolver, useOrbizSpace, useQuery } from "../context/use-context";
 import { NoteNameSuggestInput } from "../features/note/components/molecules/note-name-suggest-input";
 import { useFindNote } from "../features/note/hooks/query/use-get-note";
 import { useFindNoteIdByName } from "../features/note/hooks/query/use-get-note-id-by-name";
@@ -15,8 +17,6 @@ import { Text } from "../shared/components/atoms/text";
 import { Field } from "../shared/components/molecules/field";
 import { SegmentedControl } from "../shared/components/molecules/segmented-control";
 
-
-
 type Props = {
     onSubmit: (id: NoteId, linkKey: AnyNoteSemanticOutlinksKey) => void,
     title?: string,
@@ -24,7 +24,6 @@ type Props = {
 }
 
 function NoteIdWithLinkKeyInputModal({ onSubmit, title, defaultNoteId }: Props) {
-
     const findNoteIdByName = useFindNoteIdByName();
     const findNote = useFindNote();
 
@@ -75,36 +74,43 @@ type BaseProps = {
     title?: string,
     defaultNoteId?: NoteId,
     queryMap: QueryMap,
-    // storeMap: StoreMap,
-    // orbizResolver: OrbizResolver,
+    indexMap: IndexMap,
+    orbizResolver: OrbizResolver,
 }
 
 type Result = { id: NoteId, linkKey: AnyNoteSemanticOutlinksKey };
 
-
 export function useOpenNoteIdWithLinkKeyInputModal() {
     const queryMap = useQuery();
     const orbizSpace = useOrbizSpace();
+    const indexMap = useIndex();
+    const orbizResolver = useOrbizResolver();
     return useCallback(async ({
         title, defaultNoteId
     }: Omit<BaseProps, "queryMap">) => {
         return await orbizSpace.modal.openAndGetResult(renderNoteIdWithLinkKeyInputModal, {
             orbizSpace,
+            orbizResolver,
+            indexMap,
             queryMap,
             title,
             defaultNoteId
         });
-    }, [queryMap, orbizSpace]);
+    }, [queryMap, orbizSpace, indexMap, orbizResolver]);
 }
 export function renderNoteIdWithLinkKeyInputModal({
     title,
     defaultNoteId,
     onSubmit,
     queryMap,
-    // storeMap,
-    // orbizResolver,
+    indexMap,
+    orbizResolver,
 }: ResultModalProps<BaseProps, Result>) {
-    return <QueryContext.Provider value={queryMap}>
+    return <OrbizContext
+        indexMap={indexMap}
+        queryMap={queryMap}
+        orbizResolver={orbizResolver}
+    >
         <NoteIdWithLinkKeyInputModal
             onSubmit={(id, linkKey) => {
                 onSubmit({
@@ -115,10 +121,5 @@ export function renderNoteIdWithLinkKeyInputModal({
             title={title}
             defaultNoteId={defaultNoteId}
         />
-    </QueryContext.Provider>
-    // <StoreContext.Provider value={storeMap}>
-    //     <OrbizResolverContext.Provider value={orbizResolver}>
-
-    //     </OrbizResolverContext.Provider>
-    // </StoreContext.Provider>
+    </OrbizContext>
 }

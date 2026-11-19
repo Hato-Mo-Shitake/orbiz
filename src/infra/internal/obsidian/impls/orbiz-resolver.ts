@@ -30,6 +30,20 @@ export class ObsidianOrbizResolver implements OrbizResolver {
         return file !== null;
     }
 
+    findId(path: Path): NoteId | DRecordId | undefined {
+        const seg = path.toSegments()[2];
+        if (seg?.value === NotePath.getFolderName()) {
+            const id = this._noteIndex.findIdByPath(path.value);
+            if (!id) return undefined;
+            return NoteId.from(id);
+        }
+        if (seg?.value === DRecordPath.getDRecordFolderName()) {
+            const id = DRecordId.from(path.baseName);
+            return DRecordId.from(id);
+        }
+        return undefined;
+    }
+
     getNote(src: NoteSrc): AnyNote {
         const path = this._toNotePathString(src);
 

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { UiUtilsFacades } from "../../../../../_shared/ui-utils-facades";
 import { AnyNote, NoteName } from "../../../../../domain/note";
 import { useFindNote } from "../../hooks/query/use-get-note";
@@ -10,6 +11,8 @@ export function NoteSelect({
     note?: AnyNote,
     onChange: (note: AnyNote | undefined) => unknown
 }) {
+    const [inputName, setInputName] = useState<string>(note?.name.value ?? "");
+
     const findIdByName = useFindNoteIdByName();
     const findNote = useFindNote();
     const handleNote = (name: NoteName) => {
@@ -24,7 +27,8 @@ export function NoteSelect({
     }
 
     return <NoteNameSuggestInput
-        value={note?.name.value}
+        value={inputName}
+        onChange={setInputName}
         onSelect={handleNote}
         onMatch={handleNote}
     />

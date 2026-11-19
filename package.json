@@ -27,9 +27,9 @@
 		"typescript-eslint": "^8.59.1"
 	},
 	"dependencies": {
+		"nanoid": "^6.0.2",
 		"react": "^19.3.1",
 		"react-dom": "^19.1.1",
-		"react-error-boundary": "^6.1.2",
-		"uuid": "^11.1.0"
+		"react-error-boundary": "^6.1.2"
 	}
 }

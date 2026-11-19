@@ -6,9 +6,10 @@ import { useNotePathString } from "../../hooks/reactive/use-note-path-string"
 
 type Props = {
     noteId: NoteId | string,
+    onOpened?: (path: string) => void;
 }
 
-export const NoteLink = ({ noteId }: Props) => {
+export const NoteLink = ({ noteId, onOpened }: Props) => {
     const path = useNotePathString(noteId instanceof NoteId ? noteId.value : noteId);
 
     return (<>{
@@ -16,6 +17,7 @@ export const NoteLink = ({ noteId }: Props) => {
             < FileLink
                 label={extractBaseNameFromPath(path)}
                 path={path}
+                onOpened={onOpened}
             /> : <Text variant="error">Not found path by id: {noteId.toString()}</Text>
     }</>)
 }

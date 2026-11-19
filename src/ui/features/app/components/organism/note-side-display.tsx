@@ -40,7 +40,6 @@ export const NoteSideDisplay = ({
     const findNote = useFindNote();
     const note = findNote(src);
 
-
     if (!note) return <Text variant="error">Not found note: {src.toString()}</Text>
 
     const [treeLinkKey, setTreeLinkKey] = useState("belongsTo");

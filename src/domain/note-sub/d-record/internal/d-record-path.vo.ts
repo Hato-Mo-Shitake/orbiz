@@ -6,6 +6,7 @@ import { Path } from "../../../../_shared/path.vo";
 import { PlainDate } from "../../../../_shared/plain-date.vo";
 import { PlainYMD } from "../../../../_shared/types";
 import { ValueObject } from "../../../../_shared/value-object.vo";
+import { DRecordSrc } from "../../../../app/orbiz-resolver.types";
 import { DRecordId } from "./d-record-id.vo";
 
 const ORBIZ_ROOT = 0;
@@ -126,10 +127,14 @@ export class DRecordPath extends ValueObject<Path> {
         ]);
     }
 
-    static create(d: Date | PlainDate | DateTime | PlainYMD, spaceName: string): DRecordPath {
-        return DRecordPath.from(
-            DRecordPath.toString(d, spaceName)
-        );
+    static create(d: DRecordSrc, spaceName: string): DRecordPath {
+        if (d instanceof DRecordPath) {
+            return d;
+        } else if (d instanceof DRecordId) {
+            return d.toPath(spaceName);
+        } else {
+            return DRecordPath.from(DRecordPath.toString(d, spaceName));
+        }
     }
 
     static getDRecordFolderName(): string {
@@ -181,6 +186,10 @@ export class DRecordPath extends ValueObject<Path> {
 
     toString(): string {
         return this._value.toString();
+    }
+
+    toPlainDate(): PlainDate {
+        return PlainDate.from(this.name);
     }
 
     toDateTime(): DateTime {

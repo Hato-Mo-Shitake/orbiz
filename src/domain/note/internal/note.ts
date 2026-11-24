@@ -93,8 +93,10 @@ export abstract class Note {
         return this.path.name;
     }
 
-    isTop(): boolean {
-        return this.belongsTo.isEmpty();
+    isMaster(): boolean {
+        // TODO: ここ、hasResolvedAt()と共通化したいけど、、、
+        return !("resolvedAt" in this.getEntry())
+            && this.belongsTo.isEmpty();
     }
 
     isMy(): this is AnyMyNote {

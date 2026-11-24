@@ -72,41 +72,4 @@ export async function handleCommand<T>(params: Params<T>): Promise<T> {
     const result = await createCommandCommit(params);
     await result.commit();
     return result.value;
-
-
-
-    // const now = UtilsFacades.clock.nowDateTime();
-    // let isCommitIssue = false;
-    // try {
-    //     const result = await callback();
-
-    //     try {
-    //         for (const c of result.commitStack) {
-    //             await c();
-    //         }
-    //     } catch (e) {
-    //         isCommitIssue = true;
-    //         throw e;
-    //     }
-
-    //     logStore.add({
-    //         kind: "command-success",
-    //         message: `[${commandName} success] ${commandSrc}`,
-    //         createdAt: now
-    //     });
-
-    //     return result.value;
-    // } catch (e) {
-    //     issueStore.addAnyError(e, isCommitIssue);
-    //     const errorMsg = e instanceof Error ? e.message : "unknown";
-    //     logStore.add({
-    //         kind: "command-failed",
-    //         message: `[${commandName} failed] ${commandSrc}`,
-    //         createdAt: now,
-    //     });
-
-    //     throw new CommandError(
-    //         `[${commandName} error] ${commandSrc} -> ${errorMsg}`
-    //     );
-    // }
 }

@@ -690,7 +690,7 @@ export class NoteStore implements
         const commitStack: Commit[] = [];
 
         commitStack.push(
-            changeNoteList("topNote", note => note.isTop())
+            changeNoteList("master", note => note.isMaster())
         );
         commitStack.push(
             changeNoteList("unresolved", note => {

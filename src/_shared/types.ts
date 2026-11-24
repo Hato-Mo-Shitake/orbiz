@@ -1,3 +1,4 @@
+import { dateFormatList, dateTimeFormatList } from "./type.const";
 
 export type Listener = () => void;
 export type Unsubscribe = () => void;
@@ -22,16 +23,8 @@ export type PlainYMD = {
     d: number
 }
 
-export type DateFormat =
-    | "yyyy-MM-dd"
-    | "yyyyMMdd"
-    | "yyyy/MM/dd"
-    | "yyyy-MM-dd_EEE"
-    | "yyyy/MM/dd(JaE)"
-    | "yyyy-MM"
-    | "yyyy"
-    | "MM";
-export type DateTimeFormat = "yyyy-MM-dd'T'HH:mm:ss";
+export type DateFormat = typeof dateFormatList[number];
+export type DateTimeFormat = typeof dateTimeFormatList[number];
 
 export type TimeZone = "UTC" | "LOCAL";
 

@@ -63,23 +63,25 @@ export class UpdateNote {
 
         const note = await readNote(noteIo, noteStore)(noteId);
         const newOutlinks: Partial<AnyNoteSemanticOutlinksRecord> = {}
-        for (const key of anyNoteSemanticOutlinksKeys) {
-            const addIds = (() => {
-                const ids = addSemanticOutlinks[key];
-                if (ids instanceof NoteIdList) return ids;
-                if (ids === undefined) return ids;
-                return NoteIdList.fromNoteIdArray([ids]);
-            })();
 
-            if (addIds?.isNotEmpty()) {
-                const currentIds = AnyNoteDS.extractNoteSemanticOutlinks(note, key);
+        for (const key of anyNoteSemanticOutlinksKeys) {
+            const addIds = addSemanticOutlinks[key];
+            if (addIds === undefined) continue;
+
+            const currentIds = AnyNoteDS.extractNoteSemanticOutlinks(note, key);
+            if (addIds instanceof NoteId) {
+                newOutlinks[key] = currentIds ? currentIds.add(addIds) : NoteIdList.fromNoteIdArray([addIds]);
+            } else if (addIds.isNotEmpty()) {
                 newOutlinks[key] = currentIds ? currentIds.add(addIds) : addIds;
             }
         }
-        const now = UtilsFacades.clock.nowDateTime();
-        const newNote = AnyNoteDS.updateAnyNote(note, now, {
-            newMetadata: newOutlinks
+
+        const newNote = AnyNoteDS.updateAnyNote(note, {
+            newMetadata: {
+                ...newOutlinks
+            }
         })
+
         return await this.exec(newNote, "addSemanticOutlinks");
     }
 
@@ -96,11 +98,13 @@ export class UpdateNote {
         }
     }
 
-    private _handle(newNote: AnyNote) {
+    private _handle(note: AnyNote) {
         const { saveDRecord, noteIo, dRecordIo, noteStore, orbizResolver, orbizSettingIndex, renamedFileValidationStore } = this._deps;
 
         return async () => {
             const commitStack: (Commit | AsyncCommit)[] = [];
+
+            const newNote = note.entryVersionUp(UtilsFacades.clock.nowDateTime());
 
             const path = noteStore.getPath(newNote.id.value);
             const originalNote = await noteIo.get(NotePath.from(path));
@@ -113,8 +117,11 @@ export class UpdateNote {
                     message: `Not found not, path: ${path}`
                 });
             }
+            if (!newNote.name.equals(originalNote.name)) {
+                console.error([newNote.name, originalNote.name]);
+                validateNoteNameDuplicated(noteStore)(newNote);
+            }
 
-            validateNoteNameDuplicated(noteStore)(newNote);
             validateNoteSemanticLinks(orbizResolver, noteStore)(newNote);
 
             if (!newNote.path.equals(originalNote.path)) {
@@ -144,6 +151,7 @@ export class UpdateNote {
             })({ newNote, oldNote: originalNote });
             commitStack.push(assign);
 
+            // NOTE: entry-versionの生合成チェックはこの中でやってるけど、このcommandの中でやるのもあり。（d-record commandと揃えるために。）
             commitStack.push(noteStore.createCommitToUpdateNote(
                 newNote,
                 originalNote,

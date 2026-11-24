@@ -7,6 +7,7 @@ import { QueryMap } from "../../app/workflows";
 import { OrbizContext } from "../context/context";
 import { useIndex, useOrbizResolver, useOrbizSpace, useQuery } from "../context/use-context";
 import { ActiveOrbizFileHistory } from "../features/app/components/molecules/active-orbiz-file-history";
+import { Header } from "../shared/components/atoms/header";
 
 type Props = {
     orbizSpace: OrbizSpace,
@@ -44,6 +45,7 @@ export function renderActiveOrbizFileHistoryModal({
         queryMap={queryMap}
         indexMap={indexMap}
     >
+        <Header level={2}>Active Orbiz File History</Header>
         <ActiveOrbizFileHistory onClose={onClose} />
     </OrbizContext>
 }

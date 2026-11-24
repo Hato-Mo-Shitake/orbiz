@@ -15,6 +15,7 @@ import { ObsidianOrbizSettingStore } from "../infra/internal/obsidian/impls/orbi
 import { OrbizResolver } from "../app/orbiz-resolver.types";
 import { OrbizSpace } from "../app/orbiz-space.types";
 // import { LatestActiveOrbizFileStore } from "../app/stores/latest-active-orbiz-file-store";
+import { DevUtils } from "../__for_dev/dev-utils";
 import { ActiveOrbizFileHistoryStore } from "../app/stores/active-orbiz-file-history-store";
 import { ModifiedNoteHistoryStore } from "../app/stores/modified-note-history-store";
 import { NoteStore } from "../app/stores/note-store";
@@ -74,13 +75,14 @@ export async function resolveDependencies(
     //         issueStore,
     //     )
     // );
-    const noteStore = new NoteStore(
-        await initializeNoteIndex(
-            plugin.app,
-            orbizSettingStore.get().spaceName,
-            issueStore,
-        )
-    )
+    const spaceName = orbizSettingStore.get().spaceName;
+    DevUtils.consoleLog(`space-name: ${spaceName}`);
+    const initializedNoteIndex = await initializeNoteIndex(
+        plugin.app,
+        spaceName,
+        issueStore,
+    );
+    const noteStore = new NoteStore(initializedNoteIndex)
 
     const modifiedNoteHistoryStore = new ModifiedNoteHistoryStore();
     // const entryModifiedDRecordHistoryStore = new EntryModifiedDRecordHistoryStore();

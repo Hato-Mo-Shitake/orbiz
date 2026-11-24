@@ -9,7 +9,7 @@ export function useDRecordNotes(dRecord: DRecord, dateKey: DRecordNoteIdsKey): N
     const findNotes = useFindNotes();
     const onDRecordChanged = useOnDRecordChanged();
 
-    const noteIds = dRecord.noteIdsMap[dateKey];
+    const noteIds = dRecord.getNoteIds(dateKey);
 
     const [notes, setNotes] = useState(
         noteIds ? findNotes(noteIds) : undefined

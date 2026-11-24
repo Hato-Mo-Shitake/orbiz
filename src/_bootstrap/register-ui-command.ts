@@ -6,6 +6,7 @@ import { IndexMap, StoreMap } from "../app/stores/store.types";
 import { CommandMap, QueryMap } from "../app/workflows";
 import { renderActiveOrbizFileHistoryModal } from "../ui/modal/active-orbiz-file-history-modal";
 import { renderDRecordSearcherModal } from "../ui/modal/d-record-searcher-modal";
+import { renderDRecordsAggregatedModal } from "../ui/modal/d-records-aggregated-modal";
 import { renderNoteCreatorModal } from "../ui/modal/note-creator-modal";
 import { renderNoteMetadataUpdaterModal } from "../ui/modal/note-metadata-updater-modal";
 import { renderNoteModifiedHistoryModal } from "../ui/modal/note-modified-history-modal";
@@ -59,6 +60,21 @@ export function registerUiCommand(
         callback: () => {
             orbizSpace.modal.open(renderDRecordSearcherModal, {
                 orbizSpace,
+                commandMap,
+                queryMap,
+                indexMap,
+                orbizResolver
+            })
+        }
+    });
+
+    plugin.addCommand({
+        id: "aggregate-d-records",
+        name: "Aggregate d-record",
+        callback: () => {
+            orbizSpace.modal.open(renderDRecordsAggregatedModal, {
+                orbizSpace,
+                commandMap,
                 queryMap,
                 indexMap,
                 orbizResolver

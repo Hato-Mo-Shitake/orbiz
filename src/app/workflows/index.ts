@@ -1,7 +1,9 @@
 /* eslint-disable no-restricted-imports -- indexでは無視 */
 
 
+import { PlainDateList } from "../../_shared/plain-date-list.vo";
 import { NoteId, NoteIdList, NoteNameList, NotePath } from "../../domain/note";
+import { DRecordNoteIdsKey } from "../../domain/note-sub/d-record";
 import { IoMap } from "../io/io.types";
 import { OrbizResolver } from "../orbiz-resolver.types";
 import { StoreMap } from "../stores/store.types";
@@ -9,6 +11,7 @@ import { CreateNote } from "./internal/command/create-note";
 import { SaveDRecord } from "./internal/command/save-d-record";
 import { TrashNote } from "./internal/command/trash-note";
 import { UpdateNote } from "./internal/command/update-note";
+import { aggregateDRecords } from "./internal/query/aggregate-d-records";
 import { findNotes, getNotes } from "./internal/query/get-notes";
 import { readNote } from "./internal/query/read-note";
 import { searchNoteByDate } from "./internal/query/search-note-by-date";
@@ -125,6 +128,18 @@ export class QueryMap {
             issueStore,
             logStore
         })(src);
+    }
+
+    aggregateDRecords(request: {
+        dateList: PlainDateList,
+        keys?: DRecordNoteIdsKey[],
+    }) {
+        const { issueStore, logStore } = this._storeMap;
+        return aggregateDRecords({
+            orbizResolver: this._orbizResolver,
+            issueStore,
+            logStore
+        })(request);
     }
 
     searchNoteByDate(request: SearchNoteByDateRequest) {

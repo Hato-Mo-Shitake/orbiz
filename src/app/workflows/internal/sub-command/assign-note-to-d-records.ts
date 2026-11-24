@@ -74,7 +74,7 @@ export const assignNoteToDRecords = ({ saveDRecord, dRecordIo, orbizSettingIndex
 
         const commitStack: AsyncCommit[] = [];
         for (const d of dRecordMap.values()) {
-            const save = await saveDRecord.createCommit({ d });
+            const save = await saveDRecord.createCommit(d);
             commitStack.push(async () => {
                 await save.commit();
             });

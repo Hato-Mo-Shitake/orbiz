@@ -94,7 +94,11 @@ export class ObsidianNoteIo implements NoteIo {
         });
 
         const newFm = this._getFrontmatterOfNote(note);
-        const addFrontmatter = await this._orbizFileIo.addFrontmatter(note.path.toPath(), newFm);
+        const addFrontmatter = await this._orbizFileIo.addFrontmatter(
+            path,
+            // note.path.toPath(), 
+            newFm
+        );
         commitStack.push(async () => {
             await addFrontmatter();
         });

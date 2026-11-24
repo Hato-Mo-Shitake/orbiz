@@ -3,7 +3,7 @@
 import { MarkdownView, Plugin, TAbstractFile, TFile, Workspace } from "obsidian";
 import { ORBIZ } from "../_shared/const";
 import { Path } from "../_shared/path.vo";
-import { joinLines } from "../_shared/utils";
+import { extractBaseNameFromPath, joinLines } from "../_shared/utils";
 import { UtilsFacades } from "../_shared/utils-facades";
 import { OrbizResolver } from "../app/orbiz-resolver.types";
 import { OrbizSpace } from "../app/orbiz-space.types";
@@ -15,7 +15,6 @@ import { CommandMap, QueryMap } from "../app/workflows";
 import { AnyNoteDS, NoteId, NoteIdList, NoteName, NotePath } from "../domain/note";
 import { DRecordPath } from "../domain/note-sub/d-record";
 import { ObsidianOrbizFileCache } from "../infra/internal/obsidian/orbiz-file-cache";
-import { tryConstructNoteByFm } from "../infra/internal/obsidian/utils/construct-note-by-fm";
 import { validateInteger } from "../infra/internal/obsidian/utils/validate-fm-value";
 import { HandleUnload } from "../main";
 import { renderAlertModal } from "../ui/modal/alert-modal";
@@ -40,38 +39,65 @@ export function registerEvent(
 
     const issueStore = storeMap.issueStore;
 
-    plugin.registerEvent(
-        mc.on("resolve", file => {
-            const fm = mc.getFileCache(file)?.frontmatter;
-            if (!fm) return;
-            const notePath = NotePath.tryFrom(file.path);
-            if (!notePath) return;
-            const note = tryConstructNoteByFm(notePath, fm);
-            if (!note) return;
-            const outlinks = orbizResolver.getNoteOutlinks(NotePath.from(file.path));
+    // plugin.registerEvent(
+    // TODO: ここも、resolvedのタイミングで発火したいが、変化の対象が絞れないから現状が無難か？
+    // mc.on("changed", (file) => {
+    // const fm = mc.getFileCache(file)?.frontmatter;
+    // if (!fm) return;
+    // const notePath = NotePath.tryFrom(file.path);
+    // if (!notePath) return;
+    // const note = tryConstructNoteByFm(notePath, fm);
+    // if (!note) return;
+    // const outlinks = orbizResolver.getNoteOutlinks(NotePath.from(file.path));
 
-            const unsemanticOutlinks = outlinks?.remove(
-                AnyNoteDS.extractNoteSemanticOutlinks(note) ?? NoteIdList.empty()
-            )
-            storeMap.noteStore.updateUnsemanticOutlinks(note.id, unsemanticOutlinks);
-        })
-    );
+    // const unsemanticOutlinks = outlinks?.remove(
+    //     AnyNoteDS.extractNoteSemanticOutlinks(note) ?? NoteIdList.empty()
+    // )
+
+    // storeMap.noteStore.updateUnsemanticOutlinks(note.id, unsemanticOutlinks);
+    // })
+    // );
 
     plugin.registerEvent(
         mc.on("changed", (file, _, cache) => {
             if (file.path.startsWith(ORBIZ)) {
                 const notePath = NotePath.tryFrom(file.path);
                 if (notePath) {
-                    const note = orbizFileCache.findNote(notePath);
+                    const cachedNote = orbizFileCache.findNote(notePath);
                     const fm = cache.frontmatter;
-                    if (note && fm) {
+                    if (cachedNote && fm) {
                         const entryVersionByFm = validateInteger(fm, "entryVersion");
-                        if (entryVersionByFm >= note.entryVersion) {
-                            // TODO: これ問題なく消せているか動作確認が必要。
+                        if (entryVersionByFm >= cachedNote.entryVersion) {
                             orbizFileCache.deleteNote(notePath);
                         }
                     }
-                    return;
+
+                    const note = cachedNote ?? orbizResolver.getNote(notePath);
+                    const outlinks = (() => {
+                        const outlinks = cache.links?.map(link => link.link);
+                        if (!outlinks) return;
+
+                        const ids: string[] = [];
+                        for (const path of outlinks) {
+                            // NOTE: 外部のリンクパスも含まれるのでfind.
+                            const id = storeMap.noteStore.findIdByName(
+                                extractBaseNameFromPath(path)
+                            );
+                            if (id) ids.push(id);
+                        }
+
+                        return NoteIdList.fromStringArray(ids);
+                    })();
+
+                    const unsemanticOutlinks = outlinks?.remove(
+                        AnyNoteDS.extractNoteSemanticOutlinks(note) ?? NoteIdList.empty()
+                    )
+
+                    try {
+                        storeMap.noteStore.updateUnsemanticOutlinks(note.id, unsemanticOutlinks);
+                    } finally {
+                        // NOTE: 新規作成時 新規ノートのソースがNotfoundになる。まだstoreが作成されてないから。一旦これで対応。
+                    }
                 }
 
                 const dRecordPath = DRecordPath.tryFrom(file.path);
@@ -86,7 +112,6 @@ export function registerEvent(
                     }
                     return;
                 }
-
             }
         })
     );
@@ -97,6 +122,7 @@ export function registerEvent(
     ]);
     ws.onLayoutReady(() => {
         plugin.registerEvent(
+            // TODO: ここ、mc.resolveに変更できるか？
             vault.on("create", async (file) => {
                 await handleNewFileCreatedInbox({
                     file,
@@ -209,7 +235,7 @@ export function registerEvent(
             // HACK: ３分ごとにログにこの処理が書き込まれるのはちょっと良くないか？
             const modifiedNoteIds = NoteIdList.fromStringSet(modifiedNoteIdsForAssignDRecord);
 
-            await commandMap.saveDRecord.exec({
+            await commandMap.saveDRecord.execAddNoteIds({
                 d: today,
                 addNoteIds: {
                     "modifiedAt": modifiedNoteIds
@@ -238,7 +264,7 @@ export function registerEvent(
 
         // modified note d-recordに追加
         const modifiedNoteIds = NoteIdList.fromStringSet(modifiedNoteIdsForAssignDRecord);
-        await commandMap.saveDRecord.exec({
+        await commandMap.saveDRecord.execAddNoteIds({
             d: today,
             addNoteIds: {
                 "modifiedAt": modifiedNoteIds

@@ -73,20 +73,9 @@ export async function loadOrbiz(
             )
         }
 
-        // const pathString = activeView?.file?.path;
-
-        // if (pathString) {
-        //     const path = Path.from(pathString);
-        //     const id = deps.orbizResolver.findId(path);
-
-        //     if (pathString.startsWith(ORBIZ) && id) {
-        //         deps.storeMap.activeOrbizFileHistoryStore.set(id)
-        //         // deps.storeMap.latestActiveOrbizFileStore.setActivePath(path);
-        //     }
-        // }
-
         return async () => {
             await unload();
+            // TODO: onMarkdownViewActive()でいじったDOMを戻す処理が必要。
         }
     } catch (e) {
         let alertMsg = "unknown error";

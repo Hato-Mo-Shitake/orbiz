@@ -70,6 +70,10 @@ export class NoteName extends ValueObject<PathSegment> {
         }
     }
 
+    public equals(other?: NoteName): boolean {
+        return other?._value.equals(this._value) ?? false;
+    }
+
     hasContext(): boolean {
         return this.contextName !== null;
     }

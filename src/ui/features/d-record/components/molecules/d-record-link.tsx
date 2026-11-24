@@ -1,40 +1,57 @@
-import { DateTime } from "../../../../../_shared/date-time.vo";
-import { PlainDate } from "../../../../../_shared/plain-date.vo";
+import { useEffect, useState } from "react";
+import { isDateTimeFormat } from "../../../../../_shared/type.const";
 import { DateFormat, DateTimeFormat } from "../../../../../_shared/types";
-import { DRecordId, DRecordPath } from "../../../../../domain/note-sub/d-record";
+import { DRecordSrc } from "../../../../../app/orbiz-resolver.types";
+import { DRecord, DRecordDS } from "../../../../../domain/note-sub/d-record";
+import { useOrbizSpace } from "../../../../context/use-context";
+import { useOpenBooleanInputModal } from "../../../../modal/boolean-input-modal";
+import { Text } from "../../../../shared/components/atoms/text";
 import { FileLink } from "../../../app/components/molecules/file-link";
-import { useOrbizSetting } from "../../../app/hooks/reactive/use-orbiz-setting";
+import { useCreateDRecord } from "../../hooks/command/use-create-d-record";
+import { useFindDRecord } from "../../hooks/query/use-get-d-record";
 
 type Props = {
-    src: DateTime | PlainDate | DRecordId | DRecordPath,
+    src: DRecordSrc,
     format?: DateTimeFormat | DateFormat,
     onOpened?: (path: string) => void;
 }
 
 export const DRecordLink = ({ src, format = "yyyy/MM/dd(JaE)", onOpened }: Props) => {
-    const spaceName = useOrbizSetting().spaceName;
+    const find = useFindDRecord();
+    const [dRecord, setDRecord] = useState<DRecord | undefined>(undefined);
+    const openBool = useOpenBooleanInputModal();
+    const space = useOrbizSpace();
 
-    let path: DRecordPath;
-    let dateString: string;
-    if (src instanceof DRecordPath) {
-        path = src;
-        dateString = src.toDateTime().toString(format);
-    } else if (src instanceof DRecordId) {
-        path = src.toPath(spaceName);
-        dateString = src.toDateTime().toString(format);
-    } else if (src instanceof DateTime) {
-        path = DRecordId.from(src).toPath(spaceName);
-        dateString = src.toString(format);
-    } else {
-        path = DRecordId.from(src).toPath(spaceName);
-        dateString = DateTime.from(src).toString(format);
+    useEffect(() => {
+        setDRecord(find(src));
+    }, [src])
+
+    const createDRecord = useCreateDRecord();
+
+    const handelCreate = async () => {
+        const ok = await openBool("d-record is not found. create new?");
+        if (ok) {
+            const dRecord = await createDRecord(src);
+            setDRecord(dRecord ?? undefined);
+            if (dRecord) await space.openFile(dRecord?.path.toPath())
+        }
     }
 
-    return (<>{
-        <FileLink
-            label={dateString}
-            path={path.value}
+    if (dRecord) {
+        return <FileLink
+            label={
+                isDateTimeFormat(format)
+                    ? DRecordDS.toDateTime(src).toString(format)
+                    : dRecord.id.toString(format)
+            }
+            path={dRecord.path.value}
             onOpened={onOpened}
         />
-    }</>)
+    } else {
+        return <Text variant="normal" onClick={handelCreate}>
+            {isDateTimeFormat(format)
+                ? DRecordDS.toDateTime(src).toString(format)
+                : DRecordDS.toPlainDate(src).toString(format)}
+        </Text>
+    }
 }

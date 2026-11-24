@@ -114,7 +114,7 @@ export type AllAnyEntryDto = {
  */
 
 type FilterNoteByStateCondition = {
-    isTop?: boolean,
+    isMaster?: boolean,
     isResolved?: boolean,
     isOverStartedAt?: boolean,
     isInProgress?: boolean,
@@ -157,3 +157,14 @@ export type NoteFilter = {
     weight?: FilterNoteByWeightCondition,
     priority?: NoteByPriorityFilter,
 }
+
+/**
+ * Sorter
+ */
+export type NoteByDateSorter = {
+    type: "date",
+    dateKey: AnyNoteDateKey,
+    order: "asc" | "desc"
+}
+
+export type NoteSorter = NoteByDateSorter;

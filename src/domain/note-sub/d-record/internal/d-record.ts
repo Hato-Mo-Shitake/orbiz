@@ -4,10 +4,12 @@ import { PlainDate } from "../../../../_shared/plain-date.vo";
 import { PlainYMD } from "../../../../_shared/types";
 import { isIntegerLike } from "../../../../_shared/utils";
 import { UtilsFacades } from "../../../../_shared/utils-facades";
+import { DRecordSrc } from "../../../../app/orbiz-resolver.types";
 import { NoteId, NoteIdList } from "../../../note";
 import { DRecordId } from "./d-record-id.vo";
 import { DRecordPath } from "./d-record-path.vo";
-import { DRecordEntry, DRecordNoteIdsKey, DRecordNoteIdsMap } from "./d-record.types";
+import { dRecordNoteIdsKeys } from "./d-record.const";
+import { DRecordEntry, DRecordNoteIdsKey, DRecordNoteIdsRecord, } from "./d-record.types";
 
 export class DRecord {
     readonly entryVersion: number;
@@ -15,7 +17,7 @@ export class DRecord {
     readonly createdAt: DateTime;
     readonly entryModifiedAt: DateTime;
     readonly path: DRecordPath;
-    readonly noteIdsMap: DRecordNoteIdsMap;
+    private _noteIdsRecord: DRecordNoteIdsRecord;
 
     private constructor(props: DRecordEntry) {
         const version = props.entryVersion;
@@ -32,7 +34,7 @@ export class DRecord {
         this.createdAt = props.createdAt;
         this.entryModifiedAt = props.entryModifiedAt;
         this.path = props.path;
-        this.noteIdsMap = props.noteIdsMap;
+        this._noteIdsRecord = props.noteIdsRecord;
     }
 
     static construct(props: DRecordEntry) {
@@ -40,8 +42,8 @@ export class DRecord {
     }
     static create(
         params: {
-            date: PlainDate | DateTime | Date,
-            noteIdsMap?: DRecordNoteIdsMap,
+            date: DRecordSrc,
+            noteIdsRecord?: DRecordNoteIdsRecord,
         },
         spaceName: string
     ): DRecord {
@@ -56,7 +58,7 @@ export class DRecord {
             createdAt: now,
             entryModifiedAt: now,
             path,
-            noteIdsMap: params.noteIdsMap || {}
+            noteIdsRecord: params.noteIdsRecord || {}
         });
     }
 
@@ -93,7 +95,7 @@ export class DRecord {
     }
 
     getNoteIds(dateKey: DRecordNoteIdsKey): NoteIdList | undefined {
-        return this.noteIdsMap[dateKey];
+        return this._noteIdsRecord[dateKey];
     }
 
     withNoteIds(dateKey: DRecordNoteIdsKey, newNoteIds: NoteIdList): DRecord {
@@ -102,8 +104,8 @@ export class DRecord {
 
         return DRecord.construct({
             ...this.getEntry(),
-            noteIdsMap: {
-                ...this.noteIdsMap,
+            noteIdsRecord: {
+                ...this._noteIdsRecord,
                 [dateKey]: newNoteIds
             }
         });
@@ -117,10 +119,27 @@ export class DRecord {
 
         return DRecord.construct({
             ...this.getEntry(),
-            noteIdsMap: {
-                ...this.noteIdsMap,
+            noteIdsRecord: {
+                ...this._noteIdsRecord,
                 [dateKey]: newNoteIds
             }
+        });
+    }
+    addNoteIdsRecord(idsRecord: DRecordNoteIdsRecord): DRecord {
+        const newRecord: DRecordNoteIdsRecord = {}
+        for (const key of dRecordNoteIdsKeys) {
+            const currentIds = this._noteIdsRecord[key];
+            const addIds = idsRecord[key];
+            if (currentIds) {
+                newRecord[key] = addIds ? currentIds.add(addIds) : undefined;
+            } else {
+                newRecord[key] = addIds;
+            }
+        }
+
+        return DRecord.construct({
+            ...this.getEntry(),
+            noteIdsRecord: newRecord
         });
     }
     removeNoteId(dateKey: DRecordNoteIdsKey, id: NoteId): DRecord {
@@ -132,8 +151,8 @@ export class DRecord {
 
         return DRecord.construct({
             ...this.getEntry(),
-            noteIdsMap: {
-                ...this.noteIdsMap,
+            noteIdsRecord: {
+                ...this._noteIdsRecord,
                 [dateKey]: newNoteIds
             }
         });
@@ -159,7 +178,7 @@ export class DRecord {
             createdAt: this.createdAt,
             entryModifiedAt: this.entryModifiedAt,
             path: this.path,
-            noteIdsMap: this.noteIdsMap
+            noteIdsRecord: this._noteIdsRecord
         }
     }
 }

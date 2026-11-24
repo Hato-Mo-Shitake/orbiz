@@ -1,5 +1,6 @@
 import { DateTime } from "../_shared/date-time.vo";
 import { Path } from "../_shared/path.vo";
+import { PlainDateList } from "../_shared/plain-date-list.vo";
 import { PlainDate } from "../_shared/plain-date.vo";
 import { PlainYMD } from "../_shared/types";
 import { AnyNote, NoteId, NoteIdList, NoteName, NotePath } from "../domain/note";
@@ -21,4 +22,5 @@ export interface OrbizResolver {
     findDRecord(src: DRecordSrc): DRecord | undefined;
     getDRecord(src: DRecordSrc): DRecord;
     getDRecordsByYM(src: string | { y: number, m: number }): DRecord[];
+    getDRecords(dates: PlainDateList): DRecord[];
 }

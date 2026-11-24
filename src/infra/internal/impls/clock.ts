@@ -72,6 +72,10 @@ export class ClockImpl implements Clock {
                 return month;
             case "yyyy-MM-dd'T'HH:mm:ss":
                 return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`;
+            case "yyyy-MM-dd'T'HH:mm":
+                return `${year}-${month}-${day}T${hours}:${minutes}`;
+            case "yyyy-MM-dd'T'HH:mm(JaE)":
+                return `${year}-${month}-${day}T${hours}:${minutes}((${this.toJaE(date)})`;
         }
     }
 

@@ -356,8 +356,8 @@
 //             this._upsertNoteMembershipList({
 //                 newNote,
 //                 oldNote,
-//                 currentList: this._noteListMap["topNote"],
-//                 setNextList: list => { this._noteListMap["topNote"] = list; },
+//                 currentList: this._noteListMap["masterNote"],
+//                 setNextList: list => { this._noteListMap["masterNote"] = list; },
 //                 qualifies: note => note.isTop(),
 //             })
 //         );

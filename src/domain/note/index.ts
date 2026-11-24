@@ -4,6 +4,7 @@
 import { constructNote, createAnyNote, removeSemanticOutlinks, toAllAnyEntryDto, updateAnyNote } from "./internal/any-note/any-note.service";
 import { extractNoteDate, extractNoteDateRecord, extractNoteDates, extractNoteSemanticOutlinks, extractNoteSemanticOutlinksRecord, extractPriority, extractWeight, } from "./internal/any-note/extract-note-field.service";
 import { hasCreators, hasDueAt, hasPriority, hasResolvedAt, hasStartedAt, hasWeight } from "./internal/any-note/has-note-field.service";
+import { groupNotesByDate, groupNotesByKind, toTreeBySemanticLink } from "./internal/any-note/note-collection.service";
 
 
 export { Note } from "./internal/note";
@@ -81,6 +82,10 @@ export class AnyNoteDS {
     static toAllAnyEntryDto = toAllAnyEntryDto;
 
     static removeSemanticOutlinks = removeSemanticOutlinks
+
+    static toTreeBySemanticLink = toTreeBySemanticLink
+    static groupNotesByKind = groupNotesByKind
+    static groupNotesByDate = groupNotesByDate;
 }
 
 /* eslint-enable no-restricted-imports -- indexでは無視 */

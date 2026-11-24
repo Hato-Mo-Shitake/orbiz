@@ -1,7 +1,8 @@
 import { DateTime } from "../../../../_shared/date-time.vo";
 import { NoteIdList } from "../note-id-list.vo";
-import { AnyNote, NoteFilter } from "./any-note.types";
+import { AnyNote, NoteFilter, NoteSorter } from "./any-note.types";
 import { filterNote } from "./filter-note.service";
+import { sortNotesByDate } from "./sort-note.service";
 
 export class NoteCollection implements Iterable<AnyNote> {
     private _notes: AnyNote[];
@@ -53,10 +54,6 @@ export class NoteCollection implements Iterable<AnyNote> {
         }
     }
 
-    // toNoteIdList(): NoteIdList {
-
-    // }
-
     toArray(): AnyNote[] {
         return [...this._notes];
     }
@@ -67,9 +64,13 @@ export class NoteCollection implements Iterable<AnyNote> {
         );
     }
 
-    // sort(condition: SortNoteCondition) {
+    sort(condition: NoteSorter): NoteCollection {
+        if (condition.type === "date") {
+            return sortNotesByDate(this._notes, condition);
+        }
 
-    // }
+        throw new Error("Unexpected note sorter.");
+    }
 
     *[Symbol.iterator](): IterableIterator<AnyNote> {
         for (const note of this._notes) {

@@ -83,6 +83,7 @@ export class CreateNote {
                 commitStack.push(commit);
             }
 
+            // ここ、うまくdRecordsに紐付けできていない？？？エラーも出てない。
             const assigned = await assignNoteToDRecords({
                 saveDRecord,
                 dRecordIo,

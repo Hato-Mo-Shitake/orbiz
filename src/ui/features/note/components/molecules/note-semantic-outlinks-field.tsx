@@ -18,7 +18,7 @@ export function NoteSemanticOutlinksField({
     const originalNotes = useNoteSemanticOutlinks(note, linkKey);
     const { filteredNotes, openModalAndHandleFilter } = useFilterNotes(originalNotes);
 
-    if (originalNotes?.isEmpty()) return null;
+    if (originalNotes === undefined || originalNotes.isEmpty()) return null;
 
     return <Field label={<HStack>
         {linkKey} <Button onClick={openModalAndHandleFilter}>filter</Button>

@@ -62,7 +62,7 @@ export function filterNote(
         if (!c) return true;
 
         const actualState: Record<string, boolean> = {
-            isTop: note.isTop(),
+            isMaster: note.isMaster(),
         };
 
         if ("resolvedAt" in note) {

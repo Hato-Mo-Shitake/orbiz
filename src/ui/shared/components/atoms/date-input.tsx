@@ -5,7 +5,7 @@ import { HStack } from "./stack";
 
 type DateInputProps = {
     value: PlainDate | null;
-    onChange: (value: PlainDate | undefined) => void;
+    onChange: (value: PlainDate | null) => void;
 };
 
 export const DateInput = ({
@@ -15,12 +15,12 @@ export const DateInput = ({
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value;
         if (!value) {
-            onChange(undefined);
+            onChange(null);
             return;
         }
 
         const pd = PlainDate.tryFrom(value);
-        onChange(pd);
+        onChange(pd ?? null);
     }
 
     return (
@@ -40,7 +40,7 @@ export const DateInput = ({
                 }}
             />
             <Button
-                onClick={() => onChange(undefined)}
+                onClick={() => onChange(null)}
             >Clear</Button>
         </HStack>
     )

@@ -37,7 +37,7 @@ export async function initializeNoteIndex(
     const tagRegistry = new Map<string, NoteIdList>();
     const draftTagList = new Set<string>();
     const draftNoteListMap = {
-        topNote: new Set<string>(),
+        master: new Set<string>(),
         unresolved: new Set<string>(),
     }
 
@@ -155,8 +155,8 @@ export async function initializeNoteIndex(
             /**
              * note list
              */
-            if (note.isTop()) {
-                draftNoteListMap["topNote"].add(note.id.value);
+            if (note.isMaster()) {
+                draftNoteListMap["master"].add(note.id.value);
             }
             if (AnyNoteDS.hasResolvedAt(note) && note.isUnresolved()) {
                 draftNoteListMap["unresolved"].add(note.id.value);
@@ -214,7 +214,7 @@ export async function initializeNoteIndex(
 
         },
         noteListMap: {
-            topNote: getIdList("topNote"),
+            master: getIdList("master"),
             unresolved: getIdList("unresolved"),
         },
     }

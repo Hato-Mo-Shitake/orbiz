@@ -7,6 +7,7 @@ import { QueryMap } from "../../app/workflows";
 import { OrbizContext } from "../context/context";
 import { useIndex, useOrbizResolver, useOrbizSpace, useQuery } from "../context/use-context";
 import { NoteModifiedHistory } from "../features/note/components/molecules/note-modified-history";
+import { Header } from "../shared/components/atoms/header";
 
 type Props = {
     orbizSpace: OrbizSpace,
@@ -45,6 +46,7 @@ export function renderNoteModifiedHistoryModal({
         queryMap={queryMap}
         indexMap={indexMap}
     >
+        <Header level={2}>Note Modified History</Header>
         <NoteModifiedHistory onClose={onClose} />
     </OrbizContext>
 }

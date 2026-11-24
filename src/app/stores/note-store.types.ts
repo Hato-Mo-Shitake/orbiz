@@ -38,7 +38,7 @@ export type NoteTagRegistry = Map<string, NoteIdList>;
 // NOTE: note domainはinlinksの存在を認識しないから、ここに定義
 export type NoteSemanticInlinksRecord = Record<AnyNoteSemanticOutlinksKey, NoteIdList>;
 
-export type NoteListType = "topNote" | "unresolved";
+export type NoteListType = "master" | "unresolved";
 // type -> list
 export type NoteListMap = Record<NoteListType, NoteIdList>;
 // kind -> list
@@ -138,7 +138,6 @@ export interface NoteInlinksIndex {
 export type HandleUnsemanticOutlinksChanged = (id: NoteId, diff: { newLinks?: NoteIdList, oldLinks?: NoteIdList }) => unknown;
 export interface NoteUnsemanticOutlinksIndex {
     getUnsemanticOutlinks(id: string): NoteIdList | undefined;
-
     onUnsemanticOutlinksChanged(listener: HandleUnsemanticOutlinksChanged): Unsubscribe;
 }
 // export type HandleUnsemanticOutlinksChanged = (id: NoteId, diff: { newLinks?: NoteIdList, oldLinks?: NoteIdList }) => unknown;

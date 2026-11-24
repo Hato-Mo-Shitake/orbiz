@@ -1,6 +1,5 @@
 import { useCallback } from "react";
 import { UiUtilsFacades } from "../../../../../_shared/ui-utils-facades";
-import { UtilsFacades } from "../../../../../_shared/utils-facades";
 import { AllAnyNoteMetadata, AnyNote, AnyNoteDS, NoteId, NoteKind, NoteName } from "../../../../../domain/note";
 import { useCommand, useQuery } from "../../../../context/use-context";
 
@@ -18,8 +17,8 @@ export function useUpdateNote(
     }) => {
         try {
             setIsProcessing?.(true);
-            const now = UtilsFacades.clock.nowDateTime();
-            const newNote = await command.updateNote.exec(AnyNoteDS.updateAnyNote(originalNote, now, {
+            // const now = UtilsFacades.clock.nowDateTime();
+            const newNote = await command.updateNote.exec(AnyNoteDS.updateAnyNote(originalNote, {
                 newMetadata,
                 newKind,
                 newName
@@ -48,8 +47,8 @@ export function useUpdateNoteMetadata(
     ) => {
         try {
             setIsProcessing?.(true);
-            const now = UtilsFacades.clock.nowDateTime();
-            const newNote = await command.updateNote.exec(AnyNoteDS.updateAnyNote(originalNote, now, {
+            // const now = UtilsFacades.clock.nowDateTime();
+            const newNote = await command.updateNote.exec(AnyNoteDS.updateAnyNote(originalNote, {
                 newMetadata
             }));
 
@@ -79,9 +78,9 @@ export function useUpdateNoteName(
         try {
             setIsProcessing?.(true);
             const note = await query.readNote(noteId);
-            const now = UtilsFacades.clock.nowDateTime();
+            // const now = UtilsFacades.clock.nowDateTime();
 
-            const newNote = await command.updateNote.exec(AnyNoteDS.updateAnyNote(note, now, {
+            const newNote = await command.updateNote.exec(AnyNoteDS.updateAnyNote(note, {
                 newName
             }));
 

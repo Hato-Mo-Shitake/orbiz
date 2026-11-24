@@ -45,7 +45,7 @@ export function createAnyNote(
 
 export function updateAnyNote(
     note: AnyNote,
-    now: DateTime,
+    // now: DateTime,
     { newName, newKind, newMetadata }: {
         newName?: NoteName,
         newKind?: NoteKind,
@@ -54,7 +54,7 @@ export function updateAnyNote(
 ): AnyNote {
     if (!newName && !newKind && (!newMetadata || Object.keys(newMetadata).length == 0)) return note;
 
-    const newVersion = note.entryVersion + 1;
+    // const newVersion = note.entryVersion + 1;
 
     newKind ??= note.kind;
     newName ??= note.name;
@@ -63,9 +63,9 @@ export function updateAnyNote(
 
     const newBaseEntry = {
         id: note.id,
-        entryVersion: newVersion,
+        entryVersion: note.entryVersion,
         createdAt: note.createdAt,
-        entryModifiedAt: now,
+        entryModifiedAt: note.entryModifiedAt,
         path: newPath,
         tags: newMetadata?.tags ?? note.tags,
         belongsTo: newMetadata?.belongsTo ?? note.belongsTo,

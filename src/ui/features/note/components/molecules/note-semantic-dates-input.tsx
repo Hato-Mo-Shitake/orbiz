@@ -44,13 +44,11 @@ export const NoteSemanticDatesInput = ({
         }
     };
 
-    const isStartedAtChanged = !equalsDateTime(originalDates.startedAt, dates?.startedAt);
-    const isDueAtChanged = !equalsDateTime(originalDates.dueAt, dates?.dueAt);
-    const isResolvedAtChanged = !equalsDateTime(originalDates.resolvedAt, dates?.resolvedAt);
+    const isStartedAtChanged = originalNote ? !equalsDateTime(originalDates.startedAt, dates?.startedAt) : false;
+    const isDueAtChanged = originalNote ? !equalsDateTime(originalDates.dueAt, dates?.dueAt) : false;
+    const isResolvedAtChanged = originalNote ? !equalsDateTime(originalDates.resolvedAt, dates?.resolvedAt) : false;
 
-    if (datesKeys.length === 0
-        || (datesKeys.length == 1 && datesKeys[0] === "resolvedAt")
-    ) {
+    if (datesKeys.length === 0) {
         return null;
     }
     return (<>
@@ -76,7 +74,7 @@ export const NoteSemanticDatesInput = ({
                 </Field>
             }
             {datesKeys.includes("resolvedAt") && originalNote !== undefined &&
-                <Field label={labelWithChanged("dueAt", isResolvedAtChanged)}>
+                <Field label={labelWithChanged("resolvedAt", isResolvedAtChanged)}>
                     <DatetimeInput
                         value={dates?.resolvedAt ?? originalDates.resolvedAt ?? null}
                         onChange={(value) => updateDate("resolvedAt", value)}

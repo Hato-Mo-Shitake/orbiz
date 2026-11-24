@@ -154,7 +154,7 @@ export const NoteSemanticOutlinksInput = ({
             {outlinksKeys.map((key) => {
                 const originalIds = originalOutlinks[key] ?? NoteIdList.empty();
                 const outlinkIds = outlinks?.[key] ?? NoteIdList.empty();
-                const isChanged = !originalIds.equals(outlinkIds);
+                const isChanged = originalNote ? !originalIds.equals(outlinkIds) : false;
                 return <Field key={key} label={labelWithChanged(key, isChanged)}>
                     <MultiSelectStack
                         values={selectNoteNames[key]}

@@ -3,6 +3,7 @@ import { ORBIZ } from "../../../../_shared/const";
 import { DateTime } from "../../../../_shared/date-time.vo";
 import { IssueError } from "../../../../_shared/error";
 import { Path } from "../../../../_shared/path.vo";
+import { PlainDateList } from "../../../../_shared/plain-date-list.vo";
 import { PlainDate } from "../../../../_shared/plain-date.vo";
 import { toYearMonthString } from "../../../../_shared/utils";
 import { DRecordSrc, NoteSrc, OrbizResolver } from "../../../../app/orbiz-resolver.types";
@@ -103,9 +104,18 @@ export class ObsidianOrbizResolver implements OrbizResolver {
         const resolvedLinks = this._app.metadataCache.resolvedLinks[path];
         if (!resolvedLinks) return;
         const outlinkPaths = Object.keys(resolvedLinks);
-        const ids = outlinkPaths.map(path => {
-            return this._noteIndex.getIdByPath(path);
-        });
+
+        const ids: string[] = [];
+        for (const path of outlinkPaths) {
+            // NOTE: 外部のリンクパスも含まれるのでfind.
+            const id = this._noteIndex.findIdByPath(path);
+            if (id) ids.push(id);
+        }
+
+        // const ids = outlinkPaths.map(path => {
+        //     return this._noteIndex.getIdByPath(path);
+        // });
+
         return NoteIdList.fromStringArray(ids);
     }
     getNoteUnsemanticOutlinks(src: NoteId | NotePath | NoteName): NoteIdList | undefined {
@@ -131,6 +141,17 @@ export class ObsidianOrbizResolver implements OrbizResolver {
         } catch {
             return undefined;
         }
+    }
+
+    getDRecords(dates: PlainDateList): DRecord[] {
+        const dList: DRecord[] = [];
+        for (const date of dates) {
+            const d = this.findDRecord(date);
+            if (!d) continue;
+            dList.push(d);
+        }
+
+        return dList;
     }
 
     getDRecordsByYM(src: string | { y: number, m: number }): DRecord[] {

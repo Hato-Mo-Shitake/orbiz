@@ -79,7 +79,7 @@ export class ObsidianDRecordIo implements DRecordIo {
         const noteIdsFm: Record<string, string[] | undefined> = {};
         dRecordNoteIdsKeys.forEach(key => {
             const dRecordNoteIdsKey = createDRecordNoteIdsKey(key);
-            noteIdsFm[dRecordNoteIdsKey] = entry.noteIdsMap[key]?.toStringArray();
+            noteIdsFm[dRecordNoteIdsKey] = entry.noteIdsRecord[key]?.toStringArray();
         });
 
         // FrontMatterCacheはanyなので、誤って値オブジェクトをそのまま返してしまうケースが発生。

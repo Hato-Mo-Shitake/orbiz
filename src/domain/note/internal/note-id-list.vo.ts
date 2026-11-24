@@ -137,7 +137,7 @@ export class NoteIdList extends ValueObject<UniqueStringList> implements Iterabl
 
     addTop(id: NoteId): NoteIdList {
         return NoteIdList.$_fromWithoutValidation(
-            this._value.addTop(id.toString())
+            this._value.addTop(id.value)
         );
     }
 
@@ -149,8 +149,9 @@ export class NoteIdList extends ValueObject<UniqueStringList> implements Iterabl
         if (this.has(ids)) {
             return this;
         }
+
         return NoteIdList.$_fromWithoutValidation(
-            this._value.add(ids.toString())
+            this._value.add(ids.value)
         );
     }
 
@@ -185,7 +186,9 @@ export class NoteIdList extends ValueObject<UniqueStringList> implements Iterabl
             return this;
         }
 
-        const list = this._value.removeList(other._value);
+        // TODO: バグ。
+        // const list = this._value.removeList(other._value);
+        const list = this._value.addList(other._value);
         if (this._value.length === list.length) return this;
 
         return NoteIdList.$_fromWithoutValidation(

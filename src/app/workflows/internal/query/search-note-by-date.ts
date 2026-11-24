@@ -31,7 +31,7 @@ export function searchNoteByDate(
                     if (!dRecord) continue;
 
                     for (const key of inKeys ?? dRecordNoteIdsKeys) {
-                        const noteIds = dRecord.noteIdsMap[key];
+                        const noteIds = dRecord.getNoteIds(key);
                         if (!noteIds) continue;
                         resultNoteIdList = resultNoteIdList.add(noteIds);
                     }

@@ -1,7 +1,7 @@
 import { FrontMatterCache } from "obsidian";
 import { DateTime } from "../../../../_shared/date-time.vo";
 import { NoteIdList } from "../../../../domain/note";
-import { DRecord, dRecordNoteIdsKeys, DRecordNoteIdsMap, DRecordPath } from "../../../../domain/note-sub/d-record";
+import { DRecord, dRecordNoteIdsKeys, DRecordNoteIdsRecord, DRecordPath } from "../../../../domain/note-sub/d-record";
 import { createDRecordNoteIdsKey } from "./create-d-record-noteIds-key";
 import { validateInteger, validateString, validateStringArrayOrEmpty } from "./validate-fm-value";
 
@@ -28,11 +28,11 @@ export function constructDRecordByFm(
         validateString(fm, "entryModifiedAt")
     );
 
-    const noteIdsMap: DRecordNoteIdsMap = {
+    const noteIdsRecord: DRecordNoteIdsRecord = {
     };
     dRecordNoteIdsKeys.forEach(key => {
         const dRecordNoteIdsKey = createDRecordNoteIdsKey(key);
-        noteIdsMap[key] = NoteIdList.fromStringArray(
+        noteIdsRecord[key] = NoteIdList.fromStringArray(
             validateStringArrayOrEmpty(fm, dRecordNoteIdsKey)
         );
     });
@@ -42,6 +42,6 @@ export function constructDRecordByFm(
         createdAt,
         entryModifiedAt,
         path,
-        noteIdsMap
+        noteIdsRecord
     });
 }

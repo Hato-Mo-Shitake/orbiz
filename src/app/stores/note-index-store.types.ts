@@ -11,7 +11,7 @@
 //     nameListByKindMap: NoteNameListByKindMap,
 // }
 
-// export type IndexNoteListType = "topNote" | "unresolved";
+// export type IndexNoteListType = "masterNote" | "unresolved";
 // export type NoteListMap = Record<IndexNoteListType, NoteIdList>;
 // export type NoteNameListByKindMap = Record<NoteKind, NoteNameList>;
 

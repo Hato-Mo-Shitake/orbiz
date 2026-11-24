@@ -1,4 +1,5 @@
 import { DateTime } from "./date-time.vo";
+import { IssueError } from "./error";
 import { PlainDate } from "./plain-date.vo";
 import { PlainYMD } from "./types";
 import { ValueObject } from "./value-object.vo";
@@ -74,11 +75,20 @@ export class PlainDateList extends ValueObject<readonly PlainDate[]> implements 
     }
     static fromMonth(monthInfo: {
         y: number,
-        m: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
+        m: number,
+        // m: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
     } | PlainDate
     ): PlainDateList {
         const y = monthInfo instanceof PlainDate ? monthInfo.y : monthInfo.y;
         const m = monthInfo instanceof PlainDate ? monthInfo.m : monthInfo.m;
+        if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].includes(m)) {
+            throw new IssueError({
+                title: "Invalid month value",
+                message: `Invalid m: ${m}`,
+                layer: "shared",
+                location: "PlainDateList"
+            });
+        }
 
         const start = PlainDate.from({ y, m, d: 1 });
         const end = start.addMonths(1); // 翌月1日

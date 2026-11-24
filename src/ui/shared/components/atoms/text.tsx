@@ -60,6 +60,7 @@ export const Text = ({
         fontWeight: weightMap[weight],
         lineHeight: 'var(--line-height-normal)',
         whiteSpace: "pre-line",
+        cursor: onClick ? "pointer" : "default",
         ...(truncate && {
             overflow: 'hidden',
             textOverflow: 'ellipsis',

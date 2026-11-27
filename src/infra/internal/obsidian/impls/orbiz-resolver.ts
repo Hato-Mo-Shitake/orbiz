@@ -105,10 +105,17 @@ export class ObsidianOrbizResolver implements OrbizResolver {
         if (!resolvedLinks) return;
         const outlinkPaths = Object.keys(resolvedLinks);
 
+        const noteFolderPath = NotePath.getNoteFolderPath(this._orbizSettingIndex.getSpaceName()).value;
+
         const ids: string[] = [];
         for (const path of outlinkPaths) {
-            // NOTE: 外部のリンクパスも含まれるのでfind.
-            const id = this._noteIndex.findIdByPath(path);
+            // // NOTE: 外部のリンクパスも含まれるのでfind.
+            // const id = this._noteIndex.findIdByPath(path);
+
+            // NOTE: 一旦 orbiz/{space}/notesのみを対象とする。archiveが実装されたらそれも含める？
+            if (!path.startsWith(noteFolderPath)) continue;
+            const id = this._noteIndex.getIdByPath(path);
+
             if (id) ids.push(id);
         }
 

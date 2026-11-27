@@ -1,9 +1,7 @@
 /* eslint-disable no-restricted-imports -- bootstrapでは許可*/
 
 import { App, TFile, TFolder } from "obsidian";
-import { ORBIZ } from "../_shared/const";
 import { IssueError } from "../_shared/error";
-import { Path } from "../_shared/path.vo";
 import { extractBaseNameFromPath, joinLines } from "../_shared/utils";
 import { IssueStore } from "../app/stores/issue-store";
 import { NoteIndexMap, NoteListType, NoteNameRegistry, NoteRegistry } from "../app/stores/note-store.types";
@@ -15,11 +13,7 @@ export async function initializeNoteIndex(
     spaceName: string,
     issueStore: IssueStore,
 ): Promise<NoteIndexMap> {
-    const noteFolderPath = Path.toJoinString([
-        ORBIZ,
-        spaceName,
-        NotePath.getFolderName()
-    ]);
+    const noteFolderPath = NotePath.getNoteFolderPath(spaceName).value;
     let noteFolder = app.vault.getFolderByPath(noteFolderPath);
     if (!noteFolder) {
         noteFolder = await app.vault.createFolder(noteFolderPath);
@@ -93,6 +87,10 @@ export async function initializeNoteIndex(
                 const outlinkPaths = Object.keys(resolvedLinks);
                 const outlinkIds: string[] = [];
                 for (const outlinkPath of outlinkPaths) {
+                    // NOTE: 対象はorbiz内のnoteのみ？
+                    // TODO: archiveノートを実装した場合は、archiveも含める必要あり？
+                    if (!outlinkPath.startsWith(noteFolderPath)) continue;
+
                     const outlinkId = nameRegistry.get(extractBaseNameFromPath(outlinkPath));
                     if (!outlinkId) {
                         issueStore.add({
@@ -162,6 +160,7 @@ export async function initializeNoteIndex(
                 draftNoteListMap["unresolved"].add(note.id.value);
             }
         } catch (e) {
+            invalidIds.push(note.id.value);
             issueStore.addAnyError(e);
         }
     }

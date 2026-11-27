@@ -21,7 +21,7 @@ export class DevUtils {
             name: "Check note-registry",
             callback: () => {
                 console.log("note-registry:")
-                console.log((storeMap.noteIndexStore as any)._registry);
+                console.log((storeMap.noteStore as any)._registry);
             }
         });
     }

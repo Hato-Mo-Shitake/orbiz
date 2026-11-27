@@ -20,7 +20,7 @@ export { NotePath } from "./internal/note-path.vo";
 export { NoteTagList } from "./internal/note-tag-list.vo";
 export { NoteTag } from "./internal/note-tag.vo";
 export { boardNoteKindList, isBoardNoteKind, isMyNoteKind, isNoteKind, myNoteKindList, noteKindList } from "./internal/note.const";
-export type { BoardNoteKind, MyNoteKind, NoteDateKey, NoteEntry, NoteKind, NoteSemanticOutlinksKey } from "./internal/note.types";
+export type { BoardNoteKind, MyNoteKind, NoteCoreDateKey, NoteEntry, NoteKind, NoteSemanticOutlinksKey } from "./internal/note.types";
 
 /**
  * my-note

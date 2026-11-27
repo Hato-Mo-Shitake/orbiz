@@ -1,7 +1,31 @@
 import { AnyNoteDS } from "../..";
 import { DateTime } from "../../../../_shared/date-time.vo";
 import { PlainDateList } from "../../../../_shared/plain-date-list.vo";
-import { AnyNote, NoteFilter } from "./any-note.types";
+import { AnyNote, NoteFilter, NoteStateFilter } from "./any-note.types";
+import { hasResolvedAt } from "./has-note-field.service";
+
+export function filterNoteState(
+    filter: NoteStateFilter
+) {
+    return (note: AnyNote): boolean => {
+        if (filter.states.length === 0) return true;
+
+        const actualState: Record<NoteStateFilter["states"][number]["state"], boolean> = {
+            master: note.isMaster(),
+            resolved: hasResolvedAt(note) ? note.isResolved() : false,
+            unresolved: hasResolvedAt(note) ? note.isUnresolved() : false,
+        };
+
+        const results = filter.states.map(({ state, type }) => {
+            const isMatched = actualState[state];
+            return type === "include" ? isMatched : !isMatched;
+        });
+
+        return filter.type === "union"
+            ? results.some(Boolean)
+            : results.every(Boolean);
+    }
+}
 
 export function filterNote(
     note: AnyNote,
@@ -60,32 +84,38 @@ export function filterNote(
     const matchesState = (note: AnyNote, now: DateTime): boolean => {
         const c = filter.state
         if (!c) return true;
-
-        const actualState: Record<string, boolean> = {
-            isMaster: note.isMaster(),
-        };
-
-        if ("resolvedAt" in note) {
-            actualState["isResolved"] = note.isResolved();
-        }
-
-        if ("dueAt" in note && "startedAt" in note) {
-            actualState["isOverStartedAt"] = note.isOverStartedAt(now);
-            actualState["isInProgress"] = note.isInProgress(now);
-            actualState["isOverDueAt"] = note.isOverDueAt(now);
-        }
-
-        for (const key of Object.keys(c) as (keyof typeof c)[]) {
-            const expected = c[key];
-            if (expected === undefined) continue;
-
-            if (actualState[key] !== expected) {
-                return false;
-            }
-        }
-
-        return true;
+        return filterNoteState(c)(note);
     }
+
+    // const matchesState = (note: AnyNote, now: DateTime): boolean => {
+    //     const c = filter.state
+    //     if (!c) return true;
+
+    //     const actualState: Record<string, boolean> = {
+    //         isMaster: note.isMaster(),
+    //     };
+
+    //     if ("resolvedAt" in note) {
+    //         actualState["isResolved"] = note.isResolved();
+    //     }
+
+    //     if ("dueAt" in note && "startedAt" in note) {
+    //         actualState["isOverStartedAt"] = note.isOverStartedAt(now);
+    //         actualState["isInProgress"] = note.isInProgress(now);
+    //         actualState["isOverDueAt"] = note.isOverDueAt(now);
+    //     }
+
+    //     for (const key of Object.keys(c) as (keyof typeof c)[]) {
+    //         const expected = c[key];
+    //         if (expected === undefined) continue;
+
+    //         if (actualState[key] !== expected) {
+    //             return false;
+    //         }
+    //     }
+
+    //     return true;
+    // }
 
     const matchesWeight = (note: AnyNote): boolean => {
         const c = filter.weight;

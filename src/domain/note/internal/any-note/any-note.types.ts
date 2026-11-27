@@ -113,12 +113,16 @@ export type AllAnyEntryDto = {
  * Filter
  */
 
-type FilterNoteByStateCondition = {
-    isMaster?: boolean,
-    isResolved?: boolean,
-    isOverStartedAt?: boolean,
-    isInProgress?: boolean,
-    isOverDueAt?: boolean,
+// type NoteStateFilter = {
+//     state: "master" | "resolved" | "unresolved",
+//     type: "include" | "exclude",
+// }
+export type NoteStateFilter = {
+    states: {
+        state: "master" | "resolved" | "unresolved",
+        type: "include" | "exclude",
+    }[],
+    type: "union" | "intersect"
 }
 type FilterNoteByTagCondition = {
     tags: NoteTagList,
@@ -152,7 +156,7 @@ export type NoteFilter = {
     kind?: NoteByKindFilter,
     tag?: FilterNoteByTagCondition,
     semanticOutlink?: FilterNoteBySemanticOutlinkCondition,
-    state?: FilterNoteByStateCondition,
+    state?: NoteStateFilter,
     date?: FilterNoteByDateCondition,
     weight?: FilterNoteByWeightCondition,
     priority?: NoteByPriorityFilter,

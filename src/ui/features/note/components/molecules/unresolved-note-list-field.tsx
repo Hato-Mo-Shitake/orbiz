@@ -63,7 +63,7 @@ function NoteListByStartedAtField({ notes }: {
                     </>
                 ) : (
                     <>
-                        <DRecordLink src={DRecordId.from(date)} />
+                        <DRecordLink src={DRecordId.from(date)} variant="normal" />
                         {renderNoteList(notes)}
                     </>
                 )}
@@ -95,7 +95,7 @@ function NoteListByDueAtField({ notes }: {
                     </>
                 ) : (
                     <>
-                        <DRecordLink src={DRecordId.from(date)} />
+                        <DRecordLink src={DRecordId.from(date)} variant="normal" />
                         {renderNoteList(notes)}
                     </>
                 )}

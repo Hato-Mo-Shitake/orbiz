@@ -3,11 +3,10 @@ import { TreeNode } from "../../../../../_shared/types";
 import { AnyNote, NoteTreeCollection } from "../../../../../domain/note";
 
 export function NoteList({ items, render, style }: {
-    items: (NoteTreeCollection | AnyNote)[],
+    items: readonly (NoteTreeCollection | AnyNote)[],
     render: (note: AnyNote) => ReactNode,
     style?: CSSProperties
 }) {
-
     return (
         <ul style={style}>
             {items.map((item) => {

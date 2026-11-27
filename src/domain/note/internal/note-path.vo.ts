@@ -133,6 +133,14 @@ export class NotePath extends ValueObject<Path> {
         );
     }
 
+    static getNoteFolderPath(spaceName: string): Path {
+        return Path.fromStringArray([
+            ORBIZ,
+            spaceName,
+            NotePath.getFolderName()
+        ]);
+    }
+
     static getFolderName(): string {
         return noteFolderName;
     }
@@ -181,7 +189,7 @@ export class NotePath extends ValueObject<Path> {
 
     withKind(newKind: NoteKind): NotePath {
         if (newKind === this.kind) return this;
-        const newPath = this._value.withSegmentString(newKind.toString(), KIND);
+        const newPath = this._value.withSegmentString(newKind, KIND);
         return NotePath.from(newPath);
     }
 

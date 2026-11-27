@@ -51,9 +51,9 @@ export class ObsidianNoteIo implements NoteIo {
             });
 
             if (!note.path.equals(oldNote.path)) {
-                const rename = this._orbizFileIo.rename(oldNote.path.toPath(), note.path.toPath());
+                const rename = await this._orbizFileIo.rename(oldNote.path.toPath(), note.path.toPath());
                 commitStack.push(async () => {
-                    await rename;
+                    await rename();
                 });
             }
         } else {

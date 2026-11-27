@@ -1,7 +1,7 @@
 import { DateTime } from "../../../../_shared/date-time.vo";
 import { NoteIdList } from "../note-id-list.vo";
 import { AnyNote, NoteFilter, NoteSorter } from "./any-note.types";
-import { filterNote } from "./filter-note.service";
+import { filterNote, filterNoteState } from "./filter-note.service";
 import { sortNotesByDate } from "./sort-note.service";
 
 export class NoteCollection implements Iterable<AnyNote> {
@@ -61,6 +61,15 @@ export class NoteCollection implements Iterable<AnyNote> {
     filter(condition: NoteFilter, now: DateTime): NoteCollection {
         return NoteCollection.from(
             [...this._notes].filter(note => filterNote(note, condition, now))
+        );
+    }
+
+    excludeResolved(): NoteCollection {
+        return NoteCollection.from(
+            this._notes.filter(filterNoteState({
+                states: [{ state: "resolved", type: "exclude" }],
+                type: "union"
+            }))
         );
     }
 

@@ -3,9 +3,9 @@ import { NoteIdList } from "./note-id-list.vo";
 import { NoteId } from "./note-id.vo";
 import { NotePath } from "./note-path.vo";
 import { NoteTagList } from "./note-tag-list.vo";
-import { boardNoteKindList, myNoteKindList, noteDateKeys, noteKindList, noteSemanticOutlinksKeys } from "./note.const";
+import { boardNoteKindList, myNoteKindList, noteCoreDateKeys, noteKindList, noteSemanticOutlinksKeys } from "./note.const";
 
-export type NoteDateKey = typeof noteDateKeys[number];
+export type NoteCoreDateKey = typeof noteCoreDateKeys[number];
 
 export type NoteSemanticOutlinksKey = typeof noteSemanticOutlinksKeys[number];
 

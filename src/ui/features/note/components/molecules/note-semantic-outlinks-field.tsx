@@ -1,11 +1,6 @@
 import { AnyNote, AnyNoteSemanticOutlinksKey } from "../../../../../domain/note";
-import { Button } from "../../../../shared/components/atoms/button";
-import { HStack } from "../../../../shared/components/atoms/stack";
-import { Field } from "../../../../shared/components/molecules/field";
-import { List } from "../../../../shared/components/molecules/list";
-import { FileLink } from "../../../app/components/molecules/file-link";
 import { useNoteSemanticOutlinks } from "../../hooks/reactive/use-note-semantic-outlinks";
-import { useFilterNotes } from "../../hooks/use-filter-notes";
+import { NoteListByKindField } from "./note-list-by-kind-field";
 
 type Props = {
     note: AnyNote,
@@ -15,22 +10,32 @@ type Props = {
 export function NoteSemanticOutlinksField({
     note, linkKey
 }: Props) {
-    const originalNotes = useNoteSemanticOutlinks(note, linkKey);
-    const { filteredNotes, openModalAndHandleFilter } = useFilterNotes(originalNotes);
+    const notes = useNoteSemanticOutlinks(note, linkKey);
+    if (notes === undefined || notes.isEmpty()) return null;
 
-    if (originalNotes === undefined || originalNotes.isEmpty()) return null;
+    return <NoteListByKindField
+        label={linkKey}
+        notes={notes}
+    />
+    // const [includeResolved, setIncludeResolved] = useState(false);
+    // const filteredNotes = includeResolved ? originalNotes : originalNotes?.excludeResolved();
+    // // const { filteredNotes, openModalAndHandleFilter } = useFilterNotes(originalNotes);
 
-    return <Field label={<HStack>
-        {linkKey} <Button onClick={openModalAndHandleFilter}>filter</Button>
-    </HStack>
-    }>{
-            filteredNotes && <List
-                list={filteredNotes.value}
-                renderNode={note => <FileLink
-                    label={note.name.value}
-                    path={note.path.value}
-                />}
-            />
-        }
-    </Field>
+    // if (originalNotes === undefined || originalNotes.isEmpty()) return null;
+
+    // return <Field label={<HStack>
+    //     {linkKey}
+    //     {/* <Button onClick={openModalAndHandleFilter}>filter</Button> */}
+    //     <Toggle label="[resolved]" checked={includeResolved} onChange={setIncludeResolved} />
+    // </HStack>
+    // }>{
+    //         filteredNotes && <List
+    //             list={filteredNotes.value}
+    //             renderNode={note => <FileLink
+    //                 label={note.name.value}
+    //                 path={note.path.value}
+    //             />}
+    //         />
+    //     }
+    // </Field>
 }

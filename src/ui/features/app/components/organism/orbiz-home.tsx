@@ -24,14 +24,14 @@ export function OrbizHome() {
         <HStack gap={2}>
             <Text
                 onClick={() => openDRecordSearcher({ defaultTab: "byWeek", defaultWeekFrom: today.addWeeks(-1) })}
-                variant="link"
+                variant="normal"
             >
                 {"<<"}
             </Text>
-            <DRecordLink src={today} />
+            <DRecordLink src={today} variant="normal" />
             <Text
                 onClick={() => openDRecordSearcher({ defaultTab: "byWeek", defaultWeekFrom: today })}
-                variant="link"
+                variant="normal"
             >
                 {">>"}
             </Text>

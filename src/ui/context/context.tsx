@@ -3,7 +3,6 @@ import { IoMap } from "../../app/io/io.types";
 import { OrbizResolver } from "../../app/orbiz-resolver.types";
 import { OrbizSpace } from "../../app/orbiz-space.types";
 import { IssueStore } from "../../app/stores/issue-store";
-import { LatestActiveOrbizFileStore } from "../../app/stores/latest-active-orbiz-file-store";
 import { LogStore } from "../../app/stores/log-store";
 import { IndexMap, StoreMap } from "../../app/stores/store.types";
 import { CommandMap, QueryMap } from "../../app/workflows";
@@ -14,7 +13,6 @@ export const QueryContext = createContext<QueryMap | undefined>(undefined);
 export const IndexContext = createContext<IndexMap | undefined>(undefined);
 
 export type UiStoreMap = {
-    latestActiveOrbizFileStore: LatestActiveOrbizFileStore,
     issueStore: IssueStore,
     logStore: LogStore,
 }

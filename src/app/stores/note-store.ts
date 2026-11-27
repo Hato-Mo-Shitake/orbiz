@@ -316,53 +316,53 @@ export class NoteStore implements
         this._validateNewNoteEqualsToOldNote(newNote, oldNote);
         this._validateNoteEntryVersionToUpdate(newNote, oldNote);
         const oldSource = this._getValidNoteSource(oldNote);
+        // commitStack.push(() => {
+        let newSource = {
+            ...oldSource,
+            entryVersion: newNote.entryVersion,
+        };
+        let hasDiffPath = false;
+        let hasDiffUnsemanticOutlinks = false;
+
+        if (!newNote.path.equals(oldNote.path)) {
+            newSource = {
+                ...newSource,
+                path: newNote.path.value,
+            }
+            hasDiffPath = true;
+        }
+
+        const oldUnsemanticOutlinks = oldSource.unsemanticOutlinks;
+        const newSemanticOutlinks = AnyNoteDS.extractNoteSemanticOutlinks(newNote);
+        // const newUnsemanticOutlinks = newSemanticOutlinks
+        //     ? oldUnsemanticOutlinks?.remove(newSemanticOutlinks)
+        //     : undefined;
+        const newUnsemanticOutlinks = currentOutlinks?.remove(newSemanticOutlinks ?? NoteIdList.empty());
+        if (
+            newUnsemanticOutlinks !== oldUnsemanticOutlinks
+            || (newUnsemanticOutlinks && oldUnsemanticOutlinks
+                && !oldUnsemanticOutlinks.equals(newUnsemanticOutlinks)
+            )
+        ) {
+            newSource = {
+                ...newSource,
+                unsemanticOutlinks: newUnsemanticOutlinks,
+            }
+            hasDiffUnsemanticOutlinks = true;
+        }
+        // if (
+        //     // newUnsemanticOutlinks !== oldUnsemanticOutlinks
+        //     // || (newUnsemanticOutlinks && oldUnsemanticOutlinks
+        //     //     && !oldUnsemanticOutlinks.equals(newUnsemanticOutlinks)
+        //     // )
+        // ) {
+        //     newSource = {
+        //         ...newSource,
+        //         unsemanticOutlinks: newUnsemanticOutlinks,
+        //     }
+        //     hasDiffUnsemanticOutlinks = true;
+        // }
         commitStack.push(() => {
-            let newSource = {
-                ...oldSource,
-                entryVersion: newNote.entryVersion,
-            };
-            let hasDiffPath = false;
-            let hasDiffUnsemanticOutlinks = false;
-
-            if (!newNote.path.equals(oldNote.path)) {
-                newSource = {
-                    ...newSource,
-                    path: newNote.path.value,
-                }
-                hasDiffPath = true;
-            }
-
-            const oldUnsemanticOutlinks = oldSource.unsemanticOutlinks;
-            const newSemanticOutlinks = AnyNoteDS.extractNoteSemanticOutlinks(newNote);
-            // const newUnsemanticOutlinks = newSemanticOutlinks
-            //     ? oldUnsemanticOutlinks?.remove(newSemanticOutlinks)
-            //     : undefined;
-            const newUnsemanticOutlinks = currentOutlinks?.remove(newSemanticOutlinks ?? NoteIdList.empty());
-            if (
-                newUnsemanticOutlinks !== oldUnsemanticOutlinks
-                || (newUnsemanticOutlinks && oldUnsemanticOutlinks
-                    && !oldUnsemanticOutlinks.equals(newUnsemanticOutlinks)
-                )
-            ) {
-                newSource = {
-                    ...newSource,
-                    unsemanticOutlinks: newUnsemanticOutlinks,
-                }
-                hasDiffUnsemanticOutlinks = true;
-            }
-            // if (
-            //     // newUnsemanticOutlinks !== oldUnsemanticOutlinks
-            //     // || (newUnsemanticOutlinks && oldUnsemanticOutlinks
-            //     //     && !oldUnsemanticOutlinks.equals(newUnsemanticOutlinks)
-            //     // )
-            // ) {
-            //     newSource = {
-            //         ...newSource,
-            //         unsemanticOutlinks: newUnsemanticOutlinks,
-            //     }
-            //     hasDiffUnsemanticOutlinks = true;
-            // }
-
             this._registry.set(newNote.id.value, newSource);
 
             if (hasDiffPath) {

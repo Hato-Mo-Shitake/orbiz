@@ -16,7 +16,6 @@ export function DRecordNotesField({ dRecord, dateKey }: Props) {
     const originalNotes = useDRecordNotes(dRecord, dateKey);
     const { filteredNotes, openModalAndHandleFilter } = useFilterNotes(originalNotes);
 
-
     if (!filteredNotes) return null;
 
     return <Field label={<>

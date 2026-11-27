@@ -7,9 +7,10 @@ type Props = {
     label: string,
     path: string,
     onOpened?: (path: string) => void,
+    variant?: "link" | "normal"
 }
 
-export const FileLink = ({ label, path, onOpened }: Props) => {
+export const FileLink = ({ label, path, onOpened, variant }: Props) => {
     const resolver = useOrbizResolver();
     const space = useOrbizSpace();
 
@@ -34,7 +35,11 @@ export const FileLink = ({ label, path, onOpened }: Props) => {
     }
 
     return (
-        <Text variant={existsFile ? "link" : "normal"} onClick={handleLinkClick}>
+        <Text variant={
+            variant ?? (existsFile ? "link" : "normal")
+        }
+            onClick={handleLinkClick}
+        >
             {label}
         </Text>
     )

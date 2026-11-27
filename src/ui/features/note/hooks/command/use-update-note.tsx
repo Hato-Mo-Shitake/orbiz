@@ -51,7 +51,7 @@ export function useUpdateNoteMetadata(
             const newNote = await command.updateNote.exec(AnyNoteDS.updateAnyNote(originalNote, {
                 newMetadata
             }));
-
+            UiUtilsFacades.notice(`Success: Metadata is updated! : ${newNote.name.value}`)
             onUpdated?.(newNote);
 
         } catch (e) {
@@ -83,7 +83,7 @@ export function useUpdateNoteName(
             const newNote = await command.updateNote.exec(AnyNoteDS.updateAnyNote(note, {
                 newName
             }));
-
+            UiUtilsFacades.notice(`Success: Name is updated! : ${newNote.name.value}`)
             onUpdated?.(newNote);
 
         } catch (e) {

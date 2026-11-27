@@ -14,9 +14,10 @@ type Props = {
     src: DRecordSrc,
     format?: DateTimeFormat | DateFormat,
     onOpened?: (path: string) => void;
+    variant?: "link" | "normal"
 }
 
-export const DRecordLink = ({ src, format = "yyyy/MM/dd(JaE)", onOpened }: Props) => {
+export const DRecordLink = ({ src, format = "yyyy/MM/dd(JaE)", onOpened, variant }: Props) => {
     const find = useFindDRecord();
     const [dRecord, setDRecord] = useState<DRecord | undefined>(undefined);
     const openBool = useOpenBooleanInputModal();
@@ -46,6 +47,7 @@ export const DRecordLink = ({ src, format = "yyyy/MM/dd(JaE)", onOpened }: Props
             }
             path={dRecord.path.value}
             onOpened={onOpened}
+            variant={variant}
         />
     } else {
         return <Text variant="normal" onClick={handelCreate}>

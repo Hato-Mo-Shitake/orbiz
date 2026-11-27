@@ -84,6 +84,7 @@ export class CreateNote {
             }
 
             // ここ、うまくdRecordsに紐付けできていない？？？エラーも出てない。
+            // createでは上手くいってるけど。updateがうまくいってない？
             const assigned = await assignNoteToDRecords({
                 saveDRecord,
                 dRecordIo,

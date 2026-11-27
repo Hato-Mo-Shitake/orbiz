@@ -144,22 +144,24 @@ export class UpdateNote {
             }
             commitStack.push(commit);
 
+            // TODO: これ、resolvedAtの追加時に反映されてる？（空の状態のdateに値を入れようとするとおかしくなるのか？）
+            // -> 普通に追加されてた。何かの勘違い？？？
             const assign = await assignNoteToDRecords({
                 saveDRecord,
                 dRecordIo,
                 orbizSettingIndex
-            })({ newNote, oldNote: originalNote });
+            })({ newNote, oldNote });
             commitStack.push(assign);
 
             // NOTE: entry-versionの生合成チェックはこの中でやってるけど、このcommandの中でやるのもあり。（d-record commandと揃えるために。）
             commitStack.push(noteStore.createCommitToUpdateNote(
                 newNote,
-                originalNote,
+                oldNote,
                 orbizResolver.getNoteOutlinks(newNote.id)
             ));
 
             commitStack.push(() => {
-                this._notify(newNote, originalNote);
+                this._notify(newNote, oldNote);
             })
 
             return {

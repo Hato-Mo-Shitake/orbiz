@@ -4,6 +4,7 @@ import { NoteSrc } from "../../../../../app/orbiz-resolver.types"
 import { AnyNoteSemanticOutlinksKey, anyNoteSemanticOutlinksKeys } from "../../../../../domain/note"
 import { Button } from "../../../../shared/components/atoms/button"
 import { Divider } from "../../../../shared/components/atoms/divider"
+import { Header } from "../../../../shared/components/atoms/header"
 import { HStack, VStack } from "../../../../shared/components/atoms/stack"
 import { Text } from "../../../../shared/components/atoms/text"
 import { Field } from "../../../../shared/components/molecules/field"
@@ -46,7 +47,7 @@ export const NoteSideDisplay = ({
     const [treeDirection, setTreeDirection] = useState("inlink");
 
     return (
-        <VStack gap={4}>
+        <VStack gap={2}>
             <Field label="name" labelSize="lg">
                 <NoteLink noteId={note.id} />
             </Field>
@@ -82,58 +83,65 @@ export const NoteSideDisplay = ({
                 <NoteResolvedAtField note={note} />
             </Field>
 
-            <Field label="semantic outlinks" labelSize="lg">
-                <VStack gap={3}>
-                    <NoteSemanticOutlinksField
-                        note={note}
-                        linkKey="belongsTo"
-                    />
-                    <NoteSemanticOutlinksField
-                        note={note}
-                        linkKey="references"
-                    />
-                    <NoteSemanticOutlinksField
-                        note={note}
-                        linkKey="creators"
-                    />
-                </VStack>
-            </Field>
+            <Divider />
 
-            <Field label="semantic inlinks" labelSize="lg">
-                <VStack gap={3}>
-                    <NoteSemanticInlinksField
-                        noteId={note.id}
-                        linkKey="belongsTo"
-                    />
-                    <NoteSemanticInlinksField
-                        noteId={note.id}
-                        linkKey="references"
-                    />
-                    <NoteSemanticInlinksField
-                        noteId={note.id}
-                        linkKey="creators"
-                    />
-                </VStack>
-            </Field>
-
-            <Field label="semantic link tree" labelSize="lg">
-                <SegmentedControl
-                    options={anyNoteSemanticOutlinksKeys.map(key => ({ label: key, value: key }))}
-                    value={treeLinkKey}
-                    onChange={setTreeLinkKey}
+            <Header level={1} noMargin>semantic outlinks</Header>
+            {/* <Field label="semantic outlinks" labelSize="lg"> */}
+            <VStack gap={3}>
+                <NoteSemanticOutlinksField
+                    note={note}
+                    linkKey="belongsTo"
                 />
-                <SegmentedControl
-                    options={["inlink", "outlink"].map(key => ({ label: key, value: key }))}
-                    value={treeDirection}
-                    onChange={setTreeDirection}
+                <NoteSemanticOutlinksField
+                    note={note}
+                    linkKey="references"
                 />
+                <NoteSemanticOutlinksField
+                    note={note}
+                    linkKey="creators"
+                />
+            </VStack>
+            {/* </Field> */}
 
-                <NoteSemanticLinkTreeField
+            <Header level={1} noMargin>semantic inlinks</Header>
+            {/* <Field label="semantic inlinks" labelSize="lg"> */}
+            <VStack gap={3}>
+                <NoteSemanticInlinksField
                     noteId={note.id}
-                    linkKey={treeLinkKey as AnyNoteSemanticOutlinksKey}
-                    direction={treeDirection as "inlink" | "outlink"}
+                    linkKey="belongsTo"
                 />
-            </Field>
+                <NoteSemanticInlinksField
+                    noteId={note.id}
+                    linkKey="references"
+                />
+                <NoteSemanticInlinksField
+                    noteId={note.id}
+                    linkKey="creators"
+                />
+            </VStack>
+            {/* </Field> */}
+
+            <Divider />
+
+            {/* <Field label="semantic link tree" labelSize="lg"> */}
+            <Header level={1} noMargin>semantic link tree</Header>
+            <SegmentedControl
+                options={anyNoteSemanticOutlinksKeys.map(key => ({ label: key, value: key }))}
+                value={treeLinkKey}
+                onChange={setTreeLinkKey}
+            />
+            <SegmentedControl
+                options={["inlink", "outlink"].map(key => ({ label: key, value: key }))}
+                value={treeDirection}
+                onChange={setTreeDirection}
+            />
+
+            <NoteSemanticLinkTreeField
+                noteId={note.id}
+                linkKey={treeLinkKey as AnyNoteSemanticOutlinksKey}
+                direction={treeDirection as "inlink" | "outlink"}
+            />
+            {/* </Field> */}
         </VStack>
     )
 }

@@ -2,6 +2,7 @@ import { ReactNode, useState } from "react";
 import { Fragment } from "react/jsx-runtime";
 import { AnyNoteDS, NoteCollection, NoteKind } from "../../../../../domain/note";
 import { HStack } from "../../../../shared/components/atoms/stack";
+import { Text } from "../../../../shared/components/atoms/text";
 import { Toggle } from "../../../../shared/components/atoms/toggle";
 import { Field } from "../../../../shared/components/molecules/field";
 import { NoteLink } from "./note-link";
@@ -52,6 +53,7 @@ function renderNoteList(
         <NoteList
             items={notes.value}
             render={note => <NoteLink noteId={note.id} />}
+            style={{ "marginTop": 0 }}
         />
     </Field>
 }
@@ -65,14 +67,15 @@ function renderNoteListWithResolved(
 
     if (notes === undefined || notes.isEmpty()) return null;
     return <Field label={<HStack gap={0}>
-        {kind}
+        <Text weight="bold">{kind}</Text>
         {"【"}
-        <Toggle label="resolved" checked={includeResolved} onChange={setIncludeResolved} />
+        <Toggle label="resolved" size="small" checked={includeResolved} onChange={setIncludeResolved} />
         {"】"}
     </HStack>}>
         <NoteList
             items={filteredNotes?.value ?? []}
             render={note => <NoteLink noteId={note.id} />}
+            style={{ "marginTop": 0 }}
         />
     </Field>
 }

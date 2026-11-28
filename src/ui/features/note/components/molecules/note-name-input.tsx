@@ -2,7 +2,7 @@ import { useState } from "react";
 import { UiUtilsFacades } from "../../../../../_shared/ui-utils-facades";
 import { AnyNote } from "../../../../../domain/note";
 import { Select } from "../../../../shared/components/atoms/select";
-import { HStack } from "../../../../shared/components/atoms/stack";
+import { VStack } from "../../../../shared/components/atoms/stack";
 import { TextInput } from "../../../../shared/components/atoms/text-input";
 import { Field } from "../../../../shared/components/molecules/field";
 import { labelWithChanged } from "../../../../shared/components/molecules/label-with-changed";
@@ -55,18 +55,18 @@ export function NoteNameInput({
         }
     }
 
-    return <Field label={labelWithChanged("name", isChanged)}>
-        <HStack>
+    return <Field label={labelWithChanged("name", isChanged)} fullWidth>
+        <VStack fullWidth>
             <TextInput
                 value={coreName}
                 onChange={handleCoreName}
             />
-            {" @ "}
+            {"@"}
             <Select
                 options={["", ...(contextNameOptions ?? [])]}
                 value={contextName}
                 onChange={handleContextName}
             />
-        </HStack>
+        </VStack>
     </Field>
 }

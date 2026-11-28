@@ -3,7 +3,7 @@
 import { MarkdownView, Plugin, TAbstractFile, TFile, Workspace } from "obsidian";
 import { ORBIZ } from "../_shared/const";
 import { Path } from "../_shared/path.vo";
-import { joinLines } from "../_shared/utils";
+import { extractFolderAndBaseName, joinLines } from "../_shared/utils";
 import { UtilsFacades } from "../_shared/utils-facades";
 import { OrbizResolver } from "../app/orbiz-resolver.types";
 import { OrbizSpace } from "../app/orbiz-space.types";
@@ -82,16 +82,19 @@ export function registerEvent(
 
                         const note = cachedNote?.note ?? orbizResolver.getNote(notePath);
                         const outlinks = (() => {
+                            // NOTE: linkにはpathではなく、[[linkName|displayName]]のlinkNameが入る。
+                            //  resolvedLinks基準でunsemantic-linksを取得する際と混同しないように。
                             const outlinks = cache.links?.map(link => link.link);
                             if (!outlinks) return;
 
                             const ids: string[] = [];
-                            const noteFolderPath = NotePath.getNoteFolderPath(storeMap.orbizSettingStore.getSpaceName()).value;
-                            for (const path of outlinks) {
-                                if (path.startsWith(noteFolderPath)) {
-                                    const id = storeMap.noteStore.getIdByPath(path);
-                                    if (id) ids.push(id);
-                                }
+                            for (const link of outlinks) {
+                                // NOTE: orbiz/notes 以外のファイルでnoteにあるものと同名のファイルの内部リンクが置かれることも考慮し, 
+                                //  folderNameが存在して尚且つnotesではない場合は弾く。
+                                const [folderName, baseName] = extractFolderAndBaseName(link);
+                                if (folderName && folderName !== NotePath.getFolderName()) continue;
+                                const id = storeMap.noteStore.findIdByName(baseName);
+                                if (id) ids.push(id);
                             }
 
                             return NoteIdList.fromStringArray(ids);

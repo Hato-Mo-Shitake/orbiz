@@ -69,13 +69,17 @@ export const NoteSideDisplay = ({
             <NoteUnsemanticOutlinksField note={initialLoadedNote} />
 
             <HStack>
-                <Text size="h1" weight="bold">semantic outlinks</Text>
+                {/* <Text size="h1" weight="bold">semantic outlinks</Text> */}
+                <Icon
+                    name="book-up"
+                />
+                <Text weight="bold" size="h1">Link</Text>
                 <Icon
                     name="square-pen"
                     onClick={() => createOutlinkNote(initialLoadedNote.id, noteKind)}
                 />
             </HStack>
-            <VStack gap={3}>
+            <VStack gap={3} style={{ marginBottom: "1rem" }}>
                 <NoteSemanticOutlinksField
                     note={initialLoadedNote}
                     linkKey="belongsTo"
@@ -91,7 +95,10 @@ export const NoteSideDisplay = ({
             </VStack>
 
             <HStack>
-                <Text size="h1" weight="bold">semantic inlinks</Text>
+                <Icon
+                    name="book-down"
+                />
+                <Text weight="bold" size="h1">Link</Text>
                 <Icon
                     name="square-pen"
                     onClick={() => createInlinkNote(initialLoadedNote.id, noteKind)}

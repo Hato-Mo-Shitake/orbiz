@@ -29,6 +29,20 @@ export function toYearMonthString(year: number, month: number): string | undefin
     return `${yyyy}-${MM}`;
 }
 
+export function extractFolderAndBaseName(path: string): [string | undefined, string] {
+    const segments = path.split("/");
+    const fileName = segments[segments.length - 1] ?? path;
+    const extensionIndex = fileName.lastIndexOf(".");
+    const baseName = extensionIndex > 0
+        ? fileName.slice(0, extensionIndex)
+        : fileName;
+
+    const folderName = segments.length >= 3
+        ? segments[segments.length - 2] || undefined
+        : undefined;
+
+    return [folderName, baseName];
+}
 export function extractBaseNameFromPath(path: string): string {
     const fileName = path.split(PATH_SEPARATOR).pop() ?? "";
     const extensionIndex = fileName.lastIndexOf(".");

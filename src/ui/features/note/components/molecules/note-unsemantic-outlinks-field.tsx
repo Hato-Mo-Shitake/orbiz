@@ -28,7 +28,7 @@ export function NoteUnsemanticOutlinksField({ note }: { note: AnyNote }) {
     }
 
     return (
-        <>{unsemanticOutlinks && <Field label="unsemantic outlinks" labelSize="lg">
+        <>{unsemanticOutlinks?.isNotEmpty() && <Field label="unsemantic outlinks" labelSize="lg" style={{ marginBottom: "1rem" }}>
             <HStack gap={0.5} wrap>
                 {unsemanticOutlinks.value.map(n => (
                     <Pill

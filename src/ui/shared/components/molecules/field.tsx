@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { CSSProperties, ReactNode } from "react";
 import { VStack } from "../atoms/stack";
 import { Text } from "../atoms/text";
 
@@ -9,6 +9,8 @@ type FieldProps = {
     description?: string;
     children: ReactNode;
     error?: string;
+    fullWidth?: boolean,
+    style?: CSSProperties,
 };
 
 export const Field = ({
@@ -16,9 +18,11 @@ export const Field = ({
     labelSize = "md",
     description,
     children,
-    error
+    error,
+    fullWidth = false,
+    style
 }: FieldProps) => (
-    <VStack gap={0.5} className="field-molecule">
+    <VStack gap={0.5} className="field-molecule" fullWidth={fullWidth} style={style}>
         {typeof label === "string"
             ? <Text weight="bold" size={labelSize}>
                 {label}

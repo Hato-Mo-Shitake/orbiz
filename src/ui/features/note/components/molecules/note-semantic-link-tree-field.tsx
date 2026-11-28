@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { AnyNoteSemanticOutlinksKey, anyNoteSemanticOutlinksKeys, NoteId } from "../../../../../domain/note";
 import { Button } from "../../../../shared/components/atoms/button";
+import { Icon } from "../../../../shared/components/atoms/icon";
 import { HStack } from "../../../../shared/components/atoms/stack";
 import { Text } from "../../../../shared/components/atoms/text";
 import { Field } from "../../../../shared/components/molecules/field";
@@ -70,7 +71,7 @@ export function NoteSemanticLinkTreeField({
     }
 
     return <>
-        <Field label="semantic link tree" labelSize="h1">
+        <Field label={<HStack><Icon name="trees" /><Text weight="bold" size="h1">Link</Text></HStack>}>
             <SegmentedControl
                 options={anyNoteSemanticOutlinksKeys.map(key => ({ label: key, value: key }))}
                 value={linkKey}

@@ -13,7 +13,7 @@ export function NoteNameField({ note }: { note: AnyNote }) {
         </Text>
     }
 
-    return <Text size="h1" weight="bold" onClick={() => {
+    return <Text size="lg" weight="bold" onClick={() => {
         openNameUpdater({
             defaultNoteId: note.id
         });

@@ -35,27 +35,41 @@ export class ObsidianNoteIo implements NoteIo {
     async save(note: AnyNote): Promise<{ oldNote?: AnyNote; commit: AsyncCommit; }> {
         const commitStack: (Commit | AsyncCommit)[] = [];
 
-        commitStack.push(() => {
-            this._orbizFileCache.setNote(note.path, note);
-        });
-
         const originalPath = this._noteIndex.findPath(note.id.value);
         const oldNote = originalPath ? await this.get(
             NotePath.from(originalPath)
         ) : undefined;
-        if (oldNote) {
-            const newFm = this._getFrontmatterOfNote(note);
-            const addFm = await this._orbizFileIo.addFrontmatter(oldNote.path.toPath(), newFm);
-            commitStack.push(async () => {
-                await addFm();
-            });
 
-            if (!note.path.equals(oldNote.path)) {
+        const isPathChanged = oldNote && !note.path.equals(oldNote.path);
+
+        commitStack.push(() => {
+            if (isPathChanged) {
+                this._orbizFileCache.setNote(note.path, {
+                    note,
+                    oldPath: oldNote.path.value,
+                });
+                this._orbizFileCache.setNote(oldNote.path, {
+                    note,
+                    newPath: note.path.value,
+                });
+            } else {
+                this._orbizFileCache.setNote(note.path, { note });
+            }
+        });
+
+        if (oldNote) {
+            if (isPathChanged) {
                 const rename = await this._orbizFileIo.rename(oldNote.path.toPath(), note.path.toPath());
                 commitStack.push(async () => {
                     await rename();
                 });
             }
+            const newFm = this._getFrontmatterOfNote(note);
+            const addFm = await this._orbizFileIo.addFrontmatter(oldNote.path.toPath(), newFm);
+
+            commitStack.push(async () => {
+                await addFm();
+            });
         } else {
             const fm = this._getFrontmatterOfNote(note);
             const content = stringifyFrontmatter(fm);
@@ -90,7 +104,7 @@ export class ObsidianNoteIo implements NoteIo {
         }
 
         commitStack.push(() => {
-            this._orbizFileCache.setNote(note.path, note);
+            this._orbizFileCache.setNote(note.path, { note });
         });
 
         const newFm = this._getFrontmatterOfNote(note);

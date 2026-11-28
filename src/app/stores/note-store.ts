@@ -162,16 +162,16 @@ export class NoteStore implements
     /**
      * tag
      */
-    getIdsByTag(tag: string): NoteIdList {
+    getIdsByTag(tag: string): NoteIdList | undefined {
         const ids = this._tagRegistry.get(tag);
-        if (!ids) {
-            throw new IssueError({
-                title: "Not found note tag in index",
-                layer: "app",
-                location: "NoteStore.getIdsByTag()",
-                message: `Not found note tag in index, tag: ${tag}`
-            });
-        }
+        // if (!ids) {
+        //     throw new IssueError({
+        //         title: "Not found note tag in index",
+        //         layer: "app",
+        //         location: "NoteStore.getIdsByTag()",
+        //         message: `Not found note tag in index, tag: ${tag}`
+        //     });
+        // }
         return ids;
     }
     getTagList(): NoteTagList {
@@ -607,7 +607,7 @@ export class NoteStore implements
 
         for (const tag of removeTags) {
             const currentIds = this.getIdsByTag(tag.value);
-            if (!currentIds.has(noteId)) {
+            if (currentIds === undefined || !currentIds.has(noteId)) {
                 throw new IssueError({
                     title: "NoteStore Error",
                     layer: "app",

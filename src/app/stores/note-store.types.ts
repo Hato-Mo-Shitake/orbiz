@@ -98,7 +98,7 @@ export interface NotePathIndex {
 
 export type HandleNoteTagChanged = (id: NoteId, tag: NoteTag) => unknown;
 export interface NoteTagIndex {
-    getIdsByTag(tag: string): NoteIdList;
+    getIdsByTag(tag: string): NoteIdList | undefined;
     getTagList(): NoteTagList;
 
     onTagAdded(listener: HandleNoteTagChanged): Unsubscribe;

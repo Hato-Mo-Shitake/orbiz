@@ -10,6 +10,7 @@ type Params<T> = {
         value: T,
         commitStack: (Commit | AsyncCommit)[]
     }>,
+    finishProcess: () => void,
     issueStore: IssueStore,
     logStore: LogStore,
     commandName: string,
@@ -17,7 +18,7 @@ type Params<T> = {
 };
 
 export const createCommandCommit = async <T>({
-    callback, issueStore, logStore, commandName, commandSrc
+    callback, finishProcess, issueStore, logStore, commandName, commandSrc
 }: Params<T>): Promise<{
     value: T,
     commit: AsyncCommit
@@ -49,6 +50,8 @@ export const createCommandCommit = async <T>({
         }
     } catch (e) {
         throwError(e, false);
+    } finally {
+        finishProcess();
     }
 }
 

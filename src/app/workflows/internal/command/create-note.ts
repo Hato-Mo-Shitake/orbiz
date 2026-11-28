@@ -31,7 +31,7 @@ type Deps = {
 type HandleNoteCreated = (note: AnyNote) => unknown;
 export class CreateNote {
     private _listeners: Set<HandleNoteCreated> = new Set();
-
+    private _isProcessing = false;
     constructor(
         private _deps: Deps
     ) { }
@@ -53,6 +53,17 @@ export class CreateNote {
         const { saveDRecord, noteIo, dRecordIo, noteStore, orbizResolver, orbizSettingIndex, renamedFileValidationStore, issueStore, logStore } = this._deps;
 
         const callback = async () => {
+            if (this._isProcessing) {
+                throw new IssueError({
+                    title: "CommandError: CreateNote",
+                    layer: "app",
+                    location: "UpdateNote._exec()",
+                    message: "OtherCommand(CreateNote) is processing."
+                });
+            }
+
+            this._isProcessing = true;
+
             const commitStack: (Commit | AsyncCommit)[] = [];
 
             const now = UtilsFacades.clock.nowDateTime();
@@ -96,7 +107,8 @@ export class CreateNote {
                 note,
             ));
 
-            commitStack.push(() => {
+            commitStack.push(async () => {
+                await sleep(10);
                 this._notify(note);
             })
 
@@ -109,6 +121,7 @@ export class CreateNote {
         const commandName = commandContext ? "CreateNote" : `CreateNote(${commandContext})`
         return handleCommand({
             callback,
+            finishProcess: () => { this._isProcessing = false },
             issueStore,
             logStore,
             commandName,

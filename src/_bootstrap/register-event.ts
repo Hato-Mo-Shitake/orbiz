@@ -3,7 +3,7 @@
 import { MarkdownView, Plugin, TAbstractFile, TFile, Workspace } from "obsidian";
 import { ORBIZ } from "../_shared/const";
 import { Path } from "../_shared/path.vo";
-import { extractBaseNameFromPath, joinLines } from "../_shared/utils";
+import { joinLines } from "../_shared/utils";
 import { UtilsFacades } from "../_shared/utils-facades";
 import { OrbizResolver } from "../app/orbiz-resolver.types";
 import { OrbizSpace } from "../app/orbiz-space.types";
@@ -60,58 +60,70 @@ export function registerEvent(
 
     plugin.registerEvent(
         mc.on("changed", (file, _, cache) => {
-            if (file.path.startsWith(ORBIZ)) {
-                const notePath = NotePath.tryFrom(file.path);
-                if (notePath) {
-                    const cachedNote = orbizFileCache.findNote(notePath);
-                    const fm = cache.frontmatter;
-                    if (cachedNote && fm) {
-                        const entryVersionByFm = validateInteger(fm, "entryVersion");
-                        if (entryVersionByFm >= cachedNote.entryVersion) {
-                            orbizFileCache.deleteNote(notePath);
+            try {
+                if (file.path.startsWith(ORBIZ)) {
+                    const notePath = NotePath.tryFrom(file.path);
+                    if (notePath) {
+                        const cachedNote = orbizFileCache.findNote(notePath);
+                        const fm = cache.frontmatter;
+                        if (cachedNote && fm) {
+                            const entryVersionByFm = validateInteger(fm, "entryVersion");
+                            if (entryVersionByFm >= cachedNote.note.entryVersion) {
+                                orbizFileCache.deleteNote(notePath);
+                                // NOTE: path-change後のノートがキャッチできる保証がないので、一旦こういう形で。。。。
+                                if (cachedNote.newPath) {
+                                    orbizFileCache.deleteNote(cachedNote.newPath);
+                                }
+                                if (cachedNote.oldPath) {
+                                    orbizFileCache.deleteNote(cachedNote.oldPath);
+                                }
+                            }
+                        }
+
+                        const note = cachedNote?.note ?? orbizResolver.getNote(notePath);
+                        const outlinks = (() => {
+                            const outlinks = cache.links?.map(link => link.link);
+                            if (!outlinks) return;
+
+                            const ids: string[] = [];
+                            const noteFolderPath = NotePath.getNoteFolderPath(storeMap.orbizSettingStore.getSpaceName()).value;
+                            for (const path of outlinks) {
+                                if (path.startsWith(noteFolderPath)) {
+                                    const id = storeMap.noteStore.getIdByPath(path);
+                                    if (id) ids.push(id);
+                                }
+                            }
+
+                            return NoteIdList.fromStringArray(ids);
+                        })();
+
+                        const unsemanticOutlinks = outlinks?.remove(
+                            AnyNoteDS.extractNoteSemanticOutlinks(note) ?? NoteIdList.empty()
+                        )
+
+                        try {
+                            storeMap.noteStore.updateUnsemanticOutlinks(note.id, unsemanticOutlinks);
+                        } finally {
+                            // NOTE: 新規作成時 新規ノートのソースがNotfoundになる。まだstoreが作成されてないから。一旦これで対応。
                         }
                     }
 
-                    const note = cachedNote ?? orbizResolver.getNote(notePath);
-                    const outlinks = (() => {
-                        const outlinks = cache.links?.map(link => link.link);
-                        if (!outlinks) return;
-
-                        const ids: string[] = [];
-                        for (const path of outlinks) {
-                            // NOTE: 外部のリンクパスも含まれるのでfind.
-                            const id = storeMap.noteStore.findIdByName(
-                                extractBaseNameFromPath(path)
-                            );
-                            if (id) ids.push(id);
+                    const dRecordPath = DRecordPath.tryFrom(file.path);
+                    if (dRecordPath) {
+                        const dRecord = orbizFileCache.findDRecord(dRecordPath);
+                        const fm = cache.frontmatter;
+                        if (dRecord && fm) {
+                            const entryVersionByFm = validateInteger(fm, "entryVersion");
+                            if (entryVersionByFm >= dRecord.entryVersion) {
+                                orbizFileCache.deleteDRecord(dRecordPath);
+                            }
                         }
-
-                        return NoteIdList.fromStringArray(ids);
-                    })();
-
-                    const unsemanticOutlinks = outlinks?.remove(
-                        AnyNoteDS.extractNoteSemanticOutlinks(note) ?? NoteIdList.empty()
-                    )
-
-                    try {
-                        storeMap.noteStore.updateUnsemanticOutlinks(note.id, unsemanticOutlinks);
-                    } finally {
-                        // NOTE: 新規作成時 新規ノートのソースがNotfoundになる。まだstoreが作成されてないから。一旦これで対応。
+                        return;
                     }
                 }
-
-                const dRecordPath = DRecordPath.tryFrom(file.path);
-                if (dRecordPath) {
-                    const dRecord = orbizFileCache.findDRecord(dRecordPath);
-                    const fm = cache.frontmatter;
-                    if (dRecord && fm) {
-                        const entryVersionByFm = validateInteger(fm, "entryVersion");
-                        if (entryVersionByFm >= dRecord.entryVersion) {
-                            orbizFileCache.deleteDRecord(dRecordPath);
-                        }
-                    }
-                    return;
-                }
+            } catch (e) {
+                console.warn(e)
+                issueStore.addAnyError(e);
             }
         })
     );

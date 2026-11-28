@@ -3,6 +3,10 @@ import { DateTime } from "./date-time.vo";
 import { IssueError } from "./error";
 import { Frontmatter, TreeNode } from "./types";
 
+export async function sleep(ms: number) {
+    await new Promise<void>(resolve => window.setTimeout(resolve, ms));
+}
+
 export function equalsDateTime(d1: DateTime | null | undefined, d2: DateTime | null | undefined): boolean {
     if (d1 === null && d2 === null) return true;
     if (d1 === undefined && d2 === undefined) return true;

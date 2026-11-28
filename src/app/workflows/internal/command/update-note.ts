@@ -32,6 +32,7 @@ type Deps = {
 type HandleNoteUpdated = (newNote: AnyNote, oldNote: AnyNote) => unknown;
 export class UpdateNote {
     private _listeners: Set<HandleNoteUpdated> = new Set();
+    private _isProcessing = false;
     constructor(
         private _deps: Deps
     ) { }
@@ -46,6 +47,7 @@ export class UpdateNote {
         const cmdCxt = commandContext ? `(${commandContext})` : "";
         const result = createCommandCommit({
             callback,
+            finishProcess: () => { this._isProcessing = false },
             issueStore,
             logStore,
             commandName: `UpdateNote${cmdCxt}`,
@@ -102,6 +104,16 @@ export class UpdateNote {
         const { saveDRecord, noteIo, dRecordIo, noteStore, orbizResolver, orbizSettingIndex, renamedFileValidationStore } = this._deps;
 
         return async () => {
+            if (this._isProcessing) {
+                throw new IssueError({
+                    title: "CommandError: UpdateNote",
+                    layer: "app",
+                    location: "UpdateNote._handle()",
+                    message: "OtherCommand(UpdateNote) is processing."
+                });
+            }
+
+            this._isProcessing = true;
             const commitStack: (Commit | AsyncCommit)[] = [];
 
             const newNote = note.entryVersionUp(UtilsFacades.clock.nowDateTime());
@@ -118,7 +130,6 @@ export class UpdateNote {
                 });
             }
             if (!newNote.name.equals(originalNote.name)) {
-                console.error([newNote.name, originalNote.name]);
                 validateNoteNameDuplicated(noteStore)(newNote);
             }
 
@@ -142,27 +153,29 @@ export class UpdateNote {
                     message: `not found note to update, path: ${originalNote.path.value}`
                 });
             }
-            commitStack.push(commit);
 
-            // TODO: これ、resolvedAtの追加時に反映されてる？（空の状態のdateに値を入れようとするとおかしくなるのか？）
-            // -> 普通に追加されてた。何かの勘違い？？？
             const assign = await assignNoteToDRecords({
                 saveDRecord,
                 dRecordIo,
                 orbizSettingIndex
             })({ newNote, oldNote });
-            commitStack.push(assign);
 
-            // NOTE: entry-versionの生合成チェックはこの中でやってるけど、このcommandの中でやるのもあり。（d-record commandと揃えるために。）
+            // NOTE: entry-versionの整合性チェックはこの中でやってるけど、このcommandの中でやるのもあり。（d-record commandと揃えるために。）
             commitStack.push(noteStore.createCommitToUpdateNote(
                 newNote,
                 oldNote,
                 orbizResolver.getNoteOutlinks(newNote.id)
             ));
 
-            commitStack.push(() => {
+            // store更新より先にobsidianAPIのmetadata-changedイベントが発火する可能性があるので、Store更新の後に書き換えを行う。
+            commitStack.push(commit);
+            commitStack.push(assign);
+
+            commitStack.push(async () => {
+                // NOTE: obsidianAPI側のキャッシュと競合する可能性があるので、イベント通知前に10ms待機
+                await sleep(10);
                 this._notify(newNote, oldNote);
-            })
+            });
 
             return {
                 value: newNote,

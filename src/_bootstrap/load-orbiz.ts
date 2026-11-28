@@ -54,6 +54,7 @@ export async function loadOrbiz(
             deps.queryMap,
             deps.indexMap,
             deps.orbizResolver,
+            deps.orbizFileCache
         );
 
         const leaves = plugin.app.workspace.getLeavesOfType("markdown");

@@ -52,7 +52,7 @@ export class ObsidianOrbizResolver implements OrbizResolver {
             const cachedNote = this._orbizFileCache.findNote(path);
 
             if (cachedNote) {
-                return cachedNote;
+                return cachedNote.note;
             }
 
             const file = getFile(path, this._app.vault);

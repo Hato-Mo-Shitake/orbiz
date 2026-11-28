@@ -20,7 +20,7 @@ export class IssueStore implements IssueIndex {
         return this._issues;
     }
 
-    private _add(issue: Issue): void {
+    private _add(issue: Issue, e?: unknown): void {
         if (this._issues.length >= this._capacity) {
             this._issues.shift();
         }
@@ -31,6 +31,9 @@ export class IssueStore implements IssueIndex {
         this._notify();
 
         if ($_isDev) {
+            if (e) {
+                console.error(e);
+            }
             console.error(issue);
         }
     }
@@ -96,7 +99,7 @@ export class IssueStore implements IssueIndex {
             createdAt: UtilsFacades.clock.nowDateTime(),
             stackTrace,
         }
-        this._add(issue);
+        this._add(issue, e);
     }
 
     addIssueError(e: IssueError, isCommitIssue = false): void {
@@ -112,7 +115,7 @@ export class IssueStore implements IssueIndex {
             createdAt: UtilsFacades.clock.nowDateTime(),
             stackTrace: e.stack,
         }
-        this._add(issue);
+        this._add(issue, e);
     }
 
     remove(id: string): void {

@@ -1,9 +1,12 @@
+/* eslint-disable no-restricted-imports -- bootstrapでは許可*/
+
 import { Plugin } from "obsidian";
 import { DevUtils } from "../__for_dev/dev-utils";
 import { OrbizResolver } from "../app/orbiz-resolver.types";
 import { OrbizSpace } from "../app/orbiz-space.types";
 import { IndexMap, StoreMap } from "../app/stores/store.types";
 import { CommandMap, QueryMap } from "../app/workflows";
+import { ObsidianOrbizFileCache } from "../infra/internal/obsidian/orbiz-file-cache";
 import { renderActiveOrbizFileHistoryModal } from "../ui/modal/active-orbiz-file-history-modal";
 import { renderDRecordSearcherModal } from "../ui/modal/d-record-searcher-modal";
 import { renderDRecordsAggregatedModal } from "../ui/modal/d-records-aggregated-modal";
@@ -22,6 +25,7 @@ export function registerUiCommand(
     queryMap: QueryMap,
     indexMap: IndexMap,
     orbizResolver: OrbizResolver,
+    orbizFileCache: ObsidianOrbizFileCache
 ) {
     plugin.addCommand({
         id: "open-home",
@@ -180,6 +184,7 @@ export function registerUiCommand(
         }
     });
 
-    DevUtils.registerDevUiCommand({ plugin, storeMap });
+    DevUtils.registerDevUiCommand({ plugin, storeMap, orbizFileCache });
 }
 
+/* eslint-enable no-restricted-imports -- 終了*/

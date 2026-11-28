@@ -3,6 +3,7 @@
 import { Plugin } from "obsidian";
 import { $_isDev } from "../_shared/const";
 import { StoreMap } from "../app/stores/store.types";
+import { ObsidianOrbizFileCache } from "../infra/internal/obsidian/orbiz-file-cache";
 
 export class DevUtils {
     static consoleLog(...data: any[]) {
@@ -12,8 +13,9 @@ export class DevUtils {
 
     static registerDevUiCommand({
         plugin,
-        storeMap
-    }: { plugin: Plugin, storeMap: StoreMap }): void {
+        storeMap,
+        orbizFileCache,
+    }: { plugin: Plugin, storeMap: StoreMap, orbizFileCache: ObsidianOrbizFileCache }): void {
         if (!$_isDev) return;
 
         plugin.addCommand({
@@ -22,6 +24,14 @@ export class DevUtils {
             callback: () => {
                 console.log("note-registry:")
                 console.log((storeMap.noteStore as any)._registry);
+            }
+        });
+        plugin.addCommand({
+            id: "check-file-cache",
+            name: "Check file-cache",
+            callback: () => {
+                console.log("file-cache:")
+                console.log(orbizFileCache);
             }
         });
     }

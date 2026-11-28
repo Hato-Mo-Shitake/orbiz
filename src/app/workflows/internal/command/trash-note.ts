@@ -1,4 +1,5 @@
 
+import { IssueError } from "../../../../_shared/error";
 import { Path } from "../../../../_shared/path.vo";
 import { AsyncCommit, Commit, Unsubscribe } from "../../../../_shared/types";
 import { UtilsFacades } from "../../../../_shared/utils-facades";
@@ -35,6 +36,7 @@ type Deps = {
 type HandleNoteTrashed = (note: AnyNote) => unknown;
 export class TrashNote {
     private _listeners: Set<HandleNoteTrashed> = new Set();
+    private _isProcessing = false;
     constructor(
         private _deps: Deps
     ) { }
@@ -43,6 +45,17 @@ export class TrashNote {
         const { saveDRecord, updateNote, noteIo, dRecordIo, noteStore, orbizResolver, orbizSettingIndex, renamedFileValidationStore, issueStore, logStore } = this._deps;
 
         const callback = async () => {
+            if (this._isProcessing) {
+                throw new IssueError({
+                    title: "CommandError: TrashNote",
+                    layer: "app",
+                    location: "UpdateNote.exec()",
+                    message: "OtherCommand(TrashNote) is processing."
+                });
+            }
+
+            this._isProcessing = true;
+
             const commitStack: (Commit | AsyncCommit)[] = [];
             const getNote = readNote(noteIo, noteStore);
 
@@ -112,7 +125,8 @@ export class TrashNote {
                 noteStore.createCommitTrashNote(trashedNote)
             );
 
-            commitStack.push(() => {
+            commitStack.push(async () => {
+                await sleep(10);
                 this._notify(trashedNote)
             });
 
@@ -124,6 +138,7 @@ export class TrashNote {
 
         return handleCommand({
             callback,
+            finishProcess: () => { this._isProcessing = false },
             issueStore,
             logStore,
             commandName: "TrashNote",

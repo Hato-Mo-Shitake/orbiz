@@ -29,6 +29,7 @@ type Request = DRecord | DRecordSrc;
 // HACK: 処理の共通化要検討。
 export class SaveDRecord {
     private _listeners: Set<HandleDRecordSaved> = new Set();
+    private _isProcessing = false;
 
     constructor(
         private _deps: Deps
@@ -50,8 +51,17 @@ export class SaveDRecord {
     async createCommitAddNoteIds({ d, addNoteIds }: RequestAddNoteIds, commandContext = ""): Promise<{ value: DRecord, commit: AsyncCommit }> {
         const { dRecordIo, orbizSettingIndex, issueStore, logStore } = this._deps;
 
-
         const callback = async () => {
+            if (this._isProcessing) {
+                throw new IssueError({
+                    title: "CommandError: SaveDRecord",
+                    layer: "app",
+                    location: "UpdateNote.createCommitAddNoteIds()",
+                    message: "OtherCommand(SaveDRecord) is processing."
+                });
+            }
+
+            this._isProcessing = true;
             const commitStack: (Commit | AsyncCommit)[] = [];
 
             const newDRecord = await (async () => {
@@ -80,6 +90,7 @@ export class SaveDRecord {
         const commandName = commandContext ? `SaveDRecord-addNoteIds(${commandContext})` : "SaveDRecord-addNoteIds";
         return createCommandCommit({
             callback,
+            finishProcess: () => { this._isProcessing = false },
             issueStore,
             logStore,
             commandName,
@@ -91,6 +102,17 @@ export class SaveDRecord {
         const { dRecordIo, orbizSettingIndex, issueStore, logStore } = this._deps;
         const d = request;
         const callback = async () => {
+            if (this._isProcessing) {
+                throw new IssueError({
+                    title: "CommandError: SaveDRecord",
+                    layer: "app",
+                    location: "UpdateNote.createCommit()",
+                    message: "OtherCommand(SaveDRecord) is processing."
+                });
+            }
+
+            this._isProcessing = true;
+
             const commitStack: (Commit | AsyncCommit)[] = [];
 
             if (!(d instanceof DRecord)) {
@@ -151,6 +173,7 @@ export class SaveDRecord {
         const commandName = commandContext ? `SaveDRecord(${commandContext})` : "SaveDRecord";
         return createCommandCommit({
             callback,
+            finishProcess: () => { this._isProcessing = false },
             issueStore,
             logStore,
             commandName,

@@ -34,7 +34,7 @@ export function useNoteWeight(
         return () => {
             un();
         }
-    }, [onNoteChanged]);
+    }, [onNoteChanged, note]);
 
     return weight;
 }

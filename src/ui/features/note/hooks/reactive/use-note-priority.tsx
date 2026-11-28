@@ -34,7 +34,7 @@ export function useNotePriority(
         return () => {
             un();
         }
-    }, [onNoteChanged]);
+    }, [onNoteChanged, note]);
 
     return priority;
 }

@@ -1,16 +1,17 @@
 import { useCallback } from "react";
 import { UiUtilsFacades } from "../../../../../_shared/ui-utils-facades";
 import { UtilsFacades } from "../../../../../_shared/utils-facades";
-import { AnyNote, AnyNoteDS } from "../../../../../domain/note";
-import { useCommand } from "../../../../context/use-context";
+import { AnyNoteDS, NoteId } from "../../../../../domain/note";
+import { useCommand, useQuery } from "../../../../context/use-context";
 import { useOpenBooleanInputModal } from "../../../../modal/boolean-input-modal";
 
 export function useResolveNoteNow() {
     const openBooleanInputModal = useOpenBooleanInputModal();
     const command = useCommand();
-
-    return useCallback(async (note: AnyNote) => {
+    const query = useQuery();
+    return useCallback(async (noteId: NoteId) => {
         try {
+            const note = await query.readNote(noteId);
             const name = note.name.value;
             if (!AnyNoteDS.hasResolvedAt(note)) {
                 UiUtilsFacades.alert(`Note has not resolved attribute: ${name}`);
@@ -31,5 +32,5 @@ export function useResolveNoteNow() {
             const msg = (e instanceof Error) ? e.message : "unknown error";
             UiUtilsFacades.alert(`Error: ${msg}`);
         }
-    }, [openBooleanInputModal, command]);
+    }, [openBooleanInputModal, command, query]);
 }

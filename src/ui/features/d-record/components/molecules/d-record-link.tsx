@@ -14,10 +14,10 @@ type Props = {
     src: DRecordSrc,
     format?: DateTimeFormat | DateFormat,
     onOpened?: (path: string) => void;
-    variant?: "link" | "normal"
+    variant?: "default" | "accent"
 }
 
-export const DRecordLink = ({ src, format = "yyyy/MM/dd(JaE)", onOpened, variant }: Props) => {
+export const DRecordLink = ({ src, format = "yyyy/MM/dd(JaE)", onOpened, variant = "default" }: Props) => {
     const find = useFindDRecord();
     const [dRecord, setDRecord] = useState<DRecord | undefined>(undefined);
     const openBool = useOpenBooleanInputModal();
@@ -39,6 +39,12 @@ export const DRecordLink = ({ src, format = "yyyy/MM/dd(JaE)", onOpened, variant
     }
 
     if (dRecord) {
+        const pd = dRecord.plainDate;
+        const linkVariant = variant == "accent" ? (() => {
+            if (pd.isAfterToday()) return "normal";
+            if (pd.isToday()) return "warning";
+            return "error";
+        })() : "link";
         return <FileLink
             label={
                 isDateTimeFormat(format)
@@ -47,7 +53,7 @@ export const DRecordLink = ({ src, format = "yyyy/MM/dd(JaE)", onOpened, variant
             }
             path={dRecord.path.value}
             onOpened={onOpened}
-            variant={variant}
+            variant={linkVariant}
         />
     } else {
         return <Text variant="normal" onClick={handelCreate}>

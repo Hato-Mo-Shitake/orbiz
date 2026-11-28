@@ -3,7 +3,7 @@
 // import { filterNotes } from "./internal/any-note/any-note-filter.service";
 import { constructNote, createAnyNote, removeSemanticOutlinks, toAllAnyEntryDto, updateAnyNote } from "./internal/any-note/any-note.service";
 import { extractNoteDate, extractNoteDateRecord, extractNoteDates, extractNoteSemanticOutlinks, extractNoteSemanticOutlinksRecord, extractPriority, extractWeight, } from "./internal/any-note/extract-note-field.service";
-import { hasCreators, hasDueAt, hasPriority, hasResolvedAt, hasStartedAt, hasWeight } from "./internal/any-note/has-note-field.service";
+import { hasCreators, hasDueAt, hasPriority, hasResolvedAt, hasStartedAt, hasTaskStatus, hasWeight } from "./internal/any-note/has-note-field.service";
 import { groupNotesByDate, groupNotesByKind, toTreeBySemanticLink } from "./internal/any-note/note-collection.service";
 
 
@@ -45,8 +45,9 @@ export { NotePriority } from "./internal/board-note/note-priority.vo";
 export { NoticeNote } from "./internal/board-note/notice/notice-note";
 export { ScheduleNote } from "./internal/board-note/schedule/schedule-note";
 export { TaskNote } from "./internal/board-note/task/task-note";
+export { taskStatusList } from "./internal/board-note/task/task-note.const";
 export type { TaskNoteEntry } from "./internal/board-note/task/task-note.types";
-
+export { TaskStatus } from "./internal/board-note/task/task-status";
 /**
  * any-note
  */
@@ -76,6 +77,7 @@ export class AnyNoteDS {
     static hasStartedAt = hasStartedAt;
     static hasDueAt = hasDueAt;
     static hasResolvedAt = hasResolvedAt;
+    static hasTaskStatus = hasTaskStatus;
 
     // static tryGetNoteWithResolvedAt = tryGetNoteWithResolvedAt;
 

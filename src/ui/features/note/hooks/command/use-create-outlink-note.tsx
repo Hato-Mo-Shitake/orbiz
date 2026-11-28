@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { AnyNote, AnyNoteSemanticOutlinksKey, noteSemanticOutlinkKeysMap } from "../../../../../domain/note";
+import { AnyNoteSemanticOutlinksKey, anyNoteSemanticOutlinksKeys, NoteId, NoteKind, noteSemanticOutlinkKeysMap } from "../../../../../domain/note";
 import { useOrbizSpace } from "../../../../context/use-context";
 import { useOpenNoteCreatorModal } from "../../../../modal/note-creator-modal";
 import { useOpenSelectInputModal } from "../../../../modal/select-input-modal";
@@ -11,10 +11,10 @@ export function useCreateOutlinkNote() {
     const addNoteOutlink = useAddNoteOutlink();
     const orbizSpace = useOrbizSpace();
 
-    return useCallback(async (rootNote: AnyNote) => {
+    return useCallback(async (rootNoteId: NoteId, defaultKind?: NoteKind) => {
         const linkKey = await openSelectInput({
             title: "Select outlink key",
-            options: noteSemanticOutlinkKeysMap[rootNote.kind].map(k => ({ label: k, value: k })),
+            options: defaultKind ? noteSemanticOutlinkKeysMap[defaultKind] : [...anyNoteSemanticOutlinksKeys],
         });
         if (linkKey === undefined) {
             return;
@@ -22,11 +22,11 @@ export function useCreateOutlinkNote() {
 
         openNoteCreator({
             defaultParams: {
-                kind: rootNote.kind,
+                kind: defaultKind,
             },
             onCreated: async (outlinkNote) => {
                 await addNoteOutlink({
-                    noteId: rootNote.id,
+                    noteId: rootNoteId,
                     key: linkKey as AnyNoteSemanticOutlinksKey,
                     addId: outlinkNote.id
                 })

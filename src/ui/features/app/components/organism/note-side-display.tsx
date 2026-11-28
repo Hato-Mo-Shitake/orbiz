@@ -1,24 +1,27 @@
 
 import { NoteSrc } from "../../../../../app/orbiz-resolver.types"
 import { useOpenNoteMetadataUpdaterModal } from "../../../../modal/note-metadata-updater-modal"
+import { useOpenNoteUpdaterModal } from "../../../../modal/note-updater-modal"
+import { Badge } from "../../../../shared/components/atoms/badge"
 import { Divider } from "../../../../shared/components/atoms/divider"
 import { Icon } from "../../../../shared/components/atoms/icon"
 import { HStack, VStack } from "../../../../shared/components/atoms/stack"
 import { Text } from "../../../../shared/components/atoms/text"
 import { NoteCoreDateField } from "../../../d-record/components/molecules/note-core-date-field"
 import { NoteTermDateField } from "../../../d-record/components/molecules/note-term-date-field"
-import { NoteKindField } from "../../../note/components/molecules/note-kind-field"
 import { NoteNameField } from "../../../note/components/molecules/note-name-field"
 import { NotePriorityField } from "../../../note/components/molecules/note-priority-field"
 import { NoteSemanticInlinksField } from "../../../note/components/molecules/note-semantic-inlinks-field"
 import { NoteSemanticLinkTreeField } from "../../../note/components/molecules/note-semantic-link-tree-field"
 import { NoteSemanticOutlinksField } from "../../../note/components/molecules/note-semantic-outlinks-field"
 import { NoteTagsField } from "../../../note/components/molecules/note-tags-field"
+import { NoteTaskStatusField } from "../../../note/components/molecules/note-task-status-field"
 import { NoteUnsemanticOutlinksField } from "../../../note/components/molecules/note-unsemantic-outlinks-field"
 import { NoteWeightField } from "../../../note/components/molecules/note-weight-field"
 import { useCreateInlinkNote } from "../../../note/hooks/command/use-create-inlink-note"
 import { useCreateOutlinkNote } from "../../../note/hooks/command/use-create-outlink-note"
 import { useFindNote } from "../../../note/hooks/query/use-get-note"
+import { useNoteKind } from "../../../note/hooks/reactive/use-note-kind"
 
 type Props = {
     src: NoteSrc,
@@ -31,50 +34,58 @@ export const NoteSideDisplay = ({
     const createInlinkNote = useCreateInlinkNote();
     const updateMetadata = useOpenNoteMetadataUpdaterModal();
 
+    const openNoteUpdater = useOpenNoteUpdaterModal();
+
     const findNote = useFindNote();
-    const note = findNote(src);
+    const initialLoadedNote = findNote(src);
+    const noteKind = initialLoadedNote ? useNoteKind(initialLoadedNote) : undefined;
 
-    if (!note) return <Text variant="error">Not found note: {src.toString()}</Text>
-
-
+    if (!initialLoadedNote) return <Text variant="error">Not found note: {src.toString()}</Text>
     return (
         <VStack gap={1}>
-            <NoteCoreDateField note={note} />
-            <NoteTermDateField note={note} />
-            <NoteNameField note={note} />
+            <NoteCoreDateField note={initialLoadedNote} />
+            <NoteTaskStatusField note={initialLoadedNote} />
+            <NoteTermDateField note={initialLoadedNote} />
+            <NoteNameField note={initialLoadedNote} />
             <HStack >
                 <Icon name="info" onClick={() => {
-                    updateMetadata({ defaultNoteId: note.id })
+                    updateMetadata({ defaultNoteId: initialLoadedNote.id })
                 }} />
-                <NoteKindField note={note} />
-                <NoteWeightField note={note} />
-                <NotePriorityField note={note} />
+                {/* <NoteKindField note={initialLoadedNote} /> */}
+                <Badge
+                    label={noteKind ?? "Undefined note kind"}
+                    onClick={() => openNoteUpdater({
+                        defaultNoteId: initialLoadedNote.id
+                    })}
+                />
+                <NoteWeightField note={initialLoadedNote} />
+                <NotePriorityField note={initialLoadedNote} />
             </HStack>
 
-            <NoteTagsField note={note} />
+            <NoteTagsField note={initialLoadedNote} />
 
             <Divider />
 
-            <NoteUnsemanticOutlinksField note={note} />
+            <NoteUnsemanticOutlinksField note={initialLoadedNote} />
 
             <HStack>
                 <Text size="h1" weight="bold">semantic outlinks</Text>
                 <Icon
                     name="square-pen"
-                    onClick={() => createOutlinkNote(note)}
+                    onClick={() => createOutlinkNote(initialLoadedNote.id, noteKind)}
                 />
             </HStack>
             <VStack gap={3}>
                 <NoteSemanticOutlinksField
-                    note={note}
+                    note={initialLoadedNote}
                     linkKey="belongsTo"
                 />
                 <NoteSemanticOutlinksField
-                    note={note}
+                    note={initialLoadedNote}
                     linkKey="references"
                 />
                 <NoteSemanticOutlinksField
-                    note={note}
+                    note={initialLoadedNote}
                     linkKey="creators"
                 />
             </VStack>
@@ -83,21 +94,21 @@ export const NoteSideDisplay = ({
                 <Text size="h1" weight="bold">semantic inlinks</Text>
                 <Icon
                     name="square-pen"
-                    onClick={() => createInlinkNote(note)}
+                    onClick={() => createInlinkNote(initialLoadedNote.id, noteKind)}
                 />
             </HStack>
 
             <VStack gap={3}>
                 <NoteSemanticInlinksField
-                    noteId={note.id}
+                    noteId={initialLoadedNote.id}
                     linkKey="belongsTo"
                 />
                 <NoteSemanticInlinksField
-                    noteId={note.id}
+                    noteId={initialLoadedNote.id}
                     linkKey="references"
                 />
                 <NoteSemanticInlinksField
-                    noteId={note.id}
+                    noteId={initialLoadedNote.id}
                     linkKey="creators"
                 />
             </VStack>
@@ -105,7 +116,7 @@ export const NoteSideDisplay = ({
             <Divider />
 
             <NoteSemanticLinkTreeField
-                noteId={note.id}
+                noteId={initialLoadedNote.id}
             />
         </VStack>
     )

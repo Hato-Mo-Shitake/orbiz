@@ -32,7 +32,7 @@ export function OrbizHome() {
             >
                 {"<<"}
             </Text>
-            <DRecordLink src={today} variant="normal" />
+            <DRecordLink src={today} variant="accent" />
             <Text
                 onClick={() => openDRecordSearcher({ defaultTab: "byWeek", defaultWeekFrom: today })}
                 variant="normal"

@@ -1,11 +1,13 @@
 import { Fragment } from "react/jsx-runtime";
 import { AnyNoteDS, NoteCollection } from "../../../../../domain/note";
 import { DRecordId } from "../../../../../domain/note-sub/d-record";
+import { HStack } from "../../../../shared/components/atoms/stack";
 import { Text } from "../../../../shared/components/atoms/text";
 import { Field } from "../../../../shared/components/molecules/field";
 import { DRecordLink } from "../../../d-record/components/molecules/d-record-link";
 import { NoteLink } from "./note-link";
 import { NoteList } from "./note-list";
+import { TaskStatusBadge } from "./task-status-badge";
 
 export function UnresolvedNoteListField({ unresolvedNotes }: { unresolvedNotes: NoteCollection | undefined }) {
 
@@ -63,7 +65,7 @@ function NoteListByStartedAtField({ notes }: {
                     </>
                 ) : (
                     <>
-                        <DRecordLink src={DRecordId.from(date)} variant="normal" />
+                        <DRecordLink src={DRecordId.from(date)} variant="accent" />
                         {renderNoteList(notes)}
                     </>
                 )}
@@ -95,7 +97,7 @@ function NoteListByDueAtField({ notes }: {
                     </>
                 ) : (
                     <>
-                        <DRecordLink src={DRecordId.from(date)} variant="normal" />
+                        <DRecordLink src={DRecordId.from(date)} variant="accent" />
                         {renderNoteList(notes)}
                     </>
                 )}
@@ -110,7 +112,10 @@ function renderNoteList(notes: NoteCollection) {
     return <NoteList
         items={AnyNoteDS.toTreeBySemanticLink(notes, "belongsTo")}
         render={(note) => {
-            return <NoteLink noteId={note.id} />
+            return <HStack>
+                <NoteLink noteId={note.id} variant="link" />
+                {AnyNoteDS.hasTaskStatus(note) && <TaskStatusBadge note={note} />}
+            </HStack>
         }}
         style={{ "marginTop": 0, "marginBottom": "0.5rem", "marginLeft": "0.5rem", "paddingLeft": "1rem" }}
     />

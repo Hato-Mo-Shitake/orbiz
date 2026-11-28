@@ -6,6 +6,7 @@ import { NotePriority } from "../board-note/note-priority.vo";
 import { NoticeNoteEntry } from "../board-note/notice/notice-note.types";
 import { ScheduleNoteEntry } from "../board-note/schedule/schedule-note.types";
 import { TaskNoteEntry } from "../board-note/task/task-note.types";
+import { TaskStatus } from "../board-note/task/task-status";
 import { CreatoriumNoteEntry } from "../my-note/creatorium/creatorium-note.types";
 import { FaqNoteEntry } from "../my-note/faq/faq-note.types";
 import { GalleryNoteEntry } from "../my-note/gallery/gallery-note.types";
@@ -79,6 +80,8 @@ export type AllAnyNoteMetadata = {
 
     weight?: NoteWeight,
     priority?: NotePriority,
+
+    status?: TaskStatus // NOTE: 他のstatusが追加された場合は、TaskStatus|MemoStatus のようにする。
 }
 export type AllAnyEntryDto = {
     path: string,
@@ -101,6 +104,8 @@ export type AllAnyEntryDto = {
 
     weight?: string,
     priority?: string,
+
+    status?: string,
 }
 
 // export type NoteWithResolvedAt = Extract<

@@ -28,7 +28,7 @@ export function useNoteTags(
         return () => {
             un();
         }
-    }, [onNoteChanged]);
+    }, [onNoteChanged, note]);
 
     return tags;
 }

@@ -146,7 +146,7 @@ export class PlainDate extends ValueObject<PlainYMD> {
     }
     isToday(): boolean {
         const today = PlainDate.today();
-        return today.equals(today);
+        return today.equalsYMD(this._value);
     }
     isBeforeToday(): boolean {
         return this.isBefore(PlainDate.today());

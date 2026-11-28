@@ -16,7 +16,7 @@ import { NotePath } from "../note-path.vo";
 import { NoteKind } from "../note.types";
 import { anyNoteSemanticOutlinksKeys } from "./any-note.const";
 import { AllAnyEntryDto, AllAnyNoteMetadata, AnyNote, AnyNoteEntry, AnyNoteSemanticOutlinksKey, NewAnyNoteParams } from "./any-note.types";
-import { hasCreators, hasDueAt, hasPriority, hasResolvedAt, hasStartedAt, hasWeight } from "./has-note-field.service";
+import { hasCreators, hasDueAt, hasPriority, hasResolvedAt, hasStartedAt, hasTaskStatus, hasWeight } from "./has-note-field.service";
 
 
 export function createAnyNote(
@@ -152,6 +152,17 @@ export function updateAnyNote(
                                 message: `dueAt is empty to update note, path: ${note.path.value}`
                             });
                         }
+
+                        const taskStatus = newMetadata?.status
+                            ?? (hasTaskStatus(note) ? note.status : null);
+                        if (taskStatus === null) {
+                            throw new IssueError({
+                                title: "TaskStatus is empty to update note",
+                                layer: "domain",
+                                location: "NoteDS: updateAnyNote",
+                                message: `taskStatus is empty to update note, path: ${note.path.value}`
+                            });
+                        }
                         return TaskNote.construct({
                             ...newBaseEntry,
                             kind: newKind,
@@ -159,6 +170,7 @@ export function updateAnyNote(
                             resolvedAt,
                             startedAt,
                             dueAt,
+                            status: taskStatus,
                         });
                     }
                     case "schedule": {
@@ -284,6 +296,8 @@ export function toAllAnyEntryDto(entry: AnyNoteEntry): AllAnyEntryDto {
 
         weight: undefined,
         priority: undefined,
+
+        status: undefined,
     }
 
     if ("weight" in entry) {
@@ -307,6 +321,11 @@ export function toAllAnyEntryDto(entry: AnyNoteEntry): AllAnyEntryDto {
     // link
     if ("creators" in entry) {
         primitiveEntry.creators = entry.creators.toStringArray();
+    }
+
+    // status
+    if ("status" in entry) {
+        primitiveEntry.status = entry.status.value;
     }
 
     const unmappedKeys = Object.keys(entry).filter(

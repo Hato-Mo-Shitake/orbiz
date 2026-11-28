@@ -1,18 +1,21 @@
 import { DateTime } from "../../../../../_shared/date-time.vo";
 import { Note } from "../../../../note";
 import { BoardNote } from "../board-note";
-import { TaskNoteEntry } from "./task-note.types";
+import { TaskNoteEntry, TaskStatusValue } from "./task-note.types";
+import { TaskStatus } from "./task-status";
 
 export class TaskNote extends BoardNote {
     readonly kind = "task" as const;
 
     readonly startedAt: DateTime;
     readonly dueAt: DateTime;
+    readonly status: TaskStatus;
 
     protected constructor(entry: TaskNoteEntry) {
         super(entry);
         this.startedAt = entry.startedAt;
         this.dueAt = entry.dueAt;
+        this.status = entry.status;
         Note._validateKind(entry, this.kind);
     }
 
@@ -27,13 +30,16 @@ export class TaskNote extends BoardNote {
         }) as this;
     }
 
+    isStatus(status: TaskStatusValue): boolean {
+        return this.status.is(status);
+    }
+
     isOverStartedAt(now: DateTime): boolean {
         const startedAt = this.startedAt;
         if (!startedAt) return false;
 
         return now.isAfter(startedAt);
     }
-
 
     isOverDueAt(now: DateTime): boolean {
         const dueAt = this.dueAt;
@@ -53,6 +59,7 @@ export class TaskNote extends BoardNote {
             kind: "task",
             startedAt: this.startedAt,
             dueAt: this.dueAt,
+            status: this.status,
         }
     }
 }

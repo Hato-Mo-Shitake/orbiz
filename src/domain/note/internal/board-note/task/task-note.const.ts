@@ -1,6 +1,6 @@
 import { noteCoreDateKeys } from "../../note.const";
 import { boardNoteSemanticDateKeys, boardNoteSemanticOutlinksKeys } from "../board-note.const";
-import { TaskNoteDateKey, TaskNoteSemanticOutlinksKey } from "./task-note.types";
+import { TaskNoteDateKey, TaskNoteSemanticOutlinksKey, TaskStatusValue } from "./task-note.types";
 
 export const taskNoteSemanticDateKeys = [
     ...boardNoteSemanticDateKeys,
@@ -24,4 +24,13 @@ export const taskNoteSemanticOutlinksKeys = [
 
 export function isTaskNoteSemanticOutlinksKey(key: unknown): key is TaskNoteSemanticOutlinksKey {
     return taskNoteSemanticOutlinksKeys.includes(key as TaskNoteSemanticOutlinksKey);
+}
+
+export const taskStatusList = [
+    "inProgress",
+    "waiting",
+    "onHold"
+] as const;
+export function isTaskStatusValue(value: unknown): value is TaskStatusValue {
+    return taskStatusList.includes(value as TaskStatusValue);
 }

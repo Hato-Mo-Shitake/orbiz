@@ -12,7 +12,7 @@ type Props = {
 export function NoteCoreDateField({ note }: Props) {
     const entryModifiedAt = useNoteEntryModifiedAt(note);
 
-    return <HStack>
+    return <HStack style={{ marginBottom: "1rem" }}>
         <Icon
             name="cake"
         />

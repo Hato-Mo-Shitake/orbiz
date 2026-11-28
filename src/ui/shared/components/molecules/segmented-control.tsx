@@ -3,11 +3,11 @@ import { Stack } from "../atoms/stack";
 type Option = {
     label: string,
     value: string,
-} | string;
+};
 type SegmentedControlProps = {
-    options: Option[],
+    options: Option[] | readonly string[],
     value: string,
-    onChange: (value: string) => void,
+    onChange: (value: string) => unknown,
     direction?: 'vertical' | 'horizon',
 };
 

@@ -2,10 +2,10 @@
 
 
 import { PlainDateList } from "../../_shared/plain-date-list.vo";
-import { NoteId, NoteIdList, NoteNameList, NotePath } from "../../domain/note";
+import { NoteIdList, NoteNameList } from "../../domain/note";
 import { DRecordNoteIdsKey } from "../../domain/note-sub/d-record";
 import { IoMap } from "../io/io.types";
-import { OrbizResolver } from "../orbiz-resolver.types";
+import { NoteSrc, OrbizResolver } from "../orbiz-resolver.types";
 import { StoreMap } from "../stores/store.types";
 import { CreateNote } from "./internal/command/create-note";
 import { SaveDRecord } from "./internal/command/save-d-record";
@@ -100,12 +100,12 @@ export class QueryMap {
 
     }
 
-    readNote(src: NoteId | NotePath) {
+    readNote(src: NoteSrc) {
         const { noteIo } = this._ioMap;
         const { noteStore, issueStore, logStore } = this._storeMap;
         return readNote({
             noteIo,
-            notePathIndex: noteStore,
+            noteIndex: noteStore,
             issueStore,
             logStore
         })(src);

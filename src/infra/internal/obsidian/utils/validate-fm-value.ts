@@ -23,8 +23,24 @@ export function validateStringOrNull(fm: FrontMatterCache, key: string): string 
         throw new IssueError({
             title: "Invalid Frontmatter value",
             layer: "infra",
-            location: "validateString() in validate-fm-value.ts",
+            location: "validateStringOrNull() in validate-fm-value.ts",
             message: `${key} is undefined or not string in fm`,
+        });
+    }
+    return value;
+}
+
+export function validateStringOrEmpty(fm: FrontMatterCache, key: string): string | null | undefined {
+    const value = fm[key] as unknown;
+    if (value === null) return null;
+    if (value === undefined) return undefined;
+
+    if (typeof value !== "string") {
+        throw new IssueError({
+            title: "Invalid Frontmatter value",
+            layer: "infra",
+            location: "validateStringOrEmpty() in validate-fm-value.ts",
+            message: `${key} is not string in fm`,
         });
     }
     return value;

@@ -7,7 +7,8 @@ type Props = {
     label: string,
     path: string,
     onOpened?: (path: string) => void,
-    variant?: "link" | "normal"
+    variant?: "link" | "normal" | "warning" | "error" | "success",
+
 }
 
 export const FileLink = ({ label, path, onOpened, variant }: Props) => {

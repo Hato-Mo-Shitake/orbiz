@@ -28,7 +28,7 @@ export function useNoteName(
         return () => {
             un();
         }
-    }, [onNoteChanged]);
+    }, [onNoteChanged, note]);
 
     return name;
 }

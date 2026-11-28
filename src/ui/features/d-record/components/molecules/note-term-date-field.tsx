@@ -18,15 +18,15 @@ export function NoteTermDateField({ note }: Props) {
 
     if (!AnyNoteDS.hasResolvedAt(note)) return null
 
-    return <VStack style={{ marginTop: "1rem" }}>
+    return <VStack style={{ marginTop: "0.5rem" }}>
         <HStack>
             {resolvedAt ?
                 <>
                     <Icon name="circle-check-big" />
                     <DRecordLink src={resolvedAt} format="yyyy-MM-dd HH:mm(JaE)" />
                 </>
-                : <Badge label="unresolved" variant="outline" colorSchema="warning" onClick={async () => {
-                    await resolve(note)
+                : <Badge label="unresolved" variant="outline" colorSchema="warning" size="md" onClick={async () => {
+                    await resolve(note.id)
                 }} />
             }
         </HStack>

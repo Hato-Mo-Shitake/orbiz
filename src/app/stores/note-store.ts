@@ -798,9 +798,9 @@ export class NoteStore implements
                 location: "NoteStore._validateNoteEntryVersionToUpdate()",
                 message: joinLines([
                     "New and old versions are not consecutive.",
-                    `source version: ${newNote.entryVersion},`,
-                    `new version: ${oldNote.entryVersion},`,
-                    `update: ${newNote.path.value} -> ${oldNote.path.value}. `
+                    `new version: ${newNote.entryVersion},`,
+                    `old version: ${oldNote.entryVersion},`,
+                    `update: ${oldNote.path.value} -> ${newNote.path.value}. `
                 ])
             });
         }

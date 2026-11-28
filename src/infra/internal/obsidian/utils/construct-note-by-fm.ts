@@ -1,9 +1,8 @@
 import { FrontMatterCache } from "obsidian";
 import { DateTime } from "../../../../_shared/date-time.vo";
 import { IssueError } from "../../../../_shared/error";
-import { AnyNote, CreatoriumNote, FaqNote, GalleryNote, isNoteKind, KnowledgeNote, MemoNote, NoteId, NoteIdList, NotePath, NotePriority, NoteTagList, NoteWeight, NoticeNote, ScheduleNote, TaskNote } from "../../../../domain/note";
-
-import { validateInteger, validateString, validateStringArrayOrEmpty, validateStringOrNull } from "./validate-fm-value";
+import { AnyNote, CreatoriumNote, FaqNote, GalleryNote, isNoteKind, KnowledgeNote, MemoNote, NoteId, NoteIdList, NotePath, NotePriority, NoteTagList, NoteWeight, NoticeNote, ScheduleNote, TaskNote, TaskStatus } from "../../../../domain/note";
+import { validateInteger, validateString, validateStringArrayOrEmpty, validateStringOrEmpty, validateStringOrNull } from "./validate-fm-value";
 
 
 export function tryConstructNoteByFm(
@@ -118,6 +117,9 @@ export function constructNoteByFm(
                 const resolvedAt = DateTime.fromNullable(
                     validateStringOrNull(fm, "resolvedAt")
                 );
+                const status = TaskStatus.fromString(
+                    validateStringOrEmpty(fm, "status") ?? "inProgress"
+                );
                 switch (kind) {
                     case "task":
                         return TaskNote.construct({
@@ -130,7 +132,8 @@ export function constructNoteByFm(
                                 validateString(fm, "dueAt")
                             ),
                             resolvedAt,
-                            priority
+                            priority,
+                            status,
                         });
                     case "schedule":
                         return ScheduleNote.construct({

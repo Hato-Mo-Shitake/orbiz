@@ -1,7 +1,6 @@
-import { UiUtilsFacades } from "../../../../../_shared/ui-utils-facades";
 import { AnyNote } from "../../../../../domain/note";
-import { Text } from "../../../../shared/components/atoms/text";
-import { InlineField } from "../../../../shared/components/molecules/inline-field";
+import { useOpenNoteMetadataUpdaterModal } from "../../../../modal/note-metadata-updater-modal";
+import { Badge } from "../../../../shared/components/atoms/badge";
 import { useNotePriority } from "../../hooks/reactive/use-note-priority";
 
 type Props = {
@@ -11,18 +10,19 @@ type Props = {
 export function NotePriorityField({
     note
 }: Props) {
-    const Priority = useNotePriority(note);
+    const priority = useNotePriority(note);
+    const openUpdaterModal = useOpenNoteMetadataUpdaterModal();
 
-    if (!Priority) return null;
-
-    return <InlineField label="Priority:">
-        <Text variant="link" onClick={() => {
-            // TODO: 数が多いがSearcherに飛ぶ？
-            UiUtilsFacades.alert("未実装");
-        }}>
-            {Priority.toString()}
-        </Text>
-    </InlineField >
+    if (!priority) return null;
+    return <Badge
+        label={priority?.value}
+        variant="outline"
+        onClick={() => {
+            openUpdaterModal({
+                defaultNoteId: note.id
+            })
+        }}
+    />
 }
 
 

@@ -14,7 +14,7 @@ export const dateFormatList = [
 export const dateTimeFormatList = [
     "yyyy-MM-dd'T'HH:mm:ss",
     "yyyy-MM-dd'T'HH:mm",
-    "yyyy-MM-dd'T'HH:mm(JaE)",
+    "yyyy-MM-dd HH:mm(JaE)",
 ] as const;
 
 export function isDateTimeFormat(format: DateTimeFormat | DateFormat): format is DateTimeFormat {

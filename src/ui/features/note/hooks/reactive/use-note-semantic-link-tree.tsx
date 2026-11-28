@@ -11,14 +11,8 @@ export function useNoteSemanticLinkTree(
     const onNoteChanged = useOnNoteChanged();
     const search = useSearchNoteByRootNote();
 
-    const [notes, setNotes] = useState<NoteTreeCollection | undefined>(() => {
-        return search({
-            rootNoteId,
-            key: linkKey,
-            depth: "infinity",
-            direction,
-        })
-    });
+    const [notes, setNotes] = useState<NoteTreeCollection | undefined>(undefined);
+
     const notesRef = useRef<NoteTreeCollection | undefined>(notes);
 
     const updateNotes = (next: NoteTreeCollection | undefined) => {
@@ -27,6 +21,12 @@ export function useNoteSemanticLinkTree(
     };
 
     useEffect(() => {
+        setNotes(search({
+            rootNoteId,
+            key: linkKey,
+            depth: "infinity",
+            direction,
+        }));
         const un = onNoteChanged((newNote, oldNote) => {
             if (
                 newNote && (notesRef.current?.ids.has(newNote.id))

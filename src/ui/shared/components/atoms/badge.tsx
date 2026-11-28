@@ -12,7 +12,7 @@ type BadgeProps = {
     colorSchema?: BadgeColor;
     pill?: boolean;
     className?: string;
-    onClick?: () => void;
+    onClick?: () => unknown;
     tooltip?: {
         content: string
     } & TooltipOptions
@@ -23,7 +23,7 @@ export const Badge = ({
     size = "sm",
     variant = 'solid',
     colorSchema = 'accent',
-    pill = true,
+    pill = false,
     className = '',
     onClick,
     tooltip,

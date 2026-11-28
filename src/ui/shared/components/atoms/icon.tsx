@@ -6,9 +6,10 @@ type IconSize = 'sm' | 'md' | 'lg';
 type Props = {
     name: string
     size?: IconSize
+    onClick?: () => unknown,
 }
 
-export const Icon: React.FC<Props> = ({ name, size = "md" }) => {
+export const Icon: React.FC<Props> = ({ name, size = "md", onClick }) => {
     const sizeMap: Record<IconSize, string> = {
         sm: 'var(--size-4-4)',
         md: 'var(--size-4-6)',
@@ -24,18 +25,20 @@ export const Icon: React.FC<Props> = ({ name, size = "md" }) => {
         }
     }, [name])
 
+    const style = {
+        display: "inline-flex",
+        justifyContent: "center",
+        alignItems: "center",
+        cursor: onClick ? "pointer" : "default",
+    }
+
 
     return (
         <span
             ref={ref}
             className="icon-atom"
-            style={{
-                display: "inline-flex",
-                justifyContent: "center",
-                alignItems: "center",
-                // width: size,
-                // height: size,
-            }}
+            style={style}
+            onClick={onClick}
         />
     )
 }

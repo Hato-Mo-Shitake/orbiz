@@ -1,25 +1,29 @@
 import { useState } from "react";
-import { AnyNoteSemanticOutlinksKey, NoteId } from "../../../../../domain/note";
+import { AnyNoteSemanticOutlinksKey, anyNoteSemanticOutlinksKeys, NoteId } from "../../../../../domain/note";
 import { Button } from "../../../../shared/components/atoms/button";
 import { HStack } from "../../../../shared/components/atoms/stack";
+import { Text } from "../../../../shared/components/atoms/text";
 import { Field } from "../../../../shared/components/molecules/field";
-import { List } from "../../../../shared/components/molecules/list";
 import { SegmentedControl } from "../../../../shared/components/molecules/segmented-control";
 import { TreeList } from "../../../../shared/components/molecules/tree-list";
-import { FileLink } from "../../../app/components/molecules/file-link";
 import { useNoteSemanticLinkTree } from "../../hooks/reactive/use-note-semantic-link-tree";
 import { useFilterNoteTree } from "../../hooks/use-filter-note-tree";
 import { useFilterNotes } from "../../hooks/use-filter-notes";
+import { NoteLink } from "./note-link";
+import { NoteList } from "./note-list";
 
 type Props = {
     noteId: NoteId,
-    linkKey: AnyNoteSemanticOutlinksKey,
-    direction: "outlink" | "inlink"
+    // linkKey: AnyNoteSemanticOutlinksKey,
+    // direction: "outlink" | "inlink"
 }
 
 export function NoteSemanticLinkTreeField({
-    noteId, linkKey, direction
+    noteId
 }: Props) {
+    const [linkKey, setLinkKey] = useState<AnyNoteSemanticOutlinksKey>("belongsTo");
+    const [direction, setDirection] = useState<"inlink" | "outlink">("inlink");
+
     const [displayType, setDisplayType] = useState<string>("tree");
 
     const originalNoteTree = useNoteSemanticLinkTree(noteId, linkKey, direction);
@@ -48,39 +52,51 @@ export function NoteSemanticLinkTreeField({
                 key={node.node.id.value}
                 root={node}
                 renderNode={note => {
-                    return <FileLink
-                        label={note.name.value}
-                        path={note.path.value}
+                    return <NoteLink
+                        noteId={note.id}
                     />
                 }}
+                style={{ "marginTop": 0, "marginBottom": "0.5rem", "marginLeft": "0.5rem", "paddingLeft": "1rem" }}
             />
         })
     }
     const list = () => {
         if (!filteredList) return null;
-        return <List
-            list={filteredList.value}
-            renderNode={note => <FileLink
-                label={note.name.value}
-                path={note.path.value}
-            />}
+        return <NoteList
+            items={filteredList.value}
+            render={note => <NoteLink noteId={note.id} />}
+            style={{ "marginTop": 0, "marginBottom": "0.5rem", "marginLeft": "0.5rem", "paddingLeft": "1rem" }}
         />
     }
 
     return <>
-        <Field label={
-            <HStack>
-                {linkKey}
-                <Button onClick={handleFilter}>filter</Button>
-                <SegmentedControl
-                    options={["tree", "list"].map(v => ({ label: v, value: v }))}
-                    value={displayType}
-                    onChange={setDisplayType}
-                />
-            </HStack>
-        }>
-            {displayType === "tree" && tree()}
-            {displayType === "list" && list()}
+        <Field label="semantic link tree" labelSize="lg">
+            <SegmentedControl
+                options={anyNoteSemanticOutlinksKeys.map(key => ({ label: key, value: key }))}
+                value={linkKey}
+                onChange={(key) => setLinkKey(key as AnyNoteSemanticOutlinksKey)}
+            />
+            <SegmentedControl
+                options={["inlink", "outlink"].map(key => ({ label: key, value: key }))}
+                value={direction}
+                onChange={(direction) => setDirection(direction as "inlink" | "outlink")}
+            />
+            <Field label={
+                <HStack>
+                    <Text weight="bold">
+                        {linkKey}
+                    </Text>
+                    <Button onClick={handleFilter}>filter</Button>
+                    <SegmentedControl
+                        options={["tree", "list"].map(v => ({ label: v, value: v }))}
+                        value={displayType}
+                        onChange={setDisplayType}
+                    />
+                </HStack>
+            }>
+                {displayType === "tree" && tree()}
+                {displayType === "list" && list()}
+            </Field>
         </Field>
     </>
 }

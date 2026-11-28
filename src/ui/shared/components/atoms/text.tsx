@@ -2,7 +2,7 @@ import React, { useRef } from "react";
 import { TooltipOptions } from "../../../../_shared/ui-utils-facades.types";
 import { useTooltip } from "../../hooks/useTooltip";
 
-type TextSize = 'md' | 'sm' | 'lg';
+type TextSize = 'md' | 'sm' | 'lg' | 'h1';
 type TextVariant = 'normal' | 'muted' | 'faint' | 'accent' | 'error' | 'warning' | 'success' | 'link';
 type TextWeight = 'normal' | 'bold';
 
@@ -36,6 +36,8 @@ export const Text = ({
         md: 'var(--font-ui-medium)',
         sm: 'var(--font-ui-smaller)',
         lg: 'var(--font-ui-large)',
+        h1: 'var(--h1-size)',
+
     }
 
     const colorMap: Record<TextVariant, string> = {

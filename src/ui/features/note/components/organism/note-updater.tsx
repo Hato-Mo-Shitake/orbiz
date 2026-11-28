@@ -93,33 +93,35 @@ function UpdateForm({
     };
 
     return <>
-        <NoteNameInput
-            name={newName}
-            onChange={setNewName}
-            originalNote={originalNote}
-            contextNameOptions={contextNameOptions}
-        />
         <NoteKindInput
             kind={newKind}
             onChange={setNewKind}
             originalNote={originalNote}
         />
-        <EditableNoteMetadataForm
-            noteKind={newKind}
-            originalNote={originalNote}
-            metadata={newMetadata}
-            onChange={setNewMetadata}
-            onContextNameOptionsChange={setContextNameOptions}
-        />
+        {newKind !== originalNote.kind && <>
+            <NoteNameInput
+                name={newName}
+                onChange={setNewName}
+                originalNote={originalNote}
+                contextNameOptions={contextNameOptions}
+            />
+            <EditableNoteMetadataForm
+                noteKind={newKind}
+                originalNote={originalNote}
+                metadata={newMetadata}
+                onChange={setNewMetadata}
+                onContextNameOptionsChange={setContextNameOptions}
+            />
 
-        <Divider />
+            <Divider />
 
-        <Button
-            variant="primary"
-            onClick={update}
-            loading={isProcessing}
-        >
-            Update!!
-        </Button>
+            <Button
+                variant="primary"
+                onClick={update}
+                loading={isProcessing}
+            >
+                Update!!
+            </Button>
+        </>}
     </>
 }

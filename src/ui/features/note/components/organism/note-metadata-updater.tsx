@@ -30,7 +30,7 @@ export function NoteMetadataUpdater({
 
     return (
         <VStack gap={8}>
-            <Field label="update note" labelSize="lg">
+            <Field label="update note metadata" labelSize="lg">
                 <NoteSelect
                     note={originalNote}
                     onChange={setOriginalNote}

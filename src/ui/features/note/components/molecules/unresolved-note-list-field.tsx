@@ -112,6 +112,6 @@ function renderNoteList(notes: NoteCollection) {
         render={(note) => {
             return <NoteLink noteId={note.id} />
         }}
-        style={{ "marginTop": 0, "marginBottom": "0.5rem", "marginLeft": 0, "paddingLeft": "1rem" }}
+        style={{ "marginTop": 0, "marginBottom": "0.5rem", "marginLeft": "0.5rem", "paddingLeft": "1rem" }}
     />
 }

@@ -1,22 +1,14 @@
 
-import { useState } from "react"
 import { NoteSrc } from "../../../../../app/orbiz-resolver.types"
-import { AnyNoteSemanticOutlinksKey, anyNoteSemanticOutlinksKeys } from "../../../../../domain/note"
-import { Button } from "../../../../shared/components/atoms/button"
+import { useOpenNoteMetadataUpdaterModal } from "../../../../modal/note-metadata-updater-modal"
 import { Divider } from "../../../../shared/components/atoms/divider"
-import { Header } from "../../../../shared/components/atoms/header"
+import { Icon } from "../../../../shared/components/atoms/icon"
 import { HStack, VStack } from "../../../../shared/components/atoms/stack"
 import { Text } from "../../../../shared/components/atoms/text"
-import { Field } from "../../../../shared/components/molecules/field"
-import { InlineField } from "../../../../shared/components/molecules/inline-field"
-import { SegmentedControl } from "../../../../shared/components/molecules/segmented-control"
-import { DRecordLink } from "../../../d-record/components/molecules/d-record-link"
-import { NoteDueAtField } from "../../../d-record/components/molecules/note-due-at-field"
-import { NoteEntryModifiedAtField } from "../../../d-record/components/molecules/note-entry-modified-at-field"
-import { NoteResolvedAtField } from "../../../d-record/components/molecules/note-resolved-at-field"
-import { NoteStartedAtField } from "../../../d-record/components/molecules/note-started-at-field"
+import { NoteCoreDateField } from "../../../d-record/components/molecules/note-core-date-field"
+import { NoteTermDateField } from "../../../d-record/components/molecules/note-term-date-field"
 import { NoteKindField } from "../../../note/components/molecules/note-kind-field"
-import { NoteLink } from "../../../note/components/molecules/note-link"
+import { NoteNameField } from "../../../note/components/molecules/note-name-field"
 import { NotePriorityField } from "../../../note/components/molecules/note-priority-field"
 import { NoteSemanticInlinksField } from "../../../note/components/molecules/note-semantic-inlinks-field"
 import { NoteSemanticLinkTreeField } from "../../../note/components/molecules/note-semantic-link-tree-field"
@@ -37,56 +29,41 @@ export const NoteSideDisplay = ({
 }: Props) => {
     const createOutlinkNote = useCreateOutlinkNote();
     const createInlinkNote = useCreateInlinkNote();
+    const updateMetadata = useOpenNoteMetadataUpdaterModal();
 
     const findNote = useFindNote();
     const note = findNote(src);
 
     if (!note) return <Text variant="error">Not found note: {src.toString()}</Text>
 
-    const [treeLinkKey, setTreeLinkKey] = useState("belongsTo");
-    const [treeDirection, setTreeDirection] = useState("inlink");
 
     return (
-        <VStack gap={2}>
-            <Field label="name" labelSize="lg">
-                <NoteLink noteId={note.id} />
-            </Field>
-
-            <HStack>
-                create link-note:
-                <Button onClick={() => createInlinkNote(note)}>inlink</Button>
-                <Button onClick={() => createOutlinkNote(note)}>outlink</Button>
+        <VStack gap={1}>
+            <NoteCoreDateField note={note} />
+            <NoteTermDateField note={note} />
+            <NoteNameField note={note} />
+            <HStack >
+                <Icon name="info" onClick={() => {
+                    updateMetadata({ defaultNoteId: note.id })
+                }} />
+                <NoteKindField note={note} />
+                <NoteWeightField note={note} />
+                <NotePriorityField note={note} />
             </HStack>
-            <NoteUnsemanticOutlinksField note={note} />
-
-            <Divider />
-
-            <NoteKindField
-                note={note}
-            />
 
             <NoteTagsField note={note} />
 
-            <NoteWeightField note={note} />
-            <NotePriorityField note={note} />
-
             <Divider />
 
-            <Field label="dates" labelSize="lg">
-                <InlineField label="createdAt:">
-                    <DRecordLink src={note.createdAt} />
-                </InlineField>
+            <NoteUnsemanticOutlinksField note={note} />
 
-                <NoteEntryModifiedAtField note={note} />
-                <NoteStartedAtField note={note} />
-                <NoteDueAtField note={note} />
-                <NoteResolvedAtField note={note} />
-            </Field>
-
-            <Divider />
-
-            <Header level={1} noMargin>semantic outlinks</Header>
-            {/* <Field label="semantic outlinks" labelSize="lg"> */}
+            <HStack>
+                <Text size="h1" weight="bold">semantic outlinks</Text>
+                <Icon
+                    name="square-pen"
+                    onClick={() => createOutlinkNote(note)}
+                />
+            </HStack>
             <VStack gap={3}>
                 <NoteSemanticOutlinksField
                     note={note}
@@ -101,10 +78,15 @@ export const NoteSideDisplay = ({
                     linkKey="creators"
                 />
             </VStack>
-            {/* </Field> */}
 
-            <Header level={1} noMargin>semantic inlinks</Header>
-            {/* <Field label="semantic inlinks" labelSize="lg"> */}
+            <HStack>
+                <Text size="h1" weight="bold">semantic inlinks</Text>
+                <Icon
+                    name="square-pen"
+                    onClick={() => createInlinkNote(note)}
+                />
+            </HStack>
+
             <VStack gap={3}>
                 <NoteSemanticInlinksField
                     noteId={note.id}
@@ -119,29 +101,12 @@ export const NoteSideDisplay = ({
                     linkKey="creators"
                 />
             </VStack>
-            {/* </Field> */}
 
             <Divider />
-
-            {/* <Field label="semantic link tree" labelSize="lg"> */}
-            <Header level={1} noMargin>semantic link tree</Header>
-            <SegmentedControl
-                options={anyNoteSemanticOutlinksKeys.map(key => ({ label: key, value: key }))}
-                value={treeLinkKey}
-                onChange={setTreeLinkKey}
-            />
-            <SegmentedControl
-                options={["inlink", "outlink"].map(key => ({ label: key, value: key }))}
-                value={treeDirection}
-                onChange={setTreeDirection}
-            />
 
             <NoteSemanticLinkTreeField
                 noteId={note.id}
-                linkKey={treeLinkKey as AnyNoteSemanticOutlinksKey}
-                direction={treeDirection as "inlink" | "outlink"}
             />
-            {/* </Field> */}
         </VStack>
     )
 }

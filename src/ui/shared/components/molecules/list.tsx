@@ -1,13 +1,15 @@
-import { ReactNode } from "react";
+import { CSSProperties, ReactNode } from "react";
 
 type ListProps<T> = {
     list: readonly T[];
     renderNode: (node: T) => ReactNode;
+    style?: CSSProperties
 }
 
-export function List<T>({ list, renderNode }: ListProps<T>) {
+export function List<T>({ list, renderNode, style }: ListProps<T>) {
+    style ??= { marginTop: "0.3rem" };
     return (
-        <ul style={{ marginTop: "0.3rem" }}>
+        <ul style={style}>
             {list.map((node, index) => (
                 <li key={index}>
                     {renderNode(node)}

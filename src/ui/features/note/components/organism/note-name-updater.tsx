@@ -57,7 +57,7 @@ export function NoteNameUpdater({
     }
 
     return (<VStack gap={6}>
-        <Field label="update note" labelSize="lg">
+        <Field label="update note name" labelSize="lg">
             <NoteSelect
                 note={originalNote}
                 onChange={setOriginalNote}

@@ -20,21 +20,22 @@ type Props = {
     onCreated?: (note: AnyNote) => unknown,
 }
 
+type HookProps = { defaultParams?: DefaultNoteCreatorParams, onCreated?: (note: AnyNote) => unknown }
 export function useOpenNoteCreatorModal() {
     const queryMap = useQuery();
     const commandMap = useCommand();
     const orbizSpace = useOrbizSpace();
     const indexMap = useIndex();
     const orbizResolver = useOrbizResolver();
-    return useCallback(({ defaultParams, onCreated }: { defaultParams?: DefaultNoteCreatorParams, onCreated?: (note: AnyNote) => unknown }) => {
+    return useCallback((props?: HookProps) => {
         orbizSpace.modal.open(renderNoteCreatorModal, {
             orbizSpace,
             indexMap,
             queryMap,
             orbizResolver,
             commandMap,
-            defaultParams,
-            onCreated
+            defaultParams: props?.defaultParams,
+            onCreated: props?.onCreated
         });
     }, [queryMap, orbizSpace, commandMap, indexMap, orbizResolver]);
 }

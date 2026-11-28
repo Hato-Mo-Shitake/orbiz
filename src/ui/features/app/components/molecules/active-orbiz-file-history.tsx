@@ -22,6 +22,7 @@ export function ActiveOrbizFileHistory({ onClose }: { onClose?: () => void }) {
                     return <Text>unknown id: {id}</Text>
                 }
             }}
+            style={{ "marginTop": 0, "marginBottom": "0.5rem", "marginLeft": "0.5rem", "paddingLeft": "1rem" }}
         >
         </List>
     )

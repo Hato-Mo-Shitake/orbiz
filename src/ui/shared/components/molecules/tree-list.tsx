@@ -1,14 +1,15 @@
-import { ReactNode } from "react";
+import { CSSProperties, ReactNode } from "react";
 import { TreeNode } from "../../../../_shared/types";
 
 type TreeListProps<T> = {
     root: TreeNode<T>;
     renderNode: (node: T) => ReactNode;
+    style?: CSSProperties
 };
 
-export function TreeList<T>({ root, renderNode }: TreeListProps<T>) {
+export function TreeList<T>({ root, renderNode, style }: TreeListProps<T>) {
     return (
-        <ul>
+        <ul style={style}>
             <li>
                 {renderNode(root.node)}
                 {root.neighbors && root.neighbors.length > 0 && (

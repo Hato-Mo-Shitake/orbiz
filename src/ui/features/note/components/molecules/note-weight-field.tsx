@@ -1,7 +1,6 @@
-import { UiUtilsFacades } from "../../../../../_shared/ui-utils-facades";
 import { AnyNote } from "../../../../../domain/note";
-import { Text } from "../../../../shared/components/atoms/text";
-import { InlineField } from "../../../../shared/components/molecules/inline-field";
+import { useOpenNoteMetadataUpdaterModal } from "../../../../modal/note-metadata-updater-modal";
+import { Badge } from "../../../../shared/components/atoms/badge";
 import { useNoteWeight } from "../../hooks/reactive/use-note-weight";
 
 type Props = {
@@ -12,17 +11,19 @@ export function NoteWeightField({
     note
 }: Props) {
     const weight = useNoteWeight(note);
+    const openUpdaterModal = useOpenNoteMetadataUpdaterModal();
 
     if (!weight) return null;
 
-    return <InlineField label="weight:">
-        <Text variant="link" onClick={() => {
-            // TODO: "数が多いがSearcherに飛ぶ？
-            UiUtilsFacades.alert("未実装");
-        }}>
-            {weight.toString()}
-        </Text>
-    </InlineField >
+    return <Badge
+        label={weight.value}
+        variant="outline"
+        onClick={() => {
+            openUpdaterModal({
+                defaultNoteId: note.id
+            })
+        }}
+    />
 }
 
 

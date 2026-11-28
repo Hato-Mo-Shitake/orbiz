@@ -2,7 +2,7 @@ import { ReactNode } from "react";
 import { VStack } from "../atoms/stack";
 import { Text } from "../atoms/text";
 
-type LabelSize = 'md' | 'sm' | 'lg';
+type LabelSize = 'md' | 'sm' | 'lg' | "h1";
 type FieldProps = {
     label: ReactNode;
     labelSize?: LabelSize;

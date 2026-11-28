@@ -8,14 +8,14 @@ type SegmentedControlProps = {
     options: Option[],
     value: string,
     onChange: (value: string) => void,
-    direction?: 'vertical' | 'horizon'
+    direction?: 'vertical' | 'horizon',
 };
 
 export const SegmentedControl = ({
     options,
     value,
     onChange,
-    direction = 'horizon'
+    direction = 'horizon',
 }: SegmentedControlProps) => (
     <Stack
         gap={0}

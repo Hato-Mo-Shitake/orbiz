@@ -70,7 +70,7 @@ export function NoteSemanticLinkTreeField({
     }
 
     return <>
-        <Field label="semantic link tree" labelSize="lg">
+        <Field label="semantic link tree" labelSize="h1">
             <SegmentedControl
                 options={anyNoteSemanticOutlinksKeys.map(key => ({ label: key, value: key }))}
                 value={linkKey}

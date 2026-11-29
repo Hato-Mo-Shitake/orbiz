@@ -1,8 +1,10 @@
+import { NoteIdList } from "../../note-id-list.vo";
 import { MyNoteEntry } from "../my-note.types";
 import { knowledgeNoteDateKeys, knowledgeNoteSemanticOutlinksKeys } from "./knowledge-note.const";
 
 export type KnowledgeNoteEntry = MyNoteEntry & Readonly<{
-    kind: "knowledge"
+    kind: "knowledge",
+    creators: NoteIdList
 }>
 
 export type KnowledgeNoteDateKey = typeof knowledgeNoteDateKeys[number];

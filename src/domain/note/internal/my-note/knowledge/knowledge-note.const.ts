@@ -13,6 +13,7 @@ export function isKnowledgeNoteDateKey(key: unknown): key is KnowledgeNoteDateKe
 }
 
 export const knowledgeNoteUniqueSemanticOutlinksKeys = [
+    "creators"
 ] as const;
 export const knowledgeNoteSemanticOutlinksKeys = [
     ...myNoteSemanticOutlinksKeys,

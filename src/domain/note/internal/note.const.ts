@@ -20,7 +20,7 @@ export function isNoteSemanticOutlinkKey(key: unknown): key is NoteSemanticOutli
 export const myNoteKindList = [
     "knowledge",
     "creatorium",
-    "gallery",
+    // "gallery",
     "faq",
 ] as const;
 export function isNoteKind(value: unknown): value is NoteKind {

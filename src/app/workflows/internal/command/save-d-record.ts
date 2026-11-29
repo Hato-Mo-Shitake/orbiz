@@ -69,7 +69,9 @@ export class SaveDRecord {
                 const dRecordPath = DRecordPath.create(d, spaceName);
                 const dRecord = await dRecordIo.get(dRecordPath);
                 if (dRecord) {
-                    return dRecord.addNoteIdsRecord(addNoteIds).entryVersionUp(UtilsFacades.clock.nowDateTime());
+                    return dRecord
+                        .addNoteIdsRecord(addNoteIds)
+                        .entryVersionUp(UtilsFacades.clock.nowDateTime());
                 } else {
                     return DRecord.create({ date: d, noteIdsRecord: addNoteIds }, spaceName);
                 }

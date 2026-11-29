@@ -104,10 +104,8 @@ export function registerEvent(
                             AnyNoteDS.extractNoteSemanticOutlinks(note) ?? NoteIdList.empty()
                         )
 
-                        try {
+                        if (note.entryVersion !== 1) {
                             storeMap.noteStore.updateUnsemanticOutlinks(note.id, unsemanticOutlinks);
-                        } finally {
-                            // NOTE: 新規作成時 新規ノートのソースがNotfoundになる。まだstoreが作成されてないから。一旦これで対応。
                         }
                     }
 

@@ -130,8 +130,10 @@ export class DRecord {
         for (const key of dRecordNoteIdsKeys) {
             const currentIds = this._noteIdsRecord[key];
             const addIds = idsRecord[key];
-            if (currentIds) {
-                newRecord[key] = addIds ? currentIds.add(addIds) : undefined;
+            if (currentIds?.isNotEmpty()) {
+                newRecord[key] = addIds?.isNotEmpty() ? currentIds.add(addIds) : currentIds;
+                // BUG: addIdsがemptyのNoteIdListの時、元のデータが消える。
+                // newRecord[key] = addIds ? currentIds.add(addIds) : undefined;
             } else {
                 newRecord[key] = addIds;
             }
@@ -144,7 +146,7 @@ export class DRecord {
     }
     removeNoteId(dateKey: DRecordNoteIdsKey, id: NoteId): DRecord {
         const currentIds = this.getNoteIds(dateKey);
-        if (!currentIds) return this;
+        if (currentIds === undefined || currentIds.isEmpty()) return this;
 
         const newNoteIds = currentIds.remove(id);
         if (newNoteIds.equals(currentIds)) return this;

@@ -10,6 +10,7 @@ import { TreeList } from "../../../../shared/components/molecules/tree-list";
 import { useNoteSemanticLinkTree } from "../../hooks/reactive/use-note-semantic-link-tree";
 import { useFilterNoteTree } from "../../hooks/use-filter-note-tree";
 import { useFilterNotes } from "../../hooks/use-filter-notes";
+import { noteSemanticLinkLabelMap } from "../note.const";
 import { NoteLink } from "./note-link";
 import { NoteList } from "./note-list";
 
@@ -73,7 +74,7 @@ export function NoteSemanticLinkTreeField({
     return <>
         <Field label={<HStack><Icon name="trees" /><Text weight="bold" size="h1">Link</Text></HStack>}>
             <SegmentedControl
-                options={anyNoteSemanticOutlinksKeys.map(key => ({ label: key, value: key }))}
+                options={anyNoteSemanticOutlinksKeys.map(key => ({ label: noteSemanticLinkLabelMap[direction][key], value: key }))}
                 value={linkKey}
                 onChange={(key) => setLinkKey(key as AnyNoteSemanticOutlinksKey)}
             />
@@ -85,7 +86,7 @@ export function NoteSemanticLinkTreeField({
             <Field label={
                 <HStack>
                     <Text weight="bold">
-                        {linkKey}
+                        {noteSemanticLinkLabelMap[direction][linkKey]}
                     </Text>
                     <Button onClick={handleFilter}>filter</Button>
                     <SegmentedControl

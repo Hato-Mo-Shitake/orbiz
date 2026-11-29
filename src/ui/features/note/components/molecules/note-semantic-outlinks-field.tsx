@@ -1,5 +1,6 @@
 import { AnyNote, AnyNoteSemanticOutlinksKey } from "../../../../../domain/note";
 import { useNoteSemanticOutlinks } from "../../hooks/reactive/use-note-semantic-outlinks";
+import { noteSemanticLinkLabelMap } from "../note.const";
 import { NoteListByKindField } from "./note-list-by-kind-field";
 
 type Props = {
@@ -14,7 +15,7 @@ export function NoteSemanticOutlinksField({
     if (notes === undefined || notes.isEmpty()) return null;
 
     return <NoteListByKindField
-        label={linkKey}
+        label={noteSemanticLinkLabelMap["outlink"][linkKey]}
         notes={notes}
     />
     // const [includeResolved, setIncludeResolved] = useState(false);

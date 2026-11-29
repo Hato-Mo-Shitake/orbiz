@@ -8,6 +8,7 @@ import { labelWithChanged } from "../../../../shared/components/molecules/label-
 import { MultiSelectStack } from "../../../../shared/components/molecules/multi-select-stack";
 import { useFindNoteIdByName } from "../../hooks/query/use-get-note-id-by-name";
 import { useExtractNoteSemanticOutlinkNamesRecord } from "../../hooks/use-extract-from-note";
+import { noteSemanticLinkLabelMap } from "../note.const";
 import { NoteNameSuggestInput } from "./note-name-suggest-input";
 import { NoteSemanticLinkKeySelect } from "./note-semantic-outlinks-key-select";
 
@@ -155,7 +156,7 @@ export const NoteSemanticOutlinksInput = ({
                 const originalIds = originalOutlinks[key] ?? NoteIdList.empty();
                 const outlinkIds = outlinks?.[key] ?? NoteIdList.empty();
                 const isChanged = originalNote ? !originalIds.equals(outlinkIds) : false;
-                return <Field key={key} label={labelWithChanged(key, isChanged)}>
+                return <Field key={key} label={labelWithChanged(noteSemanticLinkLabelMap["outlink"][key], isChanged)}>
                     <MultiSelectStack
                         values={selectNoteNames[key]}
                         onChange={(names, removedName) => removeOutlink(key, names, removedName)}

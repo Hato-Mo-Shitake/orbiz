@@ -19,7 +19,7 @@ export const NoteLink = ({ noteId, onOpened, variant }: Props) => {
                 label={extractBaseNameFromPath(path)}
                 path={path}
                 onOpened={onOpened}
-                variant={variant}
+                variant="link"
             /> : <Text variant="error">Not found path by id: {noteId.toString()}</Text>
     }</>)
 }

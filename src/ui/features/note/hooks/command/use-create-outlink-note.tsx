@@ -3,6 +3,7 @@ import { AnyNoteSemanticOutlinksKey, anyNoteSemanticOutlinksKeys, NoteId, NoteKi
 import { useOrbizSpace } from "../../../../context/use-context";
 import { useOpenNoteCreatorModal } from "../../../../modal/note-creator-modal";
 import { useOpenSelectInputModal } from "../../../../modal/select-input-modal";
+import { noteSemanticLinkLabelMap } from "../../components/note.const";
 import { useAddNoteOutlink } from "./use-add-note-outlink";
 
 export function useCreateOutlinkNote() {
@@ -12,9 +13,10 @@ export function useCreateOutlinkNote() {
     const orbizSpace = useOrbizSpace();
 
     return useCallback(async (rootNoteId: NoteId, defaultKind?: NoteKind) => {
+        const linkKeys = defaultKind ? noteSemanticOutlinkKeysMap[defaultKind] : anyNoteSemanticOutlinksKeys;
         const linkKey = await openSelectInput({
             title: "Select outlink key",
-            options: defaultKind ? noteSemanticOutlinkKeysMap[defaultKind] : [...anyNoteSemanticOutlinksKeys],
+            options: linkKeys.map(key => ({ value: key, label: noteSemanticLinkLabelMap["outlink"][key] })),
         });
         if (linkKey === undefined) {
             return;

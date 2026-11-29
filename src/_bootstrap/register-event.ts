@@ -1,7 +1,7 @@
 /* eslint-disable no-restricted-imports -- bootstrap内では許可 */
 
 import { MarkdownView, Plugin, TAbstractFile, TFile, Workspace } from "obsidian";
-import { ORBIZ } from "../_shared/const";
+import { ORBIZ, PATH_SEPARATOR } from "../_shared/const";
 import { Path } from "../_shared/path.vo";
 import { extractFolderAndBaseName, joinLines } from "../_shared/utils";
 import { UtilsFacades } from "../_shared/utils-facades";
@@ -61,7 +61,9 @@ export function registerEvent(
     plugin.registerEvent(
         mc.on("changed", (file, _, cache) => {
             try {
-                if (file.path.startsWith(ORBIZ)) {
+                if (file.path.startsWith(
+                    `${ORBIZ}${PATH_SEPARATOR}${storeMap.orbizSettingStore.getSpaceName()}`
+                )) {
                     const notePath = NotePath.tryFrom(file.path);
                     if (notePath) {
                         const cachedNote = orbizFileCache.findNote(notePath);

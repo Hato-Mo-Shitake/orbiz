@@ -355,6 +355,9 @@ async function handleNewFileCreatedInbox({
                 noteId: rootNoteIdWithLinkKey.id,
                 addSemanticOutlinks: { [rootNoteIdWithLinkKey.linkKey]: newNote.id }
             });
+
+            storeMap.activeOrbizFileHistoryStore.set(newNote.id);
+            await orbizSpace.openFile(newNote.path.value);
         }
     }
 }

@@ -2,7 +2,6 @@ import { Path } from "../../_shared/path.vo"
 import { ModalProps } from "../../app/modal.types"
 import { OrbizResolver } from "../../app/orbiz-resolver.types"
 import { OrbizSpace } from "../../app/orbiz-space.types"
-import { ActiveOrbizFileHistoryStore } from "../../app/stores/active-orbiz-file-history-store"
 import { IndexMap } from "../../app/stores/store.types"
 import { CommandMap, QueryMap } from "../../app/workflows"
 import { AnyNote } from "../../domain/note"
@@ -16,7 +15,7 @@ type Props = {
     onSubmit: (value: AnyNote) => void,
     orbizSpace: OrbizSpace,
     // latestActiveOrbizFileStore: LatestActiveOrbizFileStore,
-    activeOrbizFileHistoryStore: ActiveOrbizFileHistoryStore,
+    // activeOrbizFileHistoryStore: ActiveOrbizFileHistoryStore,
     commandMap: CommandMap,
     queryMap: QueryMap,
     orbizResolver: OrbizResolver,
@@ -30,7 +29,7 @@ export function renderNoteAdaptorModal({
     indexMap,
     commandMap,
     queryMap,
-    activeOrbizFileHistoryStore,
+    // activeOrbizFileHistoryStore,
     // latestActiveOrbizFileStore,
     defaultParams,
     onSubmit,
@@ -49,9 +48,6 @@ export function renderNoteAdaptorModal({
                 defaultParams={defaultParams}
                 onAdapted={async (note) => {
                     onSubmit(note);
-                    activeOrbizFileHistoryStore.set(note.id);
-                    // latestActiveOrbizFileStore.setActivePath(note.path.value);
-                    await orbizSpace.openFile(note.path);
                     onClose();
                 }}
             />

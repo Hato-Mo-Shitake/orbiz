@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { AllAnyNoteMetadata, NewCreatoriumParams, NewFaqParams, NewGalleryNoteParams, NewKnowledgeNoteParams, NewMemoNoteParams, NewNoticeNoteParams, NewScheduleNoteParams, NewTaskNoteParams, NoteIdList, NoteKind, NoteName, NotePriority, NoteTagList, NoteWeight } from "../../../../../domain/note";
+import { AllAnyNoteMetadata, NewCreatoriumParams, NewFaqParams, NewGalleryNoteParams, NewKnowledgeNoteParams, NewMemoNoteParams, NewNoticeNoteParams, NewScheduleNoteParams, NewTaskNoteParams, NoteIdList, NoteKind, NoteName, NotePriority, NoteTagList, NoteWeight, TaskStatus } from "../../../../../domain/note";
 import { useGetNoteIdsByName } from "../query/use-get-note-id-by-name";
 
 export function useCreateCreateNoteRequest(
@@ -84,6 +84,9 @@ export function useCreateCreateNoteRequest(
                     startedAt,
                     dueAt,
                     resolvedAt,
+                    // NOTE: 一旦、作成時は固定でinProgressに。
+                    // TODO: 後に再検討。
+                    status: TaskStatus.from("inProgress"),
                 }
                 return request;
             }

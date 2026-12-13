@@ -5,6 +5,7 @@ import { constructNote, createAnyNote, removeSemanticOutlinks, toAllAnyEntryDto,
 import { extractNoteDate, extractNoteDateRecord, extractNoteDates, extractNoteSemanticOutlinks, extractNoteSemanticOutlinksRecord, extractPriority, extractWeight, } from "./internal/any-note/extract-note-field.service";
 import { hasCreators, hasDueAt, hasPriority, hasResolvedAt, hasStartedAt, hasTaskStatus, hasWeight } from "./internal/any-note/has-note-field.service";
 import { groupNotesByDate, groupNotesByKind, toTreeBySemanticLink } from "./internal/any-note/note-collection.service";
+import { validateCreatedNote, validateUpdatedNote } from "./internal/any-note/validate-note.service";
 
 
 export { Note } from "./internal/note";
@@ -27,8 +28,8 @@ export type { BoardNoteKind, MyNoteKind, NoteCoreDateKey, NoteEntry, NoteKind, N
  */
 export { CreatoriumNote } from "./internal/my-note/creatorium/creatorium-note";
 export { FaqNote } from "./internal/my-note/faq/faq-note";
-export { GalleryNote } from "./internal/my-note/gallery/gallery-note";
-export type { GalleryNoteEntry, GalleryNoteSemanticOutLinksKey } from "./internal/my-note/gallery/gallery-note.types";
+// export { GalleryNote } from "./internal/my-note/gallery/gallery-note";
+// export type { GalleryNoteEntry, GalleryNoteSemanticOutLinksKey } from "./internal/my-note/gallery/gallery-note.types";
 export { KnowledgeNote } from "./internal/my-note/knowledge/knowledge-note";
 export type { KnowledgeNoteEntry } from "./internal/my-note/knowledge/knowledge-note.types";
 export { noteWeightList } from "./internal/my-note/my-note.const";
@@ -53,7 +54,7 @@ export { TaskStatus } from "./internal/board-note/task/task-status";
  */
 // export type { FilterAnyNoteCondition, FilterBoardNoteCondition, FilterGalleryNoteCondition, FilterKnowledgeNoteCondition, FilterMyNoteCondition, FilterNoteCondition, FilterTaskNoteCondition } from "./internal/any-note/any-note-filter.types";
 export { anyNoteDateKeys, anyNoteSemanticDateKeys, anyNoteSemanticOutlinksKeys, isAnyNoteSemanticOutlinksKey, noteDatesKeysMap, noteSemanticDateKeysMap, noteSemanticOutlinkKeysMap } from "./internal/any-note/any-note.const";
-export type { AllAnyNoteMetadata, AnyNote, AnyNoteDateKey, AnyNoteEntry, AnyNoteSemanticDateKey, AnyNoteSemanticDateRecord, AnyNoteSemanticOutlinksKey, AnyNoteSemanticOutlinksRecord, NewAnyNoteParams, NewCreatoriumParams, NewFaqParams, NewGalleryNoteParams, NewKnowledgeNoteParams, NewMemoNoteParams, NewNoticeNoteParams, NewScheduleNoteParams, NewTaskNoteParams, NoteFilter } from "./internal/any-note/any-note.types";
+export type { AllAnyNoteMetadata, AnyNote, AnyNoteDateKey, AnyNoteEntry, AnyNoteSemanticDateKey, AnyNoteSemanticDateRecord, AnyNoteSemanticOutlinksKey, AnyNoteSemanticOutlinksRecord, NewAnyNoteParams, NewCreatoriumParams, NewFaqParams, NewKnowledgeNoteParams, NewMemoNoteParams, NewNoticeNoteParams, NewScheduleNoteParams, NewTaskNoteParams, NoteFilter } from "./internal/any-note/any-note.types";
 export { NoteCollection } from "./internal/any-note/note-collection";
 export { NoteTreeCollection } from "./internal/any-note/note-tree-collection";
 // service
@@ -88,6 +89,9 @@ export class AnyNoteDS {
     static toTreeBySemanticLink = toTreeBySemanticLink
     static groupNotesByKind = groupNotesByKind
     static groupNotesByDate = groupNotesByDate;
+
+    static validateCreatedNote = validateCreatedNote;
+    static validateUpdatedNote = validateUpdatedNote;
 }
 
 /* eslint-enable no-restricted-imports -- indexでは無視 */

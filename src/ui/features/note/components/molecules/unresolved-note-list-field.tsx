@@ -21,6 +21,9 @@ export function UnresolvedNoteListField({ unresolvedNotes }: { unresolvedNotes: 
 
     return <>
         <Field label="Unresolved" labelSize="lg">
+            {noticeNotes && <Field label="notice">
+                {renderNoteList(noticeNotes)}
+            </Field>}
             {taskNotes && <Field label="task: due">
                 <NoteListByDueAtField
                     notes={taskNotes}
@@ -31,9 +34,7 @@ export function UnresolvedNoteListField({ unresolvedNotes }: { unresolvedNotes: 
                     notes={scheduleNotes}
                 />
             </Field>}
-            {noticeNotes && <Field label="notice">
-                {renderNoteList(noticeNotes)}
-            </Field>}
+
             {memoNotes && <Field label="memo">
                 {renderNoteList(memoNotes)}
             </Field>}

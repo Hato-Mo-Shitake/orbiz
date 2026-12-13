@@ -202,7 +202,7 @@ export async function initializeNoteIndex(
         tagList: NoteTagList.fromStringSet(draftTagList),
         nameRegistry,
         noteNameListMap: {
-            gallery: getNameList("gallery"),
+            // gallery: getNameList("gallery"),
             knowledge: getNameList("knowledge"),
             creatorium: getNameList("creatorium"),
             faq: getNameList("faq"),

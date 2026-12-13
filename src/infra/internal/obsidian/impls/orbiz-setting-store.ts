@@ -1,12 +1,15 @@
 import { Plugin } from "obsidian";
-import { orbizSettingDefault } from "../../../../_shared/const";
+import { ORBIZ, orbizSettingDefault } from "../../../../_shared/const";
 import { IssueError } from "../../../../_shared/error";
+import { Path } from "../../../../_shared/path.vo";
 import { Unsubscribe } from "../../../../_shared/types";
 import { HandleOrbizSettingChanged, OrbizSetting, OrbizSettingStore } from "../../../../app/stores/orbiz-setting-store.types";
 
 export class ObsidianOrbizSettingStore implements OrbizSettingStore {
     private _setting: OrbizSetting | undefined;
     private readonly _listeners: Set<HandleOrbizSettingChanged> = new Set();
+
+    private _spaceFolder: Path | undefined;
 
     $_ini = false;
     constructor(
@@ -31,6 +34,15 @@ export class ObsidianOrbizSettingStore implements OrbizSettingStore {
     getSpaceName(): string {
         return this.get().spaceName;
     }
+    getSpaceFolder(): Path {
+        if (!this._spaceFolder) {
+            this._spaceFolder = Path.fromStringArray([
+                ORBIZ,
+                this.getSpaceName(),
+            ]);
+        }
+        return this._spaceFolder;
+    }
 
     async initialize(): Promise<void> {
         await this._load();
@@ -42,6 +54,10 @@ export class ObsidianOrbizSettingStore implements OrbizSettingStore {
         this._setting = Object.assign({}, orbizSettingDefault,
             data
         );
+        this._spaceFolder = Path.fromStringArray([
+            ORBIZ,
+            this._setting.spaceName,
+        ]);
     }
 
     async saveSpaceName(spaceName: string): Promise<void> {

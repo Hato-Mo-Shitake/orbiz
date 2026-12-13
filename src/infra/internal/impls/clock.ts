@@ -91,7 +91,7 @@ export class ClockImpl implements Clock {
             ? date.getUTCDay()
             : date.getDay();
 
-        return ["日", "月", "火", "水", "木", "金", "日"][day] as WeekDay;
+        return ["日", "月", "火", "水", "木", "金", "土"][day] as WeekDay;
     }
 
     toYMD(date: Date): PlainYMD {

@@ -1,7 +1,7 @@
 import { FrontMatterCache } from "obsidian";
 import { DateTime } from "../../../../_shared/date-time.vo";
 import { IssueError } from "../../../../_shared/error";
-import { AnyNote, CreatoriumNote, FaqNote, GalleryNote, isNoteKind, KnowledgeNote, MemoNote, NoteId, NoteIdList, NotePath, NotePriority, NoteTagList, NoteWeight, NoticeNote, ScheduleNote, TaskNote, TaskStatus } from "../../../../domain/note";
+import { AnyNote, CreatoriumNote, FaqNote, isNoteKind, KnowledgeNote, MemoNote, NoteId, NoteIdList, NotePath, NotePriority, NoteTagList, NoteWeight, NoticeNote, ScheduleNote, TaskNote, TaskStatus } from "../../../../domain/note";
 import { validateInteger, validateString, validateStringArrayOrEmpty, validateStringOrEmpty, validateStringOrNull } from "./validate-fm-value";
 
 
@@ -65,7 +65,6 @@ export function constructNoteByFm(
 
     switch (kind) {
         case "knowledge":
-        case "gallery":
         case "creatorium":
         case "faq":
             {
@@ -77,17 +76,20 @@ export function constructNoteByFm(
                         return KnowledgeNote.construct({
                             ...baseProps,
                             kind,
-                            weight
-                        });
-                    case "gallery":
-                        return GalleryNote.construct({
-                            ...baseProps,
-                            kind,
                             weight,
                             creators: NoteIdList.fromStringArray(
                                 validateStringArrayOrEmpty(fm, "creators")
                             )
                         });
+                    // case "gallery":
+                    //     return GalleryNote.construct({
+                    //         ...baseProps,
+                    //         kind,
+                    //         weight,
+                    //         creators: NoteIdList.fromStringArray(
+                    //             validateStringArrayOrEmpty(fm, "creators")
+                    //         )
+                    //     });
                     case "creatorium":
                         return CreatoriumNote.construct({
                             ...baseProps,

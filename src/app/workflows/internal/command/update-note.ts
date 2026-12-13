@@ -2,7 +2,7 @@
 import { IssueError } from "../../../../_shared/error";
 import { AsyncCommit, Commit, Unsubscribe } from "../../../../_shared/types";
 import { UtilsFacades } from "../../../../_shared/utils-facades";
-import { AnyNote, AnyNoteDS, AnyNoteSemanticOutlinksKey, anyNoteSemanticOutlinksKeys, AnyNoteSemanticOutlinksRecord, NoteId, NoteIdList, NotePath } from "../../../../domain/note";
+import { AnyNote, AnyNoteDS, AnyNoteSemanticOutlinksKey, anyNoteSemanticOutlinksKeys, AnyNoteSemanticOutlinksRecord, NoteId, NoteIdList, NoteName, NotePath } from "../../../../domain/note";
 import { DRecordIo } from "../../../io/d-record-io.types";
 import { NoteIo } from "../../../io/note-io.types";
 import { OrbizResolver } from "../../../orbiz-resolver.types";
@@ -13,8 +13,8 @@ import { OrbizSettingIndex } from "../../../stores/orbiz-setting-store.types";
 import { RenamedFileValidationStore } from "../../../stores/renamed-file-history-store";
 import { assignNoteToDRecords } from "../sub-command/assign-note-to-d-records";
 import { createCommandCommit } from "../sub-command/handle-command";
+import { getNotes } from "../sub-query/get-notes";
 import { readNote } from "../sub-query/read-note";
-import { validateNoteNameDuplicated, validateNoteSemanticLinks } from "../sub-query/validate-note";
 import { SaveDRecord } from "./save-d-record";
 
 type Deps = {
@@ -129,11 +129,14 @@ export class UpdateNote {
                     message: `Not found not, path: ${path}`
                 });
             }
-            if (!newNote.name.equals(originalNote.name)) {
-                validateNoteNameDuplicated(noteStore)(newNote);
-            }
-
-            validateNoteSemanticLinks(orbizResolver, noteStore)(newNote);
+            AnyNoteDS.validateUpdatedNote({
+                existsName: (name: NoteName) => noteStore.findIdByName(name.value) !== undefined,
+                getNotes: (ids: NoteIdList) => getNotes(orbizResolver, noteStore)(ids),
+            })
+            // if (!newNote.name.equals(originalNote.name)) {
+            //     validateNoteNameDuplicated(noteStore)(newNote);
+            // }
+            // validateNoteSemanticLinks(orbizResolver, noteStore)(newNote);
 
             if (!newNote.path.equals(originalNote.path)) {
                 commitStack.push(() => {

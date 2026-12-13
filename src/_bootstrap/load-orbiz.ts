@@ -71,6 +71,7 @@ export async function loadOrbiz(
                 activeView,
                 deps.orbizResolver,
                 deps.storeMap.activeOrbizFileHistoryStore,
+                deps.storeMap.orbizSettingStore,
             )
         }
 

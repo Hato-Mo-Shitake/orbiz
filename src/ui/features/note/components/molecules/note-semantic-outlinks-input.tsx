@@ -7,7 +7,7 @@ import { Field } from "../../../../shared/components/molecules/field";
 import { labelWithChanged } from "../../../../shared/components/molecules/label-with-changed";
 import { MultiSelectStack } from "../../../../shared/components/molecules/multi-select-stack";
 import { useFindNoteIdByName } from "../../hooks/query/use-get-note-id-by-name";
-import { useExtractNoteSemanticOutlinkNamesRecord } from "../../hooks/use-extract-from-note";
+import { useGetNoteNames } from "../../hooks/query/use-get-note-name";
 import { noteSemanticLinkLabelMap } from "../note.const";
 import { NoteNameSuggestInput } from "./note-name-suggest-input";
 import { NoteSemanticLinkKeySelect } from "./note-semantic-outlinks-key-select";
@@ -29,7 +29,8 @@ export const NoteSemanticOutlinksInput = ({
     onChange,
 }: Props) => {
     const findIdByName = useFindNoteIdByName();
-    const extractOutlinkNames = useExtractNoteSemanticOutlinkNamesRecord();
+    // const extractOutlinkNames = useExtractNoteSemanticOutlinkNamesRecord();
+    const getNoteNames = useGetNoteNames();
 
     const originalOutlinks: AnyNoteSemanticOutlinksRecord = originalNote
         ? AnyNoteDS.extractNoteSemanticOutlinksRecord(originalNote)
@@ -39,12 +40,14 @@ export const NoteSemanticOutlinksInput = ({
             "creators": undefined,
         }
     const [selectNoteNames, setSelectNoteNames] = useState<Record<AnyNoteSemanticOutlinksKey, readonly string[]>>(() => {
-        if (originalNote !== undefined) {
-            const namesRecord = extractOutlinkNames(originalNote);
+        if (outlinks !== undefined) {
             return {
-                "belongsTo": namesRecord["belongsTo"]?.value ?? [],
-                "references": namesRecord["references"]?.value ?? [],
-                "creators": namesRecord["creators"]?.value ?? [],
+                "belongsTo": outlinks["belongsTo"]
+                    ? getNoteNames(outlinks["belongsTo"]).value : [],
+                "references": outlinks["references"]
+                    ? getNoteNames(outlinks["references"]).value : [],
+                "creators": outlinks["creators"]
+                    ? getNoteNames(outlinks["creators"]).value : [],
             }
         } else {
             return {

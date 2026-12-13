@@ -9,7 +9,6 @@ import { TaskNoteEntry } from "../board-note/task/task-note.types";
 import { TaskStatus } from "../board-note/task/task-status";
 import { CreatoriumNoteEntry } from "../my-note/creatorium/creatorium-note.types";
 import { FaqNoteEntry } from "../my-note/faq/faq-note.types";
-import { GalleryNoteEntry } from "../my-note/gallery/gallery-note.types";
 import { KnowledgeNoteEntry } from "../my-note/knowledge/knowledge-note.types";
 import { AnyMyNote, AnyMyNoteEntry } from "../my-note/my-note.types";
 import { NoteWeight } from "../my-note/note-weight.vo";
@@ -27,14 +26,14 @@ import { anyNoteDateKeys, anyNoteSemanticDateKeys, anyNoteSemanticOutlinksKeys }
  * New note params for create or update
  */
 export type NewAnyNoteParams =
-    | NewKnowledgeNoteParams | NewGalleryNoteParams | NewCreatoriumParams | NewFaqParams
+    | NewKnowledgeNoteParams | NewCreatoriumParams | NewFaqParams
     | NewTaskNoteParams | NewScheduleNoteParams | NewNoticeNoteParams | NewMemoNoteParams;
 
 type omitType = "id" | "createdAt" | "entryModifiedAt" | "path" | "entryVersion";
 type NewNoteParams<TEntry> = Omit<TEntry, omitType> & { name: NoteName };
 
 export type NewKnowledgeNoteParams = Omit<KnowledgeNoteEntry, omitType> & { name: NoteName };
-export type NewGalleryNoteParams = NewNoteParams<GalleryNoteEntry>;
+// export type NewGalleryNoteParams = NewNoteParams<GalleryNoteEntry>;
 export type NewCreatoriumParams = NewNoteParams<CreatoriumNoteEntry>;
 export type NewFaqParams = NewNoteParams<FaqNoteEntry>;
 

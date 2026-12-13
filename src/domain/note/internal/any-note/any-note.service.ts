@@ -7,7 +7,6 @@ import { ScheduleNote } from "../board-note/schedule/schedule-note";
 import { TaskNote } from "../board-note/task/task-note";
 import { CreatoriumNote } from "../my-note/creatorium/creatorium-note";
 import { FaqNote } from "../my-note/faq/faq-note";
-import { GalleryNote } from "../my-note/gallery/gallery-note";
 import { KnowledgeNote } from "../my-note/knowledge/knowledge-note";
 import { NoteIdList } from "../note-id-list.vo";
 import { NoteId } from "../note-id.vo";
@@ -74,7 +73,6 @@ export function updateAnyNote(
 
     switch (newKind) {
         case "knowledge":
-        case "gallery":
         case "creatorium":
         case "faq":
             {
@@ -89,16 +87,9 @@ export function updateAnyNote(
                         });
                     }
                     case "knowledge": {
-                        return KnowledgeNote.construct({
-                            ...newBaseEntry,
-                            kind: newKind,
-                            weight,
-                        });
-                    }
-                    case "gallery": {
                         const creators = newMetadata?.creators
                             ?? (hasCreators(note) ? note.creators : NoteIdList.empty());
-                        return GalleryNote.construct({
+                        return KnowledgeNote.construct({
                             ...newBaseEntry,
                             kind: newKind,
                             weight,
@@ -249,9 +240,6 @@ export const constructNote = (entry: AnyNoteEntry): AnyNote => {
     switch (entry.kind) {
         case "knowledge": {
             return KnowledgeNote.construct(entry);
-        }
-        case "gallery": {
-            return GalleryNote.construct(entry);
         }
         case "creatorium": {
             return CreatoriumNote.construct(entry);

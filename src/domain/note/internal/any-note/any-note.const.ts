@@ -4,7 +4,6 @@ import { scheduleNoteDateKeys, scheduleNoteSemanticDateKeys, scheduleNoteSemanti
 import { taskNoteDateKeys, taskNoteSemanticDateKeys, taskNoteSemanticOutlinksKeys } from "../board-note/task/task-note.const";
 import { creatoriumNoteDateKeys, creatoriumNoteSemanticDateKeys, creatoriumNoteSemanticOutlinksKeys } from "../my-note/creatorium/creatorium-note.const";
 import { faqNoteDateKeys, faqNoteSemanticDateKeys, faqNoteSemanticOutlinksKeys } from "../my-note/faq/faq-note.const";
-import { galleryNoteDateKeys, galleryNoteSemanticDateKeys, galleryNoteSemanticOutlinksKeys } from "../my-note/gallery/gallery-note.const";
 import { knowledgeNoteDateKeys, knowledgeNoteSemanticDateKeys, knowledgeNoteSemanticOutlinksKeys } from "../my-note/knowledge/knowledge-note.const";
 import { noteCoreDateKeys, noteSemanticOutlinksKeys } from "../note.const";
 import { NoteKind } from "../note.types";
@@ -34,7 +33,7 @@ export function isAnyNoteSemanticOutlinksKey(key: unknown): key is AnyNoteSemant
 
 export const noteSemanticOutlinkKeysMap: Record<NoteKind, AnyNoteSemanticOutlinksKey[]> = {
     "knowledge": [...knowledgeNoteSemanticOutlinksKeys],
-    "gallery": [...galleryNoteSemanticOutlinksKeys],
+    // "gallery": [...galleryNoteSemanticOutlinksKeys],
     "creatorium": [...creatoriumNoteSemanticOutlinksKeys],
     "faq": [...faqNoteSemanticOutlinksKeys],
 
@@ -47,7 +46,7 @@ export const noteSemanticOutlinkKeysMap: Record<NoteKind, AnyNoteSemanticOutlink
 
 export const noteSemanticDateKeysMap: Record<NoteKind, AnyNoteSemanticDateKey[]> = {
     "knowledge": [...knowledgeNoteSemanticDateKeys],
-    "gallery": [...galleryNoteSemanticDateKeys],
+    // "gallery": [...galleryNoteSemanticDateKeys],
     "creatorium": [...creatoriumNoteSemanticDateKeys],
     "faq": [...faqNoteSemanticDateKeys],
 
@@ -58,7 +57,7 @@ export const noteSemanticDateKeysMap: Record<NoteKind, AnyNoteSemanticDateKey[]>
 }
 export const noteDatesKeysMap: Record<NoteKind, AnyNoteDateKey[]> = {
     "knowledge": [...knowledgeNoteDateKeys],
-    "gallery": [...galleryNoteDateKeys],
+    // "gallery": [...galleryNoteDateKeys],
     "creatorium": [...creatoriumNoteDateKeys],
     "faq": [...faqNoteDateKeys],
 

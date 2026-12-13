@@ -3,7 +3,7 @@
 import { MarkdownView, Plugin, TAbstractFile, TFile, Workspace } from "obsidian";
 import { ORBIZ, PATH_SEPARATOR } from "../_shared/const";
 import { Path } from "../_shared/path.vo";
-import { extractFolderAndBaseName, joinLines } from "../_shared/utils";
+import { joinLines } from "../_shared/utils";
 import { UtilsFacades } from "../_shared/utils-facades";
 import { OrbizResolver } from "../app/orbiz-resolver.types";
 import { OrbizSpace } from "../app/orbiz-space.types";
@@ -62,7 +62,7 @@ export function registerEvent(
         mc.on("changed", (file, _, cache) => {
             try {
                 if (file.path.startsWith(
-                    `${ORBIZ}${PATH_SEPARATOR}${storeMap.orbizSettingStore.getSpaceName()}`
+                    storeMap.orbizSettingStore.getSpaceFolder().value
                 )) {
                     const notePath = NotePath.tryFrom(file.path);
                     if (notePath) {
@@ -91,22 +91,53 @@ export function registerEvent(
 
                             const ids: string[] = [];
                             for (const link of outlinks) {
-                                // NOTE: orbiz/notes 以外のファイルでnoteにあるものと同名のファイルの内部リンクが置かれることも考慮し, 
-                                //  folderNameが存在して尚且つnotesではない場合は弾く。
-                                const [folderName, baseName] = extractFolderAndBaseName(link);
-                                if (folderName && folderName !== NotePath.getFolderName()) continue;
-                                const id = storeMap.noteStore.findIdByName(baseName);
-                                if (id) ids.push(id);
+                                // TODO: orbiz/notes 以外のファイルでnoteにあるものと同名のファイルの内部リンクが置かれることも考慮してややこしい処理になっている。そのうち整理したい。
+                                if (!link.includes(PATH_SEPARATOR)) {
+                                    const id = storeMap.noteStore.findIdByName(link);
+                                    if (id) ids.push(id);
+                                    continue;
+                                }
+
+                                let path;
+                                if (link.endsWith('.md')) {
+                                    path = Path.tryFrom(link);
+                                } else {
+                                    path = Path.tryFrom(`${link}.md`)
+                                }
+
+                                if (!path) {
+                                    continue;
+                                }
+
+                                const notePath = NotePath.tryFrom(path);
+                                if (notePath) {
+                                    if (
+                                        storeMap.orbizSettingStore.getSpaceName() === notePath?.spaceName
+                                    ) {
+                                        const id = storeMap.noteStore.findIdByName(path.baseName);
+                                        if (id) ids.push(id);
+                                    }
+                                }
+
+                                // NOTE: 2026/faq.md でフルパスのような同経路pathが別に存在する場合ご検知するから、以下のような処理は一旦無しとする。
+                                //  unsemantic outlinksの検知の条件は、name単体かnotePathと判定できる時のみとする。
+
+                                // const id = storeMap.noteStore.findIdByName(path.baseName);
+                                // if (!id) continue;
+                                // const targetNotePathString = storeMap.noteStore.getPath(id);
+                                // const targetNotePath = Path.from(targetNotePathString);
+                                // if (targetNotePath.hasSameTrailingPath(path)) {
+                                //     if (id) ids.push(id);
+                                // }
                             }
 
                             return NoteIdList.fromStringArray(ids);
                         })();
 
-                        const unsemanticOutlinks = outlinks?.remove(
-                            AnyNoteDS.extractNoteSemanticOutlinks(note) ?? NoteIdList.empty()
-                        )
-
-                        if (note.entryVersion !== 1) {
+                        if (outlinks) {
+                            const unsemanticOutlinks = outlinks?.remove(
+                                AnyNoteDS.extractNoteSemanticOutlinks(note) ?? NoteIdList.empty()
+                            )
                             storeMap.noteStore.updateUnsemanticOutlinks(note.id, unsemanticOutlinks);
                         }
                     }
@@ -197,7 +228,12 @@ export function registerEvent(
 
                 const view = leaf?.view;
                 if (view instanceof MarkdownView) {
-                    onMarkdownViewActive(view, orbizResolver, storeMap.activeOrbizFileHistoryStore)
+                    onMarkdownViewActive(
+                        view,
+                        orbizResolver,
+                        storeMap.activeOrbizFileHistoryStore,
+                        storeMap.orbizSettingStore,
+                    )
                     // const path = leaf.view.file?.path;
                     // const containerEl = leaf.view.containerEl;
                     // if (path?.startsWith(ORBIZ)) {

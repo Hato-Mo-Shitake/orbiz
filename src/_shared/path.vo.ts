@@ -27,6 +27,14 @@ export class Path extends ValueObject<PathSegment[]> {
         return Path.from(Path.toJoinString(path));
     }
 
+    static tryFrom(path: string | PathSegment[]): Path | undefined {
+        try {
+            return this.from(path);
+        } catch {
+            return undefined;
+        }
+    }
+
     static from(path: string | PathSegment[]): Path {
         if (typeof path === "string") {
             const segments = Path.toPathSegments(path);
@@ -121,6 +129,22 @@ export class Path extends ValueObject<PathSegment[]> {
         }
 
         return true;
+    }
+
+    hasSameTrailingPath(other: Path): boolean {
+        const a = this._value;
+        const b = other._value;
+
+        const shorter = a.length <= b.length ? a : b;
+        const longer = a.length > b.length ? a : b;
+
+        if (shorter.length === 0) return true;
+
+        const offset = longer.length - shorter.length;
+
+        return shorter.every((segment, index) => {
+            return segment.equals(longer[offset + index]);
+        });
     }
 
     withSegment(segment: PathSegment, index: number): Path {

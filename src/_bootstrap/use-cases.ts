@@ -1,19 +1,20 @@
 import { MarkdownView } from "obsidian";
-import { ORBIZ } from "../_shared/const";
 import { Path } from "../_shared/path.vo";
 import { extractBaseNameFromPath } from "../_shared/utils";
 import { OrbizResolver } from "../app/orbiz-resolver.types";
 import { ActiveOrbizFileHistoryStore } from "../app/stores/active-orbiz-file-history-store";
+import { OrbizSettingIndex } from "../app/stores/orbiz-setting-store.types";
 import { DRecordId } from "../domain/note-sub/d-record";
 
 export function onMarkdownViewActive(
     view: MarkdownView,
     orbizResolver: OrbizResolver,
     activeOrbizFileHistoryStore: ActiveOrbizFileHistoryStore,
+    orbizSettingIndex: OrbizSettingIndex,
 ) {
     const path = view.file?.path;
     const containerEl = view.containerEl;
-    if (path?.startsWith(ORBIZ)) {
+    if (path?.startsWith(orbizSettingIndex.getSpaceFolder().value)) {
         const id = orbizResolver.findId(Path.from(path));
         if (id) {
             activeOrbizFileHistoryStore.set(id);

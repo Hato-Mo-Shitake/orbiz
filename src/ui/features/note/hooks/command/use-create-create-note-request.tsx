@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { AllAnyNoteMetadata, NewCreatoriumParams, NewFaqParams, NewGalleryNoteParams, NewKnowledgeNoteParams, NewMemoNoteParams, NewNoticeNoteParams, NewScheduleNoteParams, NewTaskNoteParams, NoteIdList, NoteKind, NoteName, NotePriority, NoteTagList, NoteWeight, TaskStatus } from "../../../../../domain/note";
+import { AllAnyNoteMetadata, NewCreatoriumParams, NewFaqParams, NewKnowledgeNoteParams, NewMemoNoteParams, NewNoticeNoteParams, NewScheduleNoteParams, NewTaskNoteParams, NoteIdList, NoteKind, NoteName, NotePriority, NoteTagList, NoteWeight, TaskStatus } from "../../../../../domain/note";
 import { useGetNoteIdsByName } from "../query/use-get-note-id-by-name";
 
 export function useCreateCreateNoteRequest(
@@ -33,21 +33,12 @@ export function useCreateCreateNoteRequest(
 
 
         switch (kind) {
-            case "gallery": {
-                const request: NewGalleryNoteParams = {
-                    ...baseRequest,
-                    kind: "gallery",
-                    weight,
-                    creators: metadata?.creators ?? emptyIdList
-                }
-                return request;
-
-            }
             case "knowledge": {
                 const request: NewKnowledgeNoteParams = {
                     ...baseRequest,
                     kind: "knowledge",
                     weight,
+                    creators: metadata?.creators ?? emptyIdList
                 }
                 return request;
             }

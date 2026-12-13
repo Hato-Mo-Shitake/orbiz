@@ -20,7 +20,7 @@ const RESOLVED_NOTE_KINDS = ["task", "schedule", "notice", "memo", "faq"];
 export function NoteListByKindField({
     label,
     notes,
-    displayKinds = ["task", "schedule", "notice", "memo", "faq", "knowledge", "creatorium", "gallery"]
+    displayKinds = ["task", "schedule", "notice", "memo", "faq", "knowledge", "creatorium"]
 }: Props) {
     const notesByKind = notes ? AnyNoteDS.groupNotesByKind(notes) : undefined;
 

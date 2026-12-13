@@ -98,9 +98,9 @@ export function registerEvent(
                                     continue;
                                 }
 
-                                let path;
+                                let path: Path | undefined;
                                 if (link.endsWith('.md')) {
-                                    path = Path.tryFrom(link);
+                                    path = Path.tryFrom(link);;
                                 } else {
                                     path = Path.tryFrom(`${link}.md`)
                                 }

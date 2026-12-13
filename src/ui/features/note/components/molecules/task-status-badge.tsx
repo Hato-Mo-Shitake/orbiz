@@ -7,7 +7,7 @@ export function TaskStatusBadge({ note }: { note: AnyNote }) {
     const status = useNoteTaskStatus(note);
     switch (status?.value) {
         case "inProgress":
-            return null;
+            return <Badge label={status.value} colorSchema="error" variant="outline" />;
         case "waiting":
             return <Badge label={status.value} colorSchema="warning" variant="outline" />
         case "onHold":

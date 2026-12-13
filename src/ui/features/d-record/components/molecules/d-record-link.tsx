@@ -30,6 +30,12 @@ export const DRecordLink = ({ src, format = "yyyy/MM/dd(JaE)", onOpened, variant
     const createDRecord = useCreateDRecord();
 
     const handelCreate = async () => {
+        const dRecord = find(src);
+        if (dRecord) {
+            setDRecord(dRecord);
+            return;
+        }
+
         const ok = await openBool("d-record is not found. create new?");
         if (ok) {
             const dRecord = await createDRecord(src);

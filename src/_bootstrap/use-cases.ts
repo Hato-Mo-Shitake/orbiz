@@ -28,15 +28,19 @@ export function onMarkdownViewActive(
         const inlineTitleEl = containerEl.querySelector(".inline-title");
         const orbizInlineTitleEl = containerEl.querySelector(".orbiz-inline-title");
         if (inlineTitleEl && !orbizInlineTitleEl) {
-            const newEl = containerEl.createEl("input", {
+            const newEl = containerEl.createDiv({
                 cls: "orbiz-inline-title",
-                value: displayName,
-            });
-            newEl.setAttr("readonly", true);
+            })
+            // const newEl = containerEl.createEl("input", {
+
+            //     value: displayName,
+            // });
+            newEl.textContent = displayName;
+            // newEl.setAttr("readonly", true);
 
             inlineTitleEl.after(newEl);
-        } else if (orbizInlineTitleEl instanceof HTMLInputElement) {
-            orbizInlineTitleEl.value = displayName;
+        } else if (orbizInlineTitleEl instanceof HTMLDivElement) {
+            orbizInlineTitleEl.textContent = displayName;
             orbizInlineTitleEl.removeClass("d-none");
         }
     } else {

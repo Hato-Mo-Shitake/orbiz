@@ -3,16 +3,31 @@ import { Listener } from "../../../../../_shared/types";
 import { NoteListIndex, NoteListType } from "../../../../../app/stores/note-store.types";
 import { NoteCollection } from "../../../../../domain/note";
 import { useIndex } from "../../../../context/use-context";
+import { useOnNoteChanged } from "../command/use-note-subscriber";
 import { useFindNotes } from "../query/use-get-notes";
 
 export function useNoteList(type: NoteListType) {
     const ids = useNoteIdList(type);
+    const onNoteChanged = useOnNoteChanged();
     const findNotes = useFindNotes();
     const [notes, setNotes] = useState<NoteCollection | undefined>(undefined);
 
     useEffect(() => {
         setNotes(findNotes(ids));
-    }, [ids, findNotes]);
+        const un = onNoteChanged((newNote, oldNote) => {
+            if (
+                newNote && (ids.has(newNote.id))
+                || (oldNote && (ids.has(oldNote.id)))
+            ) {
+                setNotes(findNotes(ids));
+            }
+        });
+
+        return () => {
+            un();
+        }
+
+    }, [ids, findNotes, onNoteChanged]);
 
     return notes;
 }

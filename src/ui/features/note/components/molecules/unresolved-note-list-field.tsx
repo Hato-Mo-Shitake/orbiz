@@ -113,9 +113,9 @@ function renderNoteList(notes: NoteCollection) {
     return <NoteList
         items={AnyNoteDS.toTreeBySemanticLink(notes, "belongsTo")}
         render={(note) => {
-            return <HStack>
-                <NoteLink noteId={note.id} variant="link" />
+            return <HStack gap={1}>
                 {AnyNoteDS.hasTaskStatus(note) && <TaskStatusBadge note={note} />}
+                <NoteLink noteId={note.id} variant="link" />
             </HStack>
         }}
         style={{ "marginTop": 0, "marginBottom": "0.5rem", "marginLeft": "0.5rem", "paddingLeft": "1rem" }}

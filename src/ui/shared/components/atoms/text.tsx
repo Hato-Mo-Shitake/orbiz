@@ -61,8 +61,10 @@ export const Text = ({
         color: colorMap[variant],
         fontWeight: weightMap[weight],
         lineHeight: 'var(--line-height-normal)',
-        whiteSpace: "pre-line",
-        cursor: onClick ? "pointer" : "default",
+        whiteSpace: "pre-wrap",
+        cursor: onClick ? "pointer" : "text",
+        userSelect: "text",
+        overflowWrap: "anywhere",
         ...(truncate && {
             overflow: 'hidden',
             textOverflow: 'ellipsis',

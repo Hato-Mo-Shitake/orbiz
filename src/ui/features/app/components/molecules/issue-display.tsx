@@ -1,22 +1,24 @@
 import { Issue } from "../../../../../app/stores/issue-store.types"
+import { VStack } from "../../../../shared/components/atoms/stack"
+import { Text } from "../../../../shared/components/atoms/text"
 
 type Props = {
     issue: Issue
 }
 
 export function IssueDisplay({ issue }: Props) {
-    return <div>
-        <div> title: {issue.title}</div>
-        <div>kind: {issue.kind}, severity: {issue.severity}</div>
-        <div>layer: {issue.layer}, location: {issue.location}</div>
-        <div>message: {issue.message}</div>
-        <div>isCommitIssue: {issue.isCommitIssue ? "true" : "false"}</div>
-        <div>occur: {issue.createdAt.toString("yyyy-MM-dd'T'HH:mm:ss")}</div>
+    return <VStack gap={0.5}>
+        <Text> title: {issue.title}</Text>
+        <Text>kind: {issue.kind}, severity: {issue.severity}</Text>
+        <Text>layer: {issue.layer}, location: {issue.location}</Text>
+        <Text>message: {issue.message}</Text>
+        <Text>isCommitIssue: {issue.isCommitIssue ? "true" : "false"}</Text>
+        <Text>occur: {issue.createdAt.toString("yyyy-MM-dd'T'HH:mm:ss")}</Text>
         {issue?.stackTrace &&
             < details >
                 <summary>stack</summary>
-                <div>{issue.stackTrace}</div>
+                <Text>{issue.stackTrace}</Text>
             </details>
         }
-    </div>
+    </VStack>
 }

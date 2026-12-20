@@ -1,48 +1,111 @@
+import { ReactNode } from "react";
 import { Fragment } from "react/jsx-runtime";
-import { AnyNoteDS, NoteCollection } from "../../../../../domain/note";
+import { AnyNoteDS, NoteCollection, NoteKind } from "../../../../../domain/note";
 import { DRecordId } from "../../../../../domain/note-sub/d-record";
 import { HStack } from "../../../../shared/components/atoms/stack";
 import { Text } from "../../../../shared/components/atoms/text";
+import { Tabs } from "../../../../shared/components/layouts/tabs";
 import { Field } from "../../../../shared/components/molecules/field";
 import { DRecordLink } from "../../../d-record/components/molecules/d-record-link";
 import { NoteLink } from "./note-link";
 import { NoteList } from "./note-list";
 import { TaskStatusBadge } from "./task-status-badge";
 
+const kinds = [
+    "notice",
+    "task",
+    "schedule",
+    "memo",
+    "faq"
+] as const;
 export function UnresolvedNoteListField({ unresolvedNotes }: { unresolvedNotes: NoteCollection | undefined }) {
 
     const notesByKind = unresolvedNotes ? AnyNoteDS.groupNotesByKind(unresolvedNotes) : undefined;
 
-    const taskNotes = notesByKind?.get("task");
-    const scheduleNotes = notesByKind?.get("schedule");
-    const noticeNotes = notesByKind?.get("notice");
-    const memoNotes = notesByKind?.get("memo");
-    const faqNotes = notesByKind?.get("faq");
+    // const taskNotes = notesByKind?.get("task");
+    // const scheduleNotes = notesByKind?.get("schedule");
+    // const noticeNotes = notesByKind?.get("notice");
+    // const memoNotes = notesByKind?.get("memo");
+    // const faqNotes = notesByKind?.get("faq");
+
+    const tabs: Partial<Record<NoteKind, ReactNode>> = {};
+    for (const kind of kinds) {
+        const notes = notesByKind?.get(kind);
+        if (notes === undefined || notes.isEmpty()) continue;
+
+        switch (kind) {
+            case "notice": {
+                tabs[kind] = <Field label="notice">
+                    {renderNoteList(notes)}
+                </Field>;
+                break;
+            }
+            case "task": {
+                tabs[kind] = <Field label="task: due">
+                    <NoteListByDueAtField
+                        notes={notes}
+                    />
+                </Field>;
+                break;
+            }
+            case "schedule": {
+                tabs[kind] = <Field label="schedule: start">
+                    <NoteListByStartedAtField
+                        notes={notes}
+                    />
+                </Field>;
+                break;
+            }
+            case "memo": {
+                tabs[kind] = <Field label="memo">
+                    {renderNoteList(notes)}
+                </Field>;
+                break;
+            }
+            case "faq": {
+                tabs[kind] = <Field label="faq">
+                    {renderNoteList(notes)}
+                </Field>;
+                break;
+            }
+        }
+    }
 
     return <>
         <Field label="Unresolved" labelSize="lg">
-            {noticeNotes && <Field label="notice">
-                {renderNoteList(noticeNotes)}
-            </Field>}
-            {taskNotes && <Field label="task: due">
-                <NoteListByDueAtField
-                    notes={taskNotes}
+            {Object.keys(tabs).length === 0 ?
+                <Text>No Unresolved</Text>
+                : <Tabs
+                    tabs={tabs}
                 />
-            </Field>}
-            {scheduleNotes && <Field label="schedule: start">
-                <NoteListByStartedAtField
-                    notes={scheduleNotes}
-                />
-            </Field>}
-
-            {memoNotes && <Field label="memo">
-                {renderNoteList(memoNotes)}
-            </Field>}
-            {faqNotes && <Field label="faq">
-                {renderNoteList(faqNotes)}
-            </Field>}
+            }
         </Field>
     </>
+
+    // return <>
+    //     <Field label="Unresolved" labelSize="lg">
+    //         {noticeNotes && <Field label="notice">
+    //             {renderNoteList(noticeNotes)}
+    //         </Field>}
+    //         {taskNotes && <Field label="task: due">
+    //             <NoteListByDueAtField
+    //                 notes={taskNotes}
+    //             />
+    //         </Field>}
+    //         {scheduleNotes && <Field label="schedule: start">
+    //             <NoteListByStartedAtField
+    //                 notes={scheduleNotes}
+    //             />
+    //         </Field>}
+
+    //         {memoNotes && <Field label="memo">
+    //             {renderNoteList(memoNotes)}
+    //         </Field>}
+    //         {faqNotes && <Field label="faq">
+    //             {renderNoteList(faqNotes)}
+    //         </Field>}
+    //     </Field>
+    // </>
 }
 
 function NoteListByStartedAtField({ notes }: {

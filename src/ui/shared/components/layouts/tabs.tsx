@@ -23,6 +23,7 @@ export const Tabs = ({ tabs, defaultTab }: Props) => {
         },
         header: {
             display: "flex",
+            flexWrap: "wrap",
             gap: "8px",
             borderBottom: "1px solid var(--background-modifier-border)",
         },
@@ -35,7 +36,8 @@ export const Tabs = ({ tabs, defaultTab }: Props) => {
             borderBottom: "2px solid transparent",
         },
         activeTab: {
-            color: "var(--text-normal)",
+            color: "var(--text-accent)",
+            fontWeight: "bold",
             borderBottom: "2px solid var(--interactive-accent)",
         },
         content: {

@@ -5,6 +5,7 @@ import { Header } from "../../../../shared/components/atoms/header";
 import { Icon } from "../../../../shared/components/atoms/icon";
 import { HStack, VStack } from "../../../../shared/components/atoms/stack";
 import { Text } from "../../../../shared/components/atoms/text";
+import { Tabs } from "../../../../shared/components/layouts/tabs";
 import { Field } from "../../../../shared/components/molecules/field";
 import { DRecordLink } from "../../../d-record/components/molecules/d-record-link";
 import { NoteLink } from "../../../note/components/molecules/note-link";
@@ -54,20 +55,22 @@ export function OrbizHome() {
             />
         </HStack>
 
-        <UnresolvedNoteListField
-            unresolvedNotes={unresolvedNoteList}
+        <Tabs
+            tabs={{
+                "Unresolved": <UnresolvedNoteListField
+                    unresolvedNotes={unresolvedNoteList}
+                />,
+                "Master": <Field label="Master" labelSize="lg">
+                    {masterNoteList && <NoteList
+                        items={masterNoteList.value}
+                        render={note => <NoteLink noteId={note.id} />}
+                        style={{ "marginTop": 0, "marginBottom": "0.5rem", "marginLeft": "0.5rem", "paddingLeft": "1rem" }}
+                    />}
+                </Field>,
+                "Active History": <Field label="Active History" labelSize="lg">
+                    <ActiveOrbizFileHistory />
+                </Field>
+            }}
         />
-
-        <Field label="Master" labelSize="lg">
-            {masterNoteList && <NoteList
-                items={masterNoteList.value}
-                render={note => <NoteLink noteId={note.id} />}
-                style={{ "marginTop": 0, "marginBottom": "0.5rem", "marginLeft": "0.5rem", "paddingLeft": "1rem" }}
-            />}
-        </Field>
-
-        <Field label="Active History" labelSize="lg">
-            <ActiveOrbizFileHistory />
-        </Field>
     </VStack>
 }

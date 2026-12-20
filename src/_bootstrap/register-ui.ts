@@ -5,6 +5,7 @@ import { OrbizResolver } from "../app/orbiz-resolver.types";
 import { OrbizSpace } from "../app/orbiz-space.types";
 import { IndexMap, StoreMap } from "../app/stores/store.types";
 import { CommandMap, QueryMap } from "../app/workflows";
+import { DRecordsAggregatedView } from "../infra/internal/obsidian/views/d-records-aggregated-view";
 import { IssueView } from "../infra/internal/obsidian/views/issue-view";
 import { LatestActiveOrbizFileSideView } from "../infra/internal/obsidian/views/latest-active-orbiz-file-side-view";
 import { LogView } from "../infra/internal/obsidian/views/log-view";
@@ -64,6 +65,18 @@ export const registerUi = (
             orbizSpace,
             storeMap,
             orbizResolver
+        )
+    );
+
+    plugin.registerView(
+        "VIEW_TYPE_DRecordsAggregated",
+        (leaf) => new DRecordsAggregatedView(leaf,
+            queryMap,
+            commandMap,
+            orbizSpace,
+            orbizResolver,
+            storeMap,
+            indexMap
         )
     );
 }

@@ -87,6 +87,14 @@ export function registerUiCommand(
     });
 
     plugin.addCommand({
+        id: "open-d-records-aggregated-view",
+        name: "Open d-records aggregated view",
+        callback: async () => {
+            await orbizSpace.openMainView("VIEW_TYPE_DRecordsAggregated");
+        }
+    });
+
+    plugin.addCommand({
         id: "create-note",
         name: "Create note",
         callback: () => {

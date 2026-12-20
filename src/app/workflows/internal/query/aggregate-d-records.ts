@@ -34,7 +34,6 @@ export function aggregateDRecords(
             }
 
             const dList = orbizResolver.getDRecords(dateList);
-            console.error(dList);
             const noteIds = DRecordDS.aggregateNoteIds(dList, keys);
 
             return noteIds;
